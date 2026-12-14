@@ -41,6 +41,10 @@ def pytest_configure(config):
       their own import error.
     """
     u._cct_freeze.configure_nmodels_threads(u=u, allow_missing=True)
+    if config.getoption("--mpi-classes", default=None) is None:
+        # The parent collection has no data-vector command-line options.
+        # Keep the same default environment as the standalone tests.
+        return
     u._cct.conftest_configure(config)
     if config.getoption("--mpi-classes") and config.getoption("--mpi-fastpt"):
         raise pytest.UsageError("Choose one MPI work distribution.")
@@ -52,7 +56,9 @@ def pytest_configure(config):
 @pytest.hookimpl(trylast=True)
 def pytest_collection_modifyitems(config, items):
     """Keep each selected class and its shared fixture on one MPI rank."""
-    if config.getoption("--mpi-classes"):
+    # Collecting tests/ discovers this hook after pytest parses the options.
+    # Without an explicit MPI request the full suite belongs to this process.
+    if config.getoption("--mpi-classes", default=False):
         from mpi4py import MPI
         from shared_test_units.mpi_pytest import distribute_classes
         distribute_classes(config=config, items=items, comm=MPI.COMM_WORLD)
