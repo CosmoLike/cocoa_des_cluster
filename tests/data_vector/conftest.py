@@ -8,12 +8,22 @@ because some libraries read them only at that moment.
 
 from pathlib import Path
 import sys
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cocoa_test_utils as u
 
 
-def pytest_configure():
+def pytest_addoption(parser):
+    """Register record routing and MPI distribution for this test folder."""
+    u._cct.conftest_addoption(parser, u._H.fastpt_masks)
+    parser.addoption("--mpi-classes", action="store_true",
+                     help="Distribute whole fiducial test classes over MPI ranks")
+    parser.addoption("--mpi-fastpt", action="store_true",
+                     help="Distribute FAST-PT probes and alignment points")
+
+
+def pytest_configure(config):
     """Limit BLAS to one thread and set the native OpenMP team of the tests.
 
     The OpenMP build of OpenBLAS caps its thread teams at the limit in
@@ -23,7 +33,7 @@ def pytest_configure():
     (shared_test_units/), the count the race checks need.
 
     Arguments:
-      none (pytest calls this hook without arguments).
+      config = pytest's parsed options for records and MPI distribution.
 
     Returns:
       None. allow_missing=True returns without loading anything when the
@@ -31,3 +41,18 @@ def pytest_configure():
       their own import error.
     """
     u._cct_freeze.configure_nmodels_threads(u=u, allow_missing=True)
+    u._cct.conftest_configure(config)
+    if config.getoption("--mpi-classes") and config.getoption("--mpi-fastpt"):
+        raise pytest.UsageError("Choose one MPI work distribution.")
+    if config.getoption("--mpi-fastpt"):
+        from mpi4py import MPI
+        u.FASTPT_COMM = MPI.COMM_WORLD
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config, items):
+    """Keep each selected class and its shared fixture on one MPI rank."""
+    if config.getoption("--mpi-classes"):
+        from mpi4py import MPI
+        from shared_test_units.mpi_pytest import distribute_classes
+        distribute_classes(config=config, items=items, comm=MPI.COMM_WORLD)

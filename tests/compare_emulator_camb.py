@@ -144,6 +144,8 @@ def main(
     )
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--configuration", default=None)
+    parser.add_argument("--benchmark-root", type=Path,
+                        help="Run-local copy of tests/fisher_reference")
     parser.add_argument(
         "--models",
         type=int,
@@ -236,7 +238,9 @@ def main(
     args = parser.parse_args()
     if args.ladder and args.validate_fisher_steps:
         parser.error("--ladder belongs to the cheap screen, not --validate-fisher-steps.")
-    benchmark = project / "tests/fisher_reference/w0wa"
+    root_reference = (args.benchmark_root.resolve() if args.benchmark_root is not None
+                      else project / "tests/fisher_reference")
+    benchmark = root_reference / "w0wa"
     benchmark_yaml = benchmark / "benchmark.yaml"
     if args.configuration is None:
         source = project / "EXAMPLE_EVALUATE5.yaml" if fisher else benchmark_yaml
@@ -292,12 +296,18 @@ def main(
         fisher_reference = benchmark
     os.chdir(root)
     configuration = project / args.configuration
+    comparison_name = "DES Cluster 4×2pt+N: EMUL2 versus CAMB"
     if not standard_configuration:
         # Prove the hard cut is inactive over the complete prior box
         # before removing it for the shared Fisher and emulator checks.
         from cobaya.input import update_info
         from cobaya.yaml import yaml_load_file, yaml_dump
         info = yaml_load_file(str(project / args.configuration))
+        likelihood_names = list(info["likelihood"])
+        if likelihood_names == ["des_cluster.combo_6x2pt_N"]:
+            comparison_name = "DES Cluster 6×2pt+N: EMUL2 versus CAMB"
+        elif likelihood_names != ["des_cluster.combo_4x2pt_N"]:
+            parser.error("The cluster comparison needs a 4×2pt+N or 6×2pt+N likelihood.")
         expanded = update_info(info)
         remove_redundant_amplitude_cut(info, expanded)
         if output_dir is None:
@@ -325,7 +335,7 @@ def main(
     failed = run_matter_emulator_prior_check(
         sigma8_window=SIGMA8_WINDOW,
         project=project,
-        project_name="DES Cluster 4×2pt+N: EMUL2 versus CAMB",
+        project_name=comparison_name,
         mpi_comm=mpi_comm,
         configuration=configuration,
         get_precision=ci.get_inv_cov_masked_cluster,
