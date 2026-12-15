@@ -19,6 +19,7 @@ sys.path.insert(0, str(INTERFACE))
 sys.path.insert(0, str(PROJECT / "tests"))
 sys.path.insert(0, str(ROOT / "cobaya"))
 
+import shared_test_units.worker_process
 import cosmolike_des_cluster_interface as ci
 from check_fom_convergence import JOINT_LADDER
 from compare_emulator_camb import SIGMA8_WINDOW

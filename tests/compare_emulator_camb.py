@@ -59,6 +59,7 @@ interface = Path(os.environ.get("COCOA_TEST_INTERFACE_DIR", project / "interface
 sys.path.insert(0, str(core))
 sys.path.insert(0, str(interface))
 sys.path.insert(0, str(root / "cobaya"))
+from shared_test_units.worker_process import RANK_CPUS
 
 import numpy as np
 import cosmolike_des_cluster_interface as ci

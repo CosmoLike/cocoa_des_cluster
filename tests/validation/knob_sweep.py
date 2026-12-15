@@ -32,9 +32,16 @@ Usage (cocoa environment active, from Cocoa/):
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
+
+from pathlib import Path
+
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import run_worker
 
 import numpy as np
 
@@ -350,7 +357,7 @@ def main():
         lmax,
     ) in settings:
         out = os.path.join(outdir, label.replace(" ", "_") + ".npy")
-        subprocess.run(
+        run_worker(
             [
                 sys.executable,
                 __file__,

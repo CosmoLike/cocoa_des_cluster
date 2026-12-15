@@ -18,7 +18,15 @@ seconds per evaluation, the total, the P(k) build and their difference
 
 The prebuilt library is not part of Cocoa; lh.py names its path.
 """
-import os, sys, time, subprocess
+import os, sys, time
+from pathlib import Path
+
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import run_worker
+
 import numpy as np
 
 HERE = os.path.join(
@@ -137,7 +145,7 @@ if "__main__" == __name__:
     worker(sys.argv[1])
   else:
     for name in SETS:
-      subprocess.run([
+      run_worker([
           sys.executable,
           __file__,
           name,

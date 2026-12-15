@@ -35,7 +35,6 @@ arguments.
 
 import json
 import os
-import subprocess
 import sys
 
 # OpenMP gets the worker team: 3 threads unless the user set
@@ -51,6 +50,14 @@ for _var in (
     "NUMEXPR_NUM_THREADS",
 ):
     os.environ[_var] = "1"
+
+from pathlib import Path
+
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import run_worker
 
 import numpy as np                                                    # noqa: E402
 import pytest
@@ -349,6 +356,11 @@ def test_xi_kernels_vs_wigner():
 # {scripts!r} is filled with the scripts folder by str.format.
 LAYOUT_WORKER = r"""
 import json, os, sys, tempfile
+sys.path.insert(
+    0,
+    os.path.join(os.environ["ROOTDIR"], "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import RANK_CPUS
 sys.path.insert(0, {scripts!r})
 import make_synthetic_data as msd
 import cosmolike_des_cluster_interface as ci
@@ -385,7 +397,7 @@ def compiled_layout():
     if "ROOTDIR" not in os.environ:
         pytest.skip("start_cocoa.sh not sourced")
     code = LAYOUT_WORKER.format(scripts=SCRIPTS)
-    r = subprocess.run(
+    r = run_worker(
         [
             sys.executable,
             "-c",

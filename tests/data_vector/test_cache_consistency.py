@@ -143,6 +143,7 @@ import unittest
 # cocoa_test_utils.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units import worker_process
 
 # The blocks of the joint data vector, in the order of the compiled
 # interface's compute_data_vector_cluster_sizes / _starts.
@@ -465,7 +466,6 @@ def _fresh_evaluation(
       means it wrote no result.
     """
     import json
-    import subprocess
     import tempfile
 
     import numpy as np
@@ -479,9 +479,9 @@ def _fresh_evaluation(
             json.dump(point, f)
         # sys.executable = this same python; __file__ = this very
         # file, which sets OMP_NUM_THREADS at its first line in the
-        # worker too. subprocess.run starts the child with this
+        # worker too. run_worker starts the child with this
         # command line and blocks until it exits
-        completed = subprocess.run(
+        completed = worker_process.run_worker(
             [
                 sys.executable,
                 os.path.abspath(__file__),

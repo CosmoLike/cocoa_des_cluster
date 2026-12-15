@@ -79,7 +79,6 @@ import os
 # COCOA_TEST_OMP_THREADS override also reaches child test processes.
 os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -99,6 +98,7 @@ sys.path.insert(0, TESTS_DIR)
 sys.path.insert(0, os.path.join(TESTS_DIR, "validation"))
 sys.path.insert(0, os.path.join(TESTS_DIR, "reference"))
 import cocoa_test_utils as u
+from shared_test_units.worker_process import run_worker
 
 # The two neutrino densities Omega_nu h^2: the fiducial of Table I of
 # arXiv 2503.13631, whose CAMB tables every check uses, and the top of
@@ -721,12 +721,12 @@ class TestNeutrinoCB(unittest.TestCase):
         # pop removes the own_process flag from the copy, and its second
         # argument, None, makes the removal silent when the flag is absent
         environment.pop(u.OWN_PROCESS_FLAG, None)
-        # subprocess.run starts the child (abort_child, selected by
+        # run_worker starts the child (abort_child, selected by
         # ABORT_CHILD_FLAG) and blocks until it exits; capture_output
         # and text hand back the child's printed output as python
         # strings instead of streaming it, so the message can be
         # searched
-        completed = subprocess.run(
+        completed = run_worker(
             [
                 sys.executable,
                 os.path.abspath(__file__),

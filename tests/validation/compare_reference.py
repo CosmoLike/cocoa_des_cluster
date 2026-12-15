@@ -104,6 +104,14 @@ import sys
 import tempfile
 import time
 
+from pathlib import Path
+
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.worker_process import run_worker
+
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2014,7 +2022,7 @@ def run_determinism(args):
             str(n),
         ] + mode_args(args)
         t0 = time.time()
-        subprocess.run(
+        run_worker(
             cmd,
             env=env,
             check=True,
@@ -2154,7 +2162,7 @@ def lighthouse_inputs(
     # top-hat kernel table (make_cluster_zdist.py --tophat)
     os.makedirs(workdir, exist_ok=True)
     th = os.path.join(workdir, "des_y6_cluster_tophat.nz")
-    subprocess.run(
+    run_worker(
         [
             sys.executable,
             os.path.join(
@@ -2344,7 +2352,7 @@ def run_lighthouse(args):
         str(args.threads),
     ] + mode_args(args)
     t0 = time.time()
-    subprocess.run(
+    run_worker(
         cmd,
         check=True,
         stdout=subprocess.DEVNULL,
