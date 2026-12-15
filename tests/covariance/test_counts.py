@@ -304,8 +304,8 @@ def test_threads_tails_and_output_ownership(nnode):
     own, not views of a buffer that a later call overwrites.
 
     Arguments:
-      nnode = number of shell nodes, set by @pytest.mark.parametrize,
-              which runs the test once per listed value.
+      nnode = number of shell nodes, set by @pytest.mark.parametrize, which
+              runs the test once per listed value.
 
     Returns:
       nothing; a failed assertion fails the test.

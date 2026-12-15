@@ -932,8 +932,8 @@ def init_all(
     Arguments:
       cfg         = a configuration dictionary with the keys of CONFIG.
       mask_path   = the mask file to load, or None for inputs/ones_<ndata>.mask.
-      Ystatistics = 1 stores cluster lensing as the Y statistic, 0 as
-                    gamma_t; None takes cfg["Ystatistics"].
+      Ystatistics = 1 stores cluster lensing as the Y statistic, 0 as gamma_t; None
+                    takes cfg["Ystatistics"].
 
     Returns:
       ndata, the length of the data vector (an int).

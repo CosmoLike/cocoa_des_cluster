@@ -189,7 +189,7 @@ def parse_list(
 
   Arguments:
     text = the option string, e.g. "0.2,0.4,0.55,0.65" or "0 1 2".
-    tp = the conversion applied to every item: float (default) or int.
+    tp   = the conversion applied to every item: float or int (default: float).
 
   Returns:
     list of tp values in the order of the string.
@@ -215,9 +215,9 @@ def nz_means(
   Negative entries are clipped to zero before the mean.
 
   Arguments:
-    path = n(z) text file: z, then one column per bin ('#' lines are
-      skipped by numpy.loadtxt); the z grid must be uniform.
-    ntomo = number of bins to read: columns 1 .. ntomo.
+    path            = n(z) text file: z, then one column per bin ('#' lines are
+                      skipped by numpy.loadtxt); the z grid must be uniform.
+    ntomo           = number of bins to read: columns 1 .. ntomo.
     zmid_convention = 0 (Z_LOW, values at z + dz/2) or 1 (Z_MID, at z).
 
   Returns:
@@ -257,8 +257,8 @@ def cluster_zbar(
   no half-cell offset; a uniform grid, so dz cancels in the mean).
 
   Arguments:
-    args = the parsed options; uses args.cluster_zbar ("mean" or
-      "midpoint") and args.cluster_nz (the kernel table).
+    args   = the parsed options; uses args.cluster_zbar ("mean" or "midpoint") and
+             args.cluster_nz (the kernel table).
     zedges = the cluster z_lambda bin edges, list of ncl + 1 floats.
 
   Returns:
@@ -299,9 +299,9 @@ def read_counts(
   w_cc pair-count cut (--wcc-min-pairs) uses these counts.
 
   Arguments:
-    path = the counts table (default data/y3_redmapper_counts.txt).
+    path       = the counts table (default: data/y3_redmapper_counts.txt).
     nz_cluster = number of cluster redshift bins.
-    nrichness = number of richness bins.
+    nrichness  = number of richness bins.
 
   Returns:
     numpy array (nz_cluster, nrichness) of counts.
@@ -337,8 +337,8 @@ class ThetaBins:
 
     Arguments:
       ntheta = number of angular bins (20 in des_cluster).
-      tmin = lower edge of the first bin, arcmin (2.5 in des_cluster).
-      tmax = upper edge of the last bin, arcmin (250 in des_cluster).
+      tmin   = lower edge of the first bin, arcmin (2.5 in des_cluster).
+      tmax   = upper edge of the last bin, arcmin (250 in des_cluster).
     """
     edges = np.exp(np.linspace(
         np.log(tmin),
@@ -362,7 +362,7 @@ class ThetaBins:
 
     Arguments:
       theta_min = the smallest angle kept, arcmin.
-      rule = "center" or "lower"; any other value acts as "center".
+      rule      = "center" or "lower"; any other value acts as "center".
 
     Returns:
       numpy int array (n,) of 0 and 1: astype(int) turns the booleans of
@@ -398,7 +398,7 @@ def theta_min_arcmin(
 
   Arguments:
     r_mpch = comoving separation R, Mpc/h (e.g. 2 for cluster lensing).
-    z = the redshift zbar of the bin, a float.
+    z      = the redshift zbar of the bin, a float.
 
   Returns:
     float, arcmin.
@@ -421,14 +421,14 @@ def build_blocks(
   and the optional w_cc cuts. The counts N are always kept.
 
   Arguments:
-    args = the parsed options (the radii --rmin-*, --theta-rule,
-      --cs-theta-rule, --ss-cuts, --cg-zbar, --cs-front-rule,
-      --wcc-theta-max, --wcc-min-pairs, --area).
-    geo = the geometry dict built in main(): "theta" (ThetaBins); "nl",
-      "ns", "ncl", "nlam" (numbers of lens, source, cluster redshift and
-      richness bins); "zedges" (cluster z_lambda edges); "cg_lens" (the
-      lens bin of each cluster bin in w_cg); the mean redshifts "zl",
-      "zs", "zc" (numpy arrays); "counts" when --wcc-min-pairs > 0.
+    args = the parsed options (the radii --rmin-*, --theta-rule, --cs-theta-rule,
+           --ss-cuts, --cg-zbar, --cs-front-rule, --wcc-theta-max, --wcc-min-pairs,
+           --area).
+    geo  = the geometry dict built in main(): "theta" (ThetaBins); "nl", "ns",
+           "ncl", "nlam" (numbers of lens, source, cluster redshift and richness
+           bins); "zedges" (cluster z_lambda edges); "cg_lens" (the lens bin of each
+           cluster bin in w_cg); the mean redshifts "zl", "zs", "zc" (numpy arrays);
+           "counts" when --wcc-min-pairs > 0.
 
   Returns:
     dict {"ss", "gs", "gg", "cg", "N", "cc", "cs": numpy int array}.
@@ -555,8 +555,8 @@ def cl_gc_blocks(
   the MagLim bins 1-3). The cluster blocks are the same in both masks.
 
   Arguments:
-    blocks = the CL+3x2pt blocks returned by build_blocks.
-    geo = the geometry dict of main(); only geo["theta"].n is used.
+    blocks       = the CL+3x2pt blocks returned by build_blocks.
+    geo          = the geometry dict of main(); only geo["theta"].n is used.
     gg_lens_bins = lens bins (counted from 0) whose w_gg rows are kept.
 
   Returns:
@@ -603,7 +603,7 @@ def write_mask(
   lighthouse mask files); the likelihood reads the second column.
 
   Arguments:
-    path = output file; an existing file is overwritten.
+    path   = output file; an existing file is overwritten.
     blocks = {block name: int array} with every name of ORDER.
 
   Returns:
@@ -627,10 +627,10 @@ def report(
   """Print, per block, its entry range, its size and its kept entries.
 
   Arguments:
-    title = the heading line.
-    blocks = {block name: int array} of one mask.
-    compare_y3 = True to print the post-cut counts of the DES Y3 CL+GC
-      analysis (Y3_PAPER_COUNTS) next to the blocks they cover.
+    title      = the heading line.
+    blocks     = {block name: int array} of one mask.
+    compare_y3 = True to print the post-cut counts of the DES Y3 CL+GC analysis
+                 (Y3_PAPER_COUNTS) next to the blocks they cover.
 
   Returns:
     nothing (prints only).

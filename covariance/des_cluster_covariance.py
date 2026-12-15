@@ -48,12 +48,13 @@ def configuration(
     sets its shot and shape noise.
 
     Arguments:
-        accuracy_boost = None uses default.yaml; 1, 2, 4 or 8 refines it.
-        gaussian = optional nonlimber/ia/A1/A2/B_TA model mapping (see
-            gaussian_model in cosmolike_notebook_utils.covariance.forecast).
+        accuracy_boost     = None uses default.yaml; 1, 2, 4 or 8 refines it.
+        gaussian           = optional nonlimber/ia/A1/A2/B_TA model mapping (see
+                             gaussian_model in
+                             cosmolike_notebook_utils.covariance.forecast).
         accuracy_overrides = named internal controls from default.yaml;
-            **accuracy_overrides collects every other keyword argument of
-            the call into this dictionary.
+                             **accuracy_overrides collects every other keyword
+                             argument of the call into this dictionary.
     Returns:
         Fully resolved settings, a dictionary: the cosmology, file names,
         survey and binning entries below, the accuracy entries of
@@ -192,7 +193,7 @@ def initialize(
 
     Arguments:
         interface = imported cosmolike_des_cluster_interface module.
-        settings = resolved mapping from configuration().
+        settings  = resolved mapping from configuration().
     Returns:
         CAMB input tables as a dict, suitable for saving beside results.
     Side effects:
@@ -223,12 +224,12 @@ def compute(
 
     Arguments:
         interface = the compiled project module, initialized by initialize().
-        settings = the configuration() output.
-        space = "real" or "fourier".
-        rows = optional subset of measured rows; None keeps all.
-        progress = optional callback receiving (stage, elapsed_seconds).
-        backend = None for the notebook wrappers, interface.covariance for
-            the command-line route (compute_covariance.py).
+        settings  = the configuration() output.
+        space     = "real" or "fourier".
+        rows      = optional subset of measured rows; None keeps all.
+        progress  = optional callback receiving (stage, elapsed_seconds).
+        backend   = None for the notebook wrappers, interface.covariance for the
+                    command-line route (compute_covariance.py).
     Returns:
         the shared forecast dictionary, including resolved settings and
         coordinates.

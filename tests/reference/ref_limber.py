@@ -73,8 +73,8 @@ def default_ells(
     l_exact is a node, so the spline reproduces those multipoles exactly.
 
     Arguments:
-      lmax = last node (default 75000, the LMAX of the projections).
-      l_exact = first log-spaced node (default 30).
+      lmax         = last node (default: 75000, the LMAX of the projections).
+      l_exact      = first log-spaced node (default: 30).
       n_per_decade = log-spaced nodes per decade of l (default 40;
                      reference_cluster.DEFAULT_SETTINGS uses 60).
 
@@ -148,11 +148,11 @@ class NodeSet:
         """Build the nodes and read the background and P_NL on them.
 
         Arguments:
-          cosmo = ref_cosmology.Cosmology.
-          breaks = z break points of the quadrature (ref_cluster.gl_panels).
+          cosmo     = ref_cosmology.Cosmology.
+          breaks    = z break points of the quadrature (ref_cluster.gl_panels).
           max_width = largest z panel width.
-          order = Gauss-Legendre nodes per panel.
-          ells = multipoles, numpy array (nl,).
+          order     = Gauss-Legendre nodes per panel.
+          ells      = multipoles, numpy array (nl,).
         """
         self.z, self.w = gl_panels(
             breaks,
@@ -204,32 +204,32 @@ class LimberModel:
         """Store the inputs and build the two node sets.
 
         Arguments:
-          cosmo = ref_cosmology.Cosmology.
-          cluster = ref_cluster.ClusterModel.
-          nz_src, nz_lens = ref_cosmology.NzBins of the sources and the
-                            lenses.
-          nuis = dict of nuisance parameters: "source_dz" (per source
-                 bin), "lens_dz", "lens_b1", "lens_bmag" (per lens bin of
-                 the n(z) file), optional "lens_stretch" (default ones),
-                 "IA_A1" and "IA_eta1" (default 0).
-          kernel_mode = cluster radial kernel: 0 volume (default), 1
-                        abundance (ref_cluster module docstring).
-          ells = node multipoles (None: default_ells()).
-          lens_bins = lens bins used, indices into the lens n(z) file
-                      (None: range(nzc), lens bin i for cluster bin i).
-          z_panel = largest z panel of the near node set (default 0.01).
-          z_panel_far = largest z panel of the far node set (default 0.02).
-          order = Gauss-Legendre nodes per panel (default 8).
-          mag_ell_prefactor = True: e1(l) on the magnification legs;
-                              False: 1.
-          spin2_prefactor = True: e2(l) on the shear legs; False: 1.
-          C_c = cluster magnification coefficient (default -2, eq. 28;
-                0 switches it off).
-          include_1h = True: the one-halo term enters C_cs.
-          dz_fine = step of the fine z grid of the source and lens
-                    lensing efficiencies (default 2e-4).
-          source_g_zmax = diagnostic only: None (default), or a z above
-                          which the source n(z) is dropped from W_kappa.
+          cosmo             = ref_cosmology.Cosmology.
+          cluster           = ref_cluster.ClusterModel.
+          nz_src, nz_lens   = ref_cosmology.NzBins of the sources and the lenses.
+          nuis              = dict of nuisance parameters: "source_dz" (per source
+                              bin), "lens_dz", "lens_b1", "lens_bmag" (per lens bin of
+                              the n(z) file), optional "lens_stretch" (default ones),
+                              "IA_A1" and "IA_eta1" (default 0).
+
+          kernel_mode       = cluster radial kernel: 0 volume (default), 1 abundance
+                              (ref_cluster module docstring).
+          lens_bins         = lens bins used, indices into the lens n(z) file (None:
+                              range(nzc), lens bin i for cluster bin i).
+          mag_ell_prefactor = True: e1(l) on the magnification legs; False: 1.
+          spin2_prefactor   = True: e2(l) on the shear legs; False: 1.
+          C_c               = cluster magnification coefficient (default -2, eq. 28; 0
+                              switches it off).
+          include_1h        = True: the one-halo term enters C_cs.
+          source_g_zmax     = diagnostic only: None, or a z above which the source n(z)
+                              is dropped from W_kappa (default: None).
+
+          ells              = node multipoles (None: default_ells()).
+          z_panel           = largest z panel of the near node set (default: 0.01).
+          z_panel_far       = largest z panel of the far node set (default: 0.02).
+          order             = Gauss-Legendre nodes per panel (default: 8).
+          dz_fine           = step of the fine z grid of the source and lens lensing
+                              efficiencies (default: 2e-4).
         """
         self.cosmo = cosmo
         self.cl = cluster
@@ -299,8 +299,8 @@ class LimberModel:
         and outside each end makes the trapezoid exact up to O(dz^2).
 
         Arguments:
-          edges = support ends (z) of one n(z), e.g. NzBins.support(...);
-                  empty (default) adds no node pairs.
+          edges = support ends (z) of one n(z), e.g. NzBins.support(...); empty adds no
+                  node pairs (default: empty).
 
         Returns:
           (zf, chif): the grid 0, dz_fine, 2 dz_fine, ... up to z_top plus
@@ -527,8 +527,8 @@ class LimberModel:
         over the near node set, gg, gs and ss over the far one.
 
         Arguments:
-          with_cov_spectra = True (default) also computes C_gg, C_gs and
-                             C_ss, which only the covariance needs.
+          with_cov_spectra = True also computes C_gg, C_gs and C_ss, which only the
+                             covariance needs (default: True).
 
         Side effects: sets self.nodes (the node-level kernels, kept for
         diagnostics) and self.norms (cluster_kernels).

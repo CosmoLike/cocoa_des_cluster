@@ -74,8 +74,8 @@ def default_pk_redshifts(z_max=4.0):
     source n(z) and the lensing kernels reach.
 
     Arguments:
-      z_max = the last node, the top of every P table (default 4.0; the
-              lens and source n(z) files of the project end at z = 3).
+      z_max = the last node, the top of every P table (default 4.0; the lens
+              and source n(z) files of the project end at z = 3).
 
     Returns:
       numpy array of 121 increasing redshifts: 81 nodes on [0, 1]
@@ -144,35 +144,35 @@ class Cosmology:
         (checked to 1e-10).
 
         Arguments:
-          params = dict of the cosmology: "Omega_m" (total matter),
-                   "Omega_b", "h" = H0/(100 km/s/Mpc), "A_s", "n_s";
-                   optional "Omega_nu_h2" (default 0: every neutrino
-                   massless), "w0" (default -1), "wa" (default 0) and
-                   "tau" (default 0.0697186, the optical depth that
-                   EXAMPLE_EVALUATE1.yaml and EXAMPLE_EVALUATE2.yaml fix).
-          kmax = largest k in h/Mpc that CAMB computes; beyond the last
-                 CAMB k node ln P continues linearly in ln k (lnP).
-          halofit = CAMB's halofit_version of the nonlinear spectrum
-                    ("mead2020": HMCode2020).
+          params         = dict of the cosmology: "Omega_m" (total matter),
+                           "Omega_b", "h" = H0/(100 km/s/Mpc), "A_s", "n_s";
+                           optional "Omega_nu_h2" (default 0: every neutrino
+                           massless), "w0" (default -1), "wa" (default 0) and
+                           "tau" (default 0.0697186, the optical depth that
+                           EXAMPLE_EVALUATE1.yaml and EXAMPLE_EVALUATE2.yaml
+                           fix).
+          kmax           = largest k in h/Mpc that CAMB computes; beyond the
+                           last CAMB k node ln P continues linearly in ln k
+                           (lnP).
+          halofit        = CAMB's halofit_version of the nonlinear spectrum
+                           ("mead2020": HMCode2020).
           num_massive_nu = number of degenerate massive neutrino species
-                           (default 3; scripts/make_synthetic_data.py
-                           passes the number of the likelihood's CAMB
-                           set-up, 1).
-          z_nodes = z nodes of the P tables (None: default_pk_redshifts());
-                    sorted ascending here.
+                           (default 3; scripts/make_synthetic_data.py passes
+                           the number of the likelihood's CAMB set-up, 1).
+          z_nodes        = z nodes of the P tables (None:
+                           default_pk_redshifts()); sorted ascending here.
           accuracy_boost = CAMB's AccuracyBoost (1 = CAMB's default).
-          k_per_logint = CAMB's number of k points per logarithmic
-                         interval of the matter power (None: CAMB's
-                         default spacing).
-          nl_z_order = spline order in z of the ln P_NL table (3 = cubic,
-                       1 = linear between the CAMB z nodes). CAMB's
-                       Halofit finds its nonlinear scale by bisection to
-                       |sigma - 1| <= 1e-3 (halofit.f90), so ln P_NL
-                       carries ~1e-3 node-to-node noise in z at k > k_NL;
-                       a cubic spline through it and a linear read of the
-                       same nodes (cosmolike's p_nonlin) then differ by
-                       that much between nodes. A C comparison uses 1 and
-                       hands the C side these nodes.
+          k_per_logint   = CAMB's number of k points per logarithmic interval
+                           of the matter power (None: CAMB's default spacing).
+          nl_z_order     = spline order in z of the ln P_NL table (3 = cubic, 1
+                           = linear between the CAMB z nodes). CAMB's Halofit
+                           finds its nonlinear scale by bisection to |sigma -
+                           1| <= 1e-3 (halofit.f90), so ln P_NL carries ~1e-3
+                           node-to-node noise in z at k > k_NL; a cubic spline
+                           through it and a linear read of the same nodes
+                           (cosmolike's p_nonlin) then differ by that much
+                           between nodes. A C comparison uses 1 and hands the C
+                           side these nodes.
 
         Raises:
           AssertionError when the solved mnu misses Omega_nu h^2 by more
@@ -291,11 +291,11 @@ class Cosmology:
             object res of the enclosing function.
 
             Arguments:
-              var = CAMB variable of both density fields: "delta_tot"
-                    (total matter) or "delta_nonu" (cold dark matter plus
-                    baryons).
-              nonlinear = True for the Halofit spectrum, False for the
-                          linear one.
+              var       = CAMB variable of both density fields: "delta_tot"
+                          (total matter) or "delta_nonu" (cold dark matter plus
+                          baryons).
+              nonlinear = True for the Halofit spectrum, False for the linear
+                          one.
 
             Returns:
               (k, z, P): k (nk,) in h/Mpc, z (nz,) increasing, P (nz, nk)
@@ -451,9 +451,9 @@ class Cosmology:
         """Return the redshift at comoving distance chi (inverse of chi(z)).
 
         Arguments:
-          chi = comoving distance in Mpc/h, scalar or array, within
-                [0, chi(5)]; outside that range the spline continues its
-                end cubic (scipy CubicSpline extrapolates, no error).
+          chi = comoving distance in Mpc/h, scalar or array, within [0,
+                chi(5)]; outside that range the spline continues its end cubic
+                (scipy CubicSpline extrapolates, no error).
 
         Returns:
           numpy array of redshifts, the shape of chi.
@@ -501,14 +501,13 @@ class Cosmology:
         clamps it to the nearest end node.
 
         Arguments:
-          k = wavenumber in h/Mpc (> 0), scalar or array.
-          z = redshift, scalar or array; numpy broadcasting combines it
-              with k (arrays of compatible shapes are expanded to one
-              common shape, e.g. k of shape (nk, 1) with z of shape
-              (1, nz) gives (nk, nz)).
-          kind = "nl" (Halofit total matter, default), "lin" (linear
-                 total matter) or "cb" (linear cold dark matter plus
-                 baryons).
+          k    = wavenumber in h/Mpc (> 0), scalar or array.
+          z    = redshift, scalar or array; numpy broadcasting combines it with
+                 k (arrays of compatible shapes are expanded to one common
+                 shape, e.g. k of shape (nk, 1) with z of shape (1, nz) gives
+                 (nk, nz)).
+          kind = "nl" (Halofit total matter, default), "lin" (linear total
+                 matter) or "cb" (linear cold dark matter plus baryons).
 
         Returns:
           numpy array of the broadcast shape of (k, z).
@@ -562,10 +561,10 @@ class Cosmology:
         """Return a linear power spectrum P(k, z) in (Mpc/h)^3.
 
         Arguments:
-          k = wavenumber in h/Mpc, scalar or array.
-          z = redshift, broadcast against k (lnP).
-          kind = "lin" (total matter, default) or "cb" (cold dark matter
-                 plus baryons, the spectrum of ref_halo's variance).
+          k    = wavenumber in h/Mpc, scalar or array.
+          z    = redshift, broadcast against k (lnP).
+          kind = "lin" (total matter, default) or "cb" (cold dark matter plus
+                 baryons, the spectrum of ref_halo's variance).
 
         Returns:
           numpy array of the broadcast shape of (k, z): exp(lnP).
@@ -647,19 +646,17 @@ class NzBins:
         """Read an n(z) file and build one normalized spline per bin.
 
         Arguments:
-          path = cosmolike-format text file: column 0 = z, columns
-                 1..N = n_i(z) of the N tomographic bins, in any
-                 normalization.
-          convention = "z_low" (default, cosmolike's Z_LOW: the z column
-                       holds left cell edges, so the values sit half a
-                       cell higher, at the centres); any other value puts
-                       the values on the nodes zmin_all + k dz (no
-                       offset).
-          norm = "rect" (default: divide each bin by its rectangle sum
-                 sum_k n_k dz, as redshift_spline.c does) or "spline"
-                 (also rescale each spline to unit integral between the
-                 first and the last node; not the C convention). Any
-                 value other than "spline" acts as "rect".
+          path       = cosmolike-format text file: column 0 = z, columns 1..N =
+                       n_i(z) of the N tomographic bins, in any normalization.
+          convention = "z_low" (default, cosmolike's Z_LOW: the z column holds
+                       left cell edges, so the values sit half a cell higher,
+                       at the centres); any other value puts the values on the
+                       nodes zmin_all + k dz (no offset).
+          norm       = "rect" (default: divide each bin by its rectangle sum
+                       sum_k n_k dz, as redshift_spline.c does) or "spline"
+                       (also rescale each spline to unit integral between the
+                       first and the last node; not the C convention). Any
+                       value other than "spline" acts as "rect".
 
         The object keeps z_nodes (one node per file row: the cell centres
         for Z_LOW), dz, nbin, norm_rect, splines (one scipy CubicSpline
@@ -726,8 +723,8 @@ class NzBins:
         map z -> zmean_i + stretch (z - zmean_i) + shift of __call__.
 
         Arguments:
-          i = bin index, 0 <= i < nbin.
-          shift = photo-z shift dz of the bin (default 0).
+          i       = bin index, 0 <= i < nbin.
+          shift   = photo-z shift dz of the bin (default: 0).
           stretch = photo-z stretch s of the bin (default 1; lenses only).
 
         Returns:
@@ -754,10 +751,10 @@ class NzBins:
         the integral over z unchanged.
 
         Arguments:
-          z = redshift, scalar or array.
-          i = bin index, 0 <= i < nbin.
-          shift = photo-z shift dz (default 0).
-          stretch = photo-z stretch s (default 1).
+          z       = redshift, scalar or array.
+          i       = bin index, 0 <= i < nbin.
+          shift   = photo-z shift dz (default: 0).
+          stretch = photo-z stretch s (default: 1).
 
         Returns:
           numpy array of the shape of z.

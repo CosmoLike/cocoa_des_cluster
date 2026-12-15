@@ -86,8 +86,9 @@ def cg(
     Same rules as cc above.
 
     Arguments:
-      zc = cluster redshift bin, zg = lens bin, il = richness bin (all
-           zero-based).
+      zc = cluster redshift bin (zero-based).
+      zg = lens bin (zero-based).
+      il = richness bin (zero-based).
 
     Returns:
       a copy of Cl, float array [LMAX].

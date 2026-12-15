@@ -41,17 +41,20 @@ def configuration(
     likelihood's mean data vector uses it.
 
     Arguments:
-        accuracy_boost = None uses the YAML; 1, 2, 4 or 8 refines tables/cutoffs.
-        ytransform = whether to localize cluster lensing as the DES mean does.
-        gaussian = optional Gaussian model mapping; None means
-            {"nonlimber": True, "rsd": True, "ia": "none"}: below
-            nonlimber_lmax every pair with a galaxy or cluster leg is
-            non-Limber with redshift-space distortions, as the
-            likelihood's w_gg, w_cc and w_cg are below its l = 150
-            (cluster_adopt_limber_cc/cg = 0, adopt_limber_gg = 0).
-            {"nonlimber": False, "ia": "none"} gives the Limber forecast.
-        accuracy_overrides = internal refinement controls from default.yaml
-            (every other keyword argument of the call).
+        accuracy_boost     = None uses the YAML; 1, 2, 4 or 8 refines
+                             tables/cutoffs.
+        ytransform         = whether to localize cluster lensing as the DES mean
+                             does.
+        gaussian           = optional Gaussian model mapping; None means
+                             {"nonlimber": True, "rsd": True, "ia": "none"}: below
+                             nonlimber_lmax every pair with a galaxy or cluster
+                             leg is non-Limber with redshift-space distortions, as
+                             the likelihood's w_gg, w_cc and w_cg are below its l
+                             = 150 (cluster_adopt_limber_cc/cg = 0,
+                             adopt_limber_gg = 0). {"nonlimber": False, "ia":
+                             "none"} gives the Limber forecast.
+        accuracy_overrides = internal refinement controls from default.yaml (every
+                             other keyword argument of the call).
     Returns:
         Settings mapping with the project YAML baseline and explicit model limits.
     Raises:
@@ -154,7 +157,7 @@ def initialize(
 
     Arguments:
         interface = imported cosmolike_des_cluster_interface.
-        settings = configuration() output, optionally with explicit refinements.
+        settings  = configuration() output, optionally with explicit refinements.
     Returns:
         CAMB input tables for saving beside the forecast.
     Raises:
@@ -241,9 +244,9 @@ def compute(
 
     Arguments:
         interface = project initialized with these settings.
-        settings = configuration() output.
-        progress = optional callback receiving (stage, elapsed_seconds).
-        backend = None for notebook wrappers, interface.covariance for CLI.
+        settings  = configuration() output.
+        progress  = optional callback receiving (stage, elapsed_seconds).
+        backend   = None for notebook wrappers, interface.covariance for CLI.
     Returns:
         Separate G/SSC/cNG/total matrices, layout, mean signals and model limits.
         Apply valid_indices before a positivity check when Y is enabled:

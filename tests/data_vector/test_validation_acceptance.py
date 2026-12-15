@@ -46,12 +46,12 @@ def test_required_failures_raise_after_recording(
 
     Arguments:
       tmp_path    = pytest's fresh temporary folder (cache and JSON file).
-      monkeypatch = pytest's helper that replaces module attributes for
-                    the duration of one test and restores them afterwards.
-      failure     = which part fails: None (nothing fails), one of the
-                    table labels "matched", "nuisance", "production",
-                    "diagnostic", or "determinism" (the one-versus-eight
-                    OpenMP thread comparison).
+      monkeypatch = pytest's helper that replaces module attributes for the
+                    duration of one test and restores them afterwards.
+      failure     = which part fails: None (nothing fails), one of the table
+                    labels "matched", "nuisance", "production", "diagnostic",
+                    or "determinism" (the one-versus-eight OpenMP thread
+                    comparison).
 
     None and "diagnostic" must return normally; every other case must
     raise RuntimeError("Cluster validation failed ..."). In every case the

@@ -74,11 +74,11 @@ def gl_panels(
     no wider than max_width; each panel carries `order` GL nodes.
 
     Arguments:
-      breaks = break points, in any order and with repeats allowed
-               (np.unique sorts them and drops the repeats); the
-               integrand may be non-smooth at them.
+      breaks    = break points, in any order and with repeats allowed (np.unique
+                  sorts them and drops the repeats); the integrand may be non-smooth
+                  at them.
       max_width = largest panel width, in the unit of breaks.
-      order = Gauss-Legendre nodes per panel (default 8).
+      order     = Gauss-Legendre nodes per panel (default: 8).
 
     Returns:
       (x, w): 1-D numpy arrays of the nodes and the weights, ordered from
@@ -150,12 +150,12 @@ def lensing_efficiency(
     the last fine node.
 
     Arguments:
-      z_eval = redshifts where g is wanted, 1-D array.
+      z_eval   = redshifts where g is wanted, 1-D array.
       chi_eval = chi(z_eval) in Mpc/h.
-      zf = fine redshift grid, ascending, covering the support of n.
-      nf = n(zf) per unit redshift (the callers pass normalized
-           distributions, for which g tends to 1 as z tends to 0).
-      chif = chi(zf) in Mpc/h (0 at z = 0).
+      zf       = fine redshift grid, ascending, covering the support of n.
+      nf       = n(zf) per unit redshift (the callers pass normalized distributions,
+                 for which g tends to 1 as z tends to 0).
+      chif     = chi(zf) in Mpc/h (0 at z = 0).
 
     Returns:
       numpy array g of the shape of z_eval, dimensionless.
@@ -234,45 +234,48 @@ class ClusterModel:
         """Store the sample definition and build the mass quadrature.
 
         Arguments:
-          cosmo = ref_cosmology.Cosmology (distances, H(z)).
-          halo = ref_halo.HaloModel (mass function, bias, concentration).
-          mor = dict with "lnlambda0" (ln lambda_0), "A" (slope in ln M),
-                "B" (slope in ln(1+z)) and "sigma_int"; copied.
-          lambda_edges = observed-richness bin edges (default the paper's
-                         [20, 30, 45, 60, 500]).
-          zc_edges = cluster redshift (z_lambda) bin edges (default
-                     [0.2, 0.4, 0.55, 0.65]).
-          area_deg2 = survey area in deg^2 (default 4143, the DES Y3
-                      cluster footprint of arXiv:2503.13632).
-          photoz = selection-kernel model: "gaussian" (default: the erf
-                   kernel of a Gaussian photo-z of width sigma_z0 (1+z)),
-                   "tophat" (1 inside the bin, 0 outside) or "table"
-                   (phi_table). Any other string selects the Gaussian
-                   kernel: phi, support and breaks test only for "table"
-                   and "tophat".
-          sigma_z0 = Gaussian photo-z width per unit (1+z) (default 0.006;
-                     the DES Y3 redMaPPer catalog has median
-                     sigma_z/(1+z) = 0.0060, 0.0063, 0.0066 in the three
-                     bins, PORT_PLAN.md section 1).
-          M_piv = MOR pivot mass in M_sun/h (default 5e14).
-          z_piv = MOR pivot of (1 + z), default 1.45: the name says z_piv
-                  but the value is 1 + z_piv (mor_mean_sigma divides 1 + z
-                  by it).
-          lnM_min, lnM_max = ln of the mass range of the integrals, M in
-                             M_sun/h (default 1e12 to 1e16, the range of
-                             the C code's cluster.m).
+          cosmo            = ref_cosmology.Cosmology (distances, H(z)).
+          halo             = ref_halo.HaloModel (mass function, bias,
+                             concentration).
+          mor              = dict with "lnlambda0" (ln lambda_0), "A" (slope in ln
+                             M), "B" (slope in ln(1+z)) and "sigma_int"; copied.
+
+          lambda_edges     = observed-richness bin edges
+                             (default: the paper's [20, 30, 45, 60, 500]).
+          zc_edges         = cluster redshift (z_lambda) bin edges
+                             (default: [0.2, 0.4, 0.55, 0.65]).
+          area_deg2        = survey area in deg^2 (default 4143, the DES Y3 cluster
+                             footprint of arXiv:2503.13632).
+          photoz           = selection-kernel model: "gaussian" (default: the erf
+                             kernel of a Gaussian photo-z of width sigma_z0 (1+z)),
+                             "tophat" (1 inside the bin, 0 outside) or "table"
+                             (phi_table). Any other string selects the Gaussian
+                             kernel: phi, support and breaks test only for "table"
+                             and "tophat".
+          sigma_z0         = Gaussian photo-z width per unit (1+z) (default 0.006;
+                             the DES Y3 redMaPPer catalog has median sigma_z/(1+z) =
+                             0.0060, 0.0063, 0.0066 in the three bins, PORT_PLAN.md
+                             section 1).
+          M_piv            = MOR pivot mass in M_sun/h (default: 5e14).
+          z_piv            = MOR pivot of (1 + z), default 1.45: the name says z_piv
+                             but the value is 1 + z_piv (mor_mean_sigma divides 1 +
+                             z by it).
+          phi_table        = (z, columns) when photoz = "table": z of shape (nz,)
+                             and columns of shape (nz, nzc) holding <phi_i|z>; not
+                             read otherwise.
+
+          lnM_min, lnM_max = ln of the mass range of the integrals, M in M_sun/h
+                             (default 1e12 to 1e16, the range of the C code's
+                             cluster.m).
           mass_panel_width = width in ln M of one Gauss-Legendre panel
-                             (default 0.25).
-          mass_order = Gauss-Legendre nodes per mass panel (default 8;
-                       test_mass_integral_convergence finds n_A and b_A
-                       within 1e-8 of 0.1-wide panels of order 12, and
-                       P^1h within 5e-5).
-          nsig_support = reach of the Gaussian kernel's support beyond
-                         each bin edge, in photo-z widths sigma_z0 (1+z)
-                         (default 10; support()).
-          phi_table = (z, columns) when photoz = "table": z of shape (nz,)
-                      and columns of shape (nz, nzc) holding <phi_i|z>;
-                      not read otherwise.
+                             (default: 0.25).
+          mass_order       = Gauss-Legendre nodes per mass panel (default 8;
+                             test_mass_integral_convergence finds n_A and b_A within
+                             1e-8 of 0.1-wide panels of order 12, and P^1h within
+                             5e-5).
+          nsig_support     = reach of the Gaussian kernel's support beyond each bin
+                             edge, in photo-z widths sigma_z0 (1+z) (default 10;
+                             support()).
 
         Raises:
           ValueError when photoz = "table" comes without phi_table, or
@@ -341,7 +344,7 @@ class ClusterModel:
 
         Arguments:
           lnM = ln(M/(M_sun/h)), scalar or array.
-          z = true redshift, broadcast against lnM.
+          z   = true redshift, broadcast against lnM.
 
         Returns:
           (mu, s): numpy arrays of the broadcast shape.
@@ -370,7 +373,7 @@ class ClusterModel:
 
         Arguments:
           lnM = ln(M/(M_sun/h)), scalar or array.
-          z = true redshift, broadcast against lnM.
+          z   = true redshift, broadcast against lnM.
 
         Returns:
           numpy array of probabilities, axis 0 = richness bin A.
@@ -508,8 +511,8 @@ class ClusterModel:
             -> wts @ U.T, the sum over the mass nodes      (nA, nk)
 
         Arguments:
-          k = comoving wavenumber in h/Mpc, scalar or array (the result
-              has the shape (nA,) + k.shape).
+          k = comoving wavenumber in h/Mpc, scalar or array (the result has the
+              shape (nA,) + k.shape).
           z = one redshift (a float).
 
         Returns:
@@ -675,10 +678,10 @@ class ClusterModel:
         composite Gauss-Legendre rule in z between the breaks of bin i.
 
         Arguments:
-          z_panel = largest z panel width (default 0.005).
-          order = Gauss-Legendre nodes per panel (default 8;
-                  test_counts_and_kernel_quadrature finds the counts
-                  within 1e-9 of 0.002-wide panels of order 12).
+          z_panel = largest z panel width (default: 0.005).
+          order   = Gauss-Legendre nodes per panel (default 8;
+                    test_counts_and_kernel_quadrature finds the counts within 1e-9
+                    of 0.002-wide panels of order 12).
 
         Returns:
           numpy array of shape (nzc, nA), dimensionless counts.
@@ -704,8 +707,8 @@ class ClusterModel:
         """Count-weighted effective bias b_iA = int dV phi n_A b_A / int dV phi n_A.
 
         Arguments:
-          z_panel = largest z panel width (default 0.005).
-          order = Gauss-Legendre nodes per panel (default 8).
+          z_panel = largest z panel width (default: 0.005).
+          order   = Gauss-Legendre nodes per panel (default: 8).
 
         Returns:
           numpy array of shape (nzc, nA), dimensionless.
@@ -739,10 +742,10 @@ class ClusterModel:
         kernel_mode. In mode 0 all nA columns of a row hold one number.
 
         Arguments:
-          kernel_mode = 0 (volume, default) or 1 (abundance); any nonzero
-                        value acts as 1.
-          z_panel = largest z panel width (default 0.005).
-          order = Gauss-Legendre nodes per panel (default 8).
+          kernel_mode = 0 (volume, default) or 1 (abundance); any nonzero value acts
+                        as 1.
+          z_panel     = largest z panel width (default: 0.005).
+          order       = Gauss-Legendre nodes per panel (default: 8).
 
         Returns:
           numpy array of shape (nzc, nA).
@@ -777,13 +780,13 @@ class ClusterModel:
         int q dz = 1 over the bin's support (kernel_norms).
 
         Arguments:
-          z = redshifts, 1-D array.
-          i = cluster redshift bin, 0 <= i < nzc.
+          z           = redshifts, 1-D array.
+          i           = cluster redshift bin, 0 <= i < nzc.
           kernel_mode = 0 (volume, default) or nonzero (abundance).
-          norms = output of kernel_norms(kernel_mode) (None: computed
-                  here, a z quadrature of every bin).
-          nb = (n, b) of n_b(z) at the same z, optional; read only for a
-               nonzero kernel_mode, where it saves the mass integrals.
+          norms       = output of kernel_norms(kernel_mode) (None: computed here, a
+                        z quadrature of every bin).
+          nb          = (n, b) of n_b(z) at the same z, optional; read only for a
+                        nonzero kernel_mode, where it saves the mass integrals.
 
         Returns:
           numpy array of shape (nA, nz), per unit redshift.
@@ -820,11 +823,11 @@ class ClusterModel:
         trapezoid sums on a uniform fine grid over the bin's support.
 
         Arguments:
-          z_eval = redshifts where g_c is wanted, 1-D array.
-          i = cluster redshift bin, 0 <= i < nzc.
+          z_eval      = redshifts where g_c is wanted, 1-D array.
+          i           = cluster redshift bin, 0 <= i < nzc.
           kernel_mode = 0 (volume, default) or nonzero (abundance).
-          norms = kernel_norms(kernel_mode) (None: computed in q).
-          dz_fine = step of the fine grid (default 5e-5).
+          norms       = kernel_norms(kernel_mode) (None: computed in q).
+          dz_fine     = step of the fine grid (default: 5e-5).
 
         Returns:
           numpy array of shape (nA, nz), dimensionless; it tends to 1 as

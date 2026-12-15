@@ -263,8 +263,8 @@ class ClusterReference:
           params   = dict of parameter values replacing those of FIDUCIAL.
           settings = dict of settings replacing those of DEFAULT_SETTINGS.
           cosmo    = an existing ref_cosmology.Cosmology to reuse (its
-                     cosmological parameters must equal params'), or None
-                     to run CAMB.
+                     cosmological parameters must equal params'), or None to run
+                     CAMB.
           verbose  = True prints the time of each stage.
         """
         self.params = dict(FIDUCIAL)
@@ -474,8 +474,8 @@ class ClusterReference:
         (fkem_on_integers).
 
         Arguments:
-          with_cov_spectra = True also computes the extra spectra the
-                             Gaussian covariance needs.
+          with_cov_spectra = True also computes the extra spectra the Gaussian
+                             covariance needs.
 
         Returns:
           dict of spectra on the multipoles sp["ells"] (ref_limber).
@@ -632,9 +632,9 @@ class ClusterReference:
         bin j, then richness bin A, each row ntheta entries long.
 
         Arguments:
-          selected = True stores Sigma, w_cc and w_cg with the selection
-                     factor (the data-vector form); False stores gamma_t
-                     (no Y transform), w_cc and w_cg without it.
+          selected = True stores Sigma, w_cc and w_cg with the selection factor
+                     (the data-vector form); False stores gamma_t (no Y
+                     transform), w_cc and w_cg without it.
 
         Returns:
           (vector, index): the concatenated float array, and dict(N, cs, cc,
@@ -812,11 +812,10 @@ class ClusterReference:
 
         Arguments:
           with_cov       = True adds the covariance (key "cov").
-          with_nonlimber = True adds wcc_nonlimber_check() (keys
-                           "nonlimber_*").
-          z_grid         = redshifts of n_A, b_A and the kernels (default
-                           0.10 to 0.80 in steps of 0.005).
-          k_grid         = wavenumbers in h/Mpc of P^1h (default 1e-3 to 1e2).
+          with_nonlimber = True adds wcc_nonlimber_check() (keys "nonlimber_*").
+          z_grid         = redshifts of n_A, b_A and the kernels
+                           (default: 0.10 to 0.80 in steps of 0.005).
+          k_grid         = wavenumbers in h/Mpc of P^1h (default: 1e-3 to 1e2).
 
         Returns:
           dict {name: numpy array}.

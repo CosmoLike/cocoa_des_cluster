@@ -328,8 +328,8 @@ def _sector_of(name):
     ladder treats as a failure.
 
     Arguments:
-      name = a sampled-parameter name of the frozen point, e.g.
-             "DES_DZ_S1" or "omegam".
+      name = a sampled-parameter name of the frozen point, e.g. "DES_DZ_S1" or
+             "omegam".
 
     Returns:
       the sector name (str), a first field of SECTORS.
@@ -356,8 +356,8 @@ def _deltas_for(
     value for the whole ladder.
 
     Arguments:
-      sector = a sector name (a first field of SECTORS); a sector
-               without a DELTAS entry ("other") yields {}.
+      sector = a sector name (a first field of SECTORS); a sector without a DELTAS
+               entry ("other") yields {}.
       names  = the sampled parameters _sector_of assigned to sector.
 
     Returns:
@@ -394,13 +394,12 @@ def _fresh_worker(
 
     Arguments:
       example     = a key of cocoa_test_utils.EXAMPLES.
-      point_path  = json file holding the {parameter: value} point
-                    (json, the JavaScript Object Notation text format,
-                    writes each float with the digits that round-trip
-                    it exactly, so the worker evaluates the very same
-                    doubles as the ladder).
-      result_path = .npy file the worker writes: the chi2 followed by
-                    the masked data vector.
+      point_path  = json file holding the {parameter: value} point (json, the
+                    JavaScript Object Notation text format, writes each float with the
+                    digits that round-trip it exactly, so the worker evaluates the very
+                    same doubles as the ladder).
+      result_path = .npy file the worker writes: the chi2 followed by the masked data
+                    vector.
 
     Returns:
       nothing; the result lands in result_path.
@@ -527,8 +526,8 @@ class TestCacheConsistency(unittest.TestCase):
         chi2 is loaded.
 
         Arguments:
-          cls = this test class (the classmethod decorator passes the
-                class itself, not an instance).
+          cls = this test class (the classmethod decorator passes the class itself, not
+                an instance).
 
         Returns:
           nothing.
@@ -584,11 +583,11 @@ class TestCacheConsistency(unittest.TestCase):
         C code.
 
         Arguments:
-          like = the cobaya likelihood instance (model.likelihood[name]):
-                 ntheta, source_ntomo, lens_ntomo and richness_edges
-                 come from the dataset file it read.
-          np_  = the numpy module (this file imports numpy inside the
-                 functions that use it).
+          like = the cobaya likelihood instance (model.likelihood[name]): ntheta,
+                 source_ntomo, lens_ntomo and richness_edges come from the dataset file
+                 it read.
+          np_  = the numpy module (this file imports numpy inside the functions that
+                 use it).
 
         Returns:
           (blocks, mfac, selbin, selpow, seltheta), with ndata = the
@@ -784,14 +783,13 @@ class TestCacheConsistency(unittest.TestCase):
 
         Arguments:
           np_    = the numpy module (not used by the body).
-          label  = text naming the order, sector and step for the
-                   failure message, e.g. "forward: mor step 2".
+          label  = text naming the order, sector and step for the failure message, e.g.
+                   "forward: mor step 2".
           sector = the sector the step moved (a key of RESPONSE).
           dv     = the masked data vector after the step, 1D [ndata].
           prev   = the masked data vector before the step, 1D [ndata].
           blocks = {block name: slice of the joint vector} (_layout).
-          mask   = the mask cosmolike applies, 1D int [ndata], 1 = entry
-                   used.
+          mask   = the mask cosmolike applies, 1D int [ndata], 1 = entry used.
 
         Returns:
           nothing.

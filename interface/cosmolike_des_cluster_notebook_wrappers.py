@@ -344,15 +344,15 @@ def init_cosmolike(
     need it.
 
     Arguments:
-      CLprobe   = a probe name of ci.init_probes_cluster: "6x2pt_N"
-                  (every block), "4x2pt_N" (gg + cg + N + cc + cs),
-                  "N", "N_cc", "N_cs", "cs", "cc", "cg", "3x2pt". It
-                  fixes which blocks enter the masked data vector; the
-                  observable wrappers work with any of them.
-      with_data = True also loads covariance, mask, and data vector,
-                  which get_datavector and get_chi2 need.
-      lmax      = base lmax of the internal C_ell tables, or None
-                  for the configure()d value.
+      CLprobe   = a probe name of ci.init_probes_cluster: "6x2pt_N" (every
+                  block), "4x2pt_N" (gg + cg + N + cc + cs), "N", "N_cc",
+                  "N_cs", "cs", "cc", "cg", "3x2pt". It fixes which blocks
+                  enter the masked data vector; the observable wrappers work
+                  with any of them.
+      with_data = True also loads covariance, mask, and data vector, which
+                  get_datavector and get_chi2 need.
+      lmax      = base lmax of the internal C_ell tables, or None for the
+                  configure()d value.
 
     Returns:
       the parsed IniFile, for notebooks that read extra entries.
@@ -558,8 +558,8 @@ def _apply_baryon_suppression(
     calls must find unchanged.
 
     Arguments:
-      lnPNL       = 1D array, ln P_nonlinear flattened as above
-                    (n_z*n_k entries).
+      lnPNL       = 1D array, ln P_nonlinear flattened as above (n_z*n_k
+                    entries).
       z_interp_2D = 1D array of the n_z redshift nodes of the table.
       sup         = dict {redshift node: 1D array of S over the n_k
                     wavenumbers}, as get_baryon_suppression returns it.
@@ -837,24 +837,24 @@ def _state(
     calls _set_state.
 
     Arguments:
-      ntheta, theta_min_arcmin, theta_max_arcmin = angular binning of
-          the real-space statistics; None for the dataset's. It can
-          change between calls without restarting the kernel.
+      ntheta, theta_min_arcmin, theta_max_arcmin = angular binning of the
+          real-space statistics; None for the dataset's. It can change between
+          calls without restarting the kernel.
       omegam, omegab, H0, ns, As_1e9, w, w0pwa, mnu = cosmology
-          (module fiducials by default).
-      AccuracyBoost, kmax, k_per_logint, CAMBAccuracyBoost,
-      CLAccuracyBoost, CLIntegrationAccuracy = accuracy knobs; kmax
-          and k_per_logint default to the camb block of the example
-          yamls, the cosmolike ones to the configure()d likelihood
-          values.
-      non_linear_emul = 1 EuclidEmulator2, 2 halofit; None for the
-          configure()d value.
-      sup = None, or the baryonic suppression {z: S array over k} of
-          get_baryon_suppression, applied to the nonlinear power (see
-          _set_state); a public wrapper forwards it like any other
-          keyword, e.g. w_cc(selection_bias=True, sup=sup).
-      nuisance = any nuisance vector of _set_state (M, A1, B1, MOR,
-          SEL, ...).
+          (default: module fiducials).
+      AccuracyBoost, kmax, k_per_logint, CAMBAccuracyBoost, CLAccuracyBoost,
+      CLIntegrationAccuracy = accuracy knobs; kmax and k_per_logint default to
+          the camb block of the example yamls, the cosmolike ones to the
+          configure()d likelihood values.
+      non_linear_emul = 1 EuclidEmulator2, 2 halofit; None for the configure()d
+                        value.
+      sup             = None, or the baryonic suppression {z: S array over k}
+                        of get_baryon_suppression, applied to the nonlinear
+                        power (see _set_state); a public wrapper forwards it
+                        like any other keyword, e.g. w_cc(selection_bias=True,
+                        sup=sup).
+      nuisance        = any nuisance vector of _set_state (M, A1, B1, MOR, SEL,
+                        ...).
 
     Returns:
       (z_interp_2D, log10k_interp_2D) of _set_state: the grids of the
@@ -919,8 +919,7 @@ def gamma_t_cluster(**kwargs):
     (sigma_cluster returns that form).
 
     Arguments:
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      kwargs = binning, cosmology, accuracy and nuisance arguments of _state.
 
     Returns:
       (theta, gammat): theta in arcmin, gammat a 4D array
@@ -941,8 +940,7 @@ def sigma_cluster(**kwargs):
     transform needs at least five angular bins.
 
     Arguments:
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      kwargs = binning, cosmology, accuracy and nuisance arguments of _state.
 
     Returns:
       (theta, sigma): theta in arcmin, sigma a 4D array
@@ -961,16 +959,15 @@ def w_cc(
     """Cluster-cluster angular correlation w_cc on the theta grid.
 
     Arguments:
-      selection_bias = True multiplies by B(theta)^2, the selection
-               bias of eq (23) as the data vector carries it (one
-               factor per cluster leg); False returns the model before
-               it.
-      limber = None uses the configured cluster_adopt_limber_cc (the
-               likelihood's choice); 1 forces Limber at every
-               multipole, 0 non-Limber with redshift-space distortions
-               below l = 150.
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      selection_bias = True multiplies by B(theta)^2, the selection bias of eq
+                       (23) as the data vector carries it (one factor per
+                       cluster leg); False returns the model before it.
+      limber         = None uses the configured cluster_adopt_limber_cc (the
+                       likelihood's choice); 1 forces Limber at every
+                       multipole, 0 non-Limber with redshift-space distortions
+                       below l = 150.
+      kwargs         = binning, cosmology, accuracy and nuisance arguments of
+                       _state.
 
     Returns:
       (theta, wcc): theta in arcmin, wcc a 4D array (n_theta,
@@ -997,15 +994,15 @@ def w_cg(
     """Cluster x galaxy angular correlation w_cg on the theta grid.
 
     Arguments:
-      selection_bias = True multiplies by B(theta), the selection bias
-               of eq (23) as the data vector carries it; False returns
-               the model before it.
-      limber = None uses the configured cluster_adopt_limber_cg (the
-               likelihood's choice); 1 forces Limber at every
-               multipole, 0 non-Limber with redshift-space distortions
-               below l = 150.
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      selection_bias = True multiplies by B(theta), the selection bias of eq
+                       (23) as the data vector carries it; False returns the
+                       model before it.
+      limber         = None uses the configured cluster_adopt_limber_cg (the
+                       likelihood's choice); 1 forces Limber at every
+                       multipole, 0 non-Limber with redshift-space distortions
+                       below l = 150.
+      kwargs         = binning, cosmology, accuracy and nuisance arguments of
+                       _state.
 
     Returns:
       (theta, wcg): theta in arcmin, wcg a 4D array (n_theta,
@@ -1090,8 +1087,7 @@ def xi(**kwargs):
     """Real-space shear correlations xi_plus/minus on the theta grid.
 
     Arguments:
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      kwargs = binning, cosmology, accuracy and nuisance arguments of _state.
 
     Returns:
       (theta, xi_plus, xi_minus): theta in arcmin, the xi 3D arrays
@@ -1107,8 +1103,7 @@ def gamma_t(**kwargs):
     """Galaxy-galaxy lensing gamma_t on the theta grid.
 
     Arguments:
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      kwargs = binning, cosmology, accuracy and nuisance arguments of _state.
 
     Returns:
       (theta, gammat): theta in arcmin, gammat a 3D array
@@ -1123,8 +1118,7 @@ def w_theta(**kwargs):
     """Galaxy clustering w(theta) on the theta grid.
 
     Arguments:
-      kwargs = binning, cosmology, accuracy and nuisance arguments of
-               _state.
+      kwargs = binning, cosmology, accuracy and nuisance arguments of _state.
 
     Returns:
       (theta, wtheta): theta in arcmin, wtheta a 3D array
@@ -1153,8 +1147,8 @@ def prob_richness_bin_given_m(
     Arguments:
       M      = 1D array of halo masses in Msun/h (M200m).
       z      = 1D array of redshifts.
-      kwargs = cosmology, accuracy and nuisance arguments of _state
-               (only MOR matters: the relation needs no cosmology).
+      kwargs = cosmology, accuracy and nuisance arguments of _state (only MOR
+               matters: the relation needs no cosmology).
 
     Returns:
       3D array (n_M, n_z, n_richness): the probability that a halo of
@@ -1297,8 +1291,8 @@ def get_datavector(**kwargs):
     the mask.
 
     Arguments:
-      kwargs = cosmology, accuracy and nuisance arguments of _state
-               (binning arguments are not accepted).
+      kwargs = cosmology, accuracy and nuisance arguments of _state (binning
+               arguments are not accepted).
 
     Returns:
       1D numpy array, the full data-vector length.
@@ -1326,17 +1320,18 @@ def get_fisher_datavector(
     it is not a marginalized cluster-survey forecast.
 
     Arguments:
-      param = shape (2,) array [10^9 A_s, Omega_m], both finite and positive.
-      AccuracyBoost = overall multiplier passed once to get_datavector,
-              which splits it between CosmoLike and CAMB. The CosmoLike
-              table boost is B = _CONFIG["accuracyboost"]*AccuracyBoost.
-              The integration level rises by |3 (B - 1)| above
-              _CONFIG["integration_accuracy"] (never below 0, truncated
-              to an integer), and the C_ell table reaches
-              _CONFIG["lmax"] + 20000 (B - 1). CAMB gets a third of the
-              excess: its boost is 1 + (AccuracyBoost - 1)/3. Example:
-              AccuracyBoost = 2 with the yaml boost 1 and level 1 gives
-              B = 2, level 4, lmax + 20000, and CAMB boost 4/3.
+      param         = shape (2,) array [10^9 A_s, Omega_m], both finite and
+                      positive.
+      AccuracyBoost = overall multiplier passed once to get_datavector, which
+                      splits it between CosmoLike and CAMB. The CosmoLike table
+                      boost is B = _CONFIG["accuracyboost"]*AccuracyBoost. The
+                      integration level rises by |3 (B - 1)| above
+                      _CONFIG["integration_accuracy"] (never below 0, truncated
+                      to an integer), and the C_ell table reaches
+                      _CONFIG["lmax"] + 20000 (B - 1). CAMB gets a third of the
+                      excess: its boost is 1 + (AccuracyBoost - 1)/3. Example:
+                      AccuracyBoost = 2 with the yaml boost 1 and level 1 gives
+                      B = 2, level 4, lmax + 20000, and CAMB boost 4/3.
 
     Returns:
       1D float64 masked joint vector in the currently initialized probe layout.
@@ -1383,8 +1378,8 @@ def get_chi2(**kwargs):
     chi2 = (m - d)^T C^-1 (m - d) over the entries the mask keeps.
 
     Arguments:
-      kwargs = cosmology, accuracy and nuisance arguments of _state, as
-               for get_datavector (binning arguments are not accepted).
+      kwargs = cosmology, accuracy and nuisance arguments of _state, as for
+               get_datavector (binning arguments are not accepted).
 
     Returns:
       float chi2.
@@ -1513,10 +1508,10 @@ def get_baryon_suppression(
 
     Arguments:
       theory_options = bfmt options dict, e.g. {"baryon_model": 2}.
-      point   = {parameter name: value} for the method's feedback
-                parameters, fixed in the model.
-      z_grid  = redshifts of the evaluation grid.
-      log10k_grid = log10 of the wavenumbers, read as k in 1/Mpc.
+      point          = {parameter name: value} for the method's feedback
+                       parameters, fixed in the model.
+      z_grid         = redshifts of the evaluation grid.
+      log10k_grid    = log10 of the wavenumbers, read as k in 1/Mpc.
 
     Returns:
       {z: 1D S array over k}, one entry per z_grid value.
@@ -1593,9 +1588,9 @@ def compute_probes(sup=None):
     linear cold dark matter + baryon power, so they do not change.
 
     Arguments:
-      sup = None for the prediction without feedback, or the {z: S
-            array} dictionary of get_baryon_suppression, computed on
-            the z_grid and log10k_grid that an earlier call returned.
+      sup = None for the prediction without feedback, or the {z: S array}
+            dictionary of get_baryon_suppression, computed on the z_grid and
+            log10k_grid that an earlier call returned.
 
     Returns:
       dict with (theta in arcmin)

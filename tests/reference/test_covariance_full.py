@@ -142,10 +142,9 @@ def make_fc(
     Arguments:
       setup     = the module fixture.
       mode      = selection_mode: "signal", "jacobian" or "none".
-      selection = "ref" (the reference's selection factor B) or an array
-                  B (nzc, ntheta).
-      noise     = "exact" (noise x noise summed to l = infinity) or
-                  "lsum" (the LMAX-truncated sum).
+      selection = "ref" (the reference's selection factor B) or an array B (nzc, ntheta).
+      noise     = "exact" (noise x noise summed to l = infinity) or "lsum" (the
+                  LMAX-truncated sum).
       spectra   = None (the reference spectra) or a replacement dict.
 
     Returns:
@@ -240,8 +239,8 @@ def obs_index(
     Arguments:
       lay   = the joint layout.
       block = block name, e.g. "cs".
-      label = the row label of that block, e.g. (cluster bin, source bin,
-              richness bin) for cs.
+      label = the row label of that block, e.g. (cluster bin, source bin, richness bin)
+              for cs.
 
     Raises:
       KeyError when no row matches.
@@ -621,8 +620,7 @@ def test_reduction_to_ref_covariance(setup):
         """Return the joint-layout label of a ref_covariance observable o.
 
         Arguments:
-          o = an observable tuple (block, legs, kernel, label) of
-              ref_covariance.
+          o = an observable tuple (block, legs, kernel, label) of ref_covariance.
 
         Returns:
           the label tuple of the joint layout.

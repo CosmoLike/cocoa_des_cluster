@@ -382,8 +382,8 @@ def test_all_pairs_streaming_and_spin(nell):
     for bit at 1 and 8 OpenMP threads.
 
     Arguments:
-      nell = number of multipoles, set by @pytest.mark.parametrize, which
-             runs the test once per listed value.
+      nell = number of multipoles, set by @pytest.mark.parametrize, which runs
+             the test once per listed value.
 
     Returns:
       nothing; a failed assertion fails the test.

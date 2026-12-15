@@ -191,8 +191,7 @@ def build_state(omnuh2_values):
     (compare_reference.cosmology_inputs, "production" variant).
 
     Arguments:
-      omnuh2_values = the Omega_nu h^2 values to run CAMB at (tuple of
-                      floats)
+      omnuh2_values = the Omega_nu h^2 values to run CAMB at (tuple of floats)
 
     Returns:
       (ci, cfg, tables, cosmologies, workdir): the compiled interface;
@@ -281,13 +280,12 @@ def set_cosmology(
 
     Arguments:
       ci      = the compiled interface
-      R       = the arrays of compare_reference.cosmology_inputs (keys
-                cin_*: log10 k in h/Mpc, z, ln P in (Mpc/h)^3, the
-                growth G on the z_G grid, chi in Mpc/h, Omega_m,
-                Omega_b, H0)
+      R       = the arrays of compare_reference.cosmology_inputs (keys cin_*:
+                log10 k in h/Mpc, z, ln P in (Mpc/h)^3, the growth G on the z_G
+                grid, chi in Mpc/h, Omega_m, Omega_b, H0)
       omegan2 = Omega_nu h^2 handed over (float, >= 0)
-      lnPL_cb = the ln P_cb table handed over (flattened as lnP_linear:
-                k index slow, z index fast), or [] to remove the table
+      lnPL_cb = the ln P_cb table handed over (flattened as lnP_linear: k index
+                slow, z index fast), or [] to remove the table
 
     Returns:
       nothing; cosmolike's cosmology is set.
@@ -313,8 +311,8 @@ def evaluate(ci):
     """Compute the quantities the checks compare, at the current inputs.
 
     Arguments:
-      ci = the compiled interface, initialized by build_state and given
-           a cosmology by set_cosmology.
+      ci = the compiled interface, initialized by build_state and given a
+           cosmology by set_cosmology.
 
     Returns:
       dict with
@@ -367,8 +365,8 @@ def block_slices(ci):
     """Map each block name to its index range in the joint vector.
 
     Arguments:
-      ci = the compiled interface after its init chain (the block sizes
-           follow from the dataset and the probe).
+      ci = the compiled interface after its init chain (the block sizes follow
+           from the dataset and the probe).
 
     Returns:
       {block name: slice(start, start + size)} for the seven BLOCKS; a
@@ -446,8 +444,8 @@ class TestNeutrinoCB(unittest.TestCase):
         project files, not tests/frozen/.
 
         Arguments:
-          cls = this test class (the classmethod decorator passes the
-                class itself, not an instance).
+          cls = this test class (the classmethod decorator passes the class
+                itself, not an instance).
 
         Returns:
           nothing.

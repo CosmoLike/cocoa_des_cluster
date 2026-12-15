@@ -68,8 +68,8 @@ def read_nz(
   """Read one n(z) table and check its shape and its z grid.
 
   Arguments:
-    path = n(z) text file: z, then one column per bin ('#' lines are
-      skipped by numpy.loadtxt).
+    path  = n(z) text file: z, then one column per bin ('#' lines are skipped by
+            numpy.loadtxt).
     ntomo = the number of bin columns the file must have.
 
   Returns:
@@ -132,9 +132,9 @@ def bin_means(
   """Mean redshift of each bin under the chosen reading of the z column.
 
   Arguments:
-    table = n(z) table with a uniform z column, then one column per bin.
-    zmid_convention = 0 (Z_LOW: values at z + dz/2) or 1 (Z_MID: values
-      at z), the photoz_zmid_convention of the likelihood.
+    table           = n(z) table with a uniform z column, then one column per bin.
+    zmid_convention = 0 (Z_LOW: values at z + dz/2) or 1 (Z_MID: values at z), the
+                      photoz_zmid_convention of the likelihood.
 
   Returns:
     numpy array (number of bins,) of n(z)-weighted mean redshifts.
@@ -160,8 +160,8 @@ def write_nz(
   six decimals and every n(z) value with 11 significant digits.
 
   Arguments:
-    path = output file; an existing file is overwritten.
-    table = n(z) table (z column, then one column per bin).
+    path         = output file; an existing file is overwritten.
+    table        = n(z) table (z column, then one column per bin).
     header_lines = list of strings, the '#' comment lines.
 
   Returns:

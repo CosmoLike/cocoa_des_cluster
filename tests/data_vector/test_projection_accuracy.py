@@ -83,8 +83,7 @@ def _configuration(example):
     """Read the live likelihood and its evaluation fiducial.
 
     Arguments:
-      example = 1 (4×2pt+N) or 2 (6×2pt+N), the number of the
-                EXAMPLE_EVALUATE yaml.
+      example = 1 (4×2pt+N) or 2 (6×2pt+N), the number of the EXAMPLE_EVALUATE yaml.
 
     Returns:
       (info, center): the Cobaya input without its sampler and output
@@ -208,9 +207,9 @@ def _report(
     """Report the prediction distance and baseline-minus-refined fit change.
 
     Arguments:
-      label    = the printed description of the comparison.
-      baseline = (vector, chi2) at the ordinary settings.
-      refined  = (vector, chi2) at the refined settings.
+      label           = the printed description of the comparison.
+      baseline        = (vector, chi2) at the ordinary settings.
+      refined         = (vector, chi2) at the refined settings.
       mask, precision = the retained rows and their inverse covariance.
 
     Returns:

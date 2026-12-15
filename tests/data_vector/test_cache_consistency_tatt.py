@@ -211,8 +211,7 @@ def _sector_of(name):
     ladder treats as a failure.
 
     Arguments:
-      name = a sampled-parameter name of the frozen point, e.g.
-             "DES_DZ_S1" or "omegam".
+      name = a sampled-parameter name of the frozen point, e.g. "DES_DZ_S1" or "omegam".
 
     Returns:
       the sector name (str), a first field of SECTORS.
@@ -239,8 +238,8 @@ def _deltas_for(
     value for the whole ladder.
 
     Arguments:
-      sector = a sector name (a first field of SECTORS); a sector
-               without a DELTAS entry ("other") yields {}.
+      sector = a sector name (a first field of SECTORS); a sector without a DELTAS entry
+               ("other") yields {}.
       names  = the sampled parameters _sector_of assigned to sector.
 
     Returns:
@@ -287,8 +286,8 @@ class TestCacheConsistencyTATT(unittest.TestCase):
         chi2 is loaded.
 
         Arguments:
-          cls = this test class (the classmethod decorator passes the
-                class itself, not an instance).
+          cls = this test class (the classmethod decorator passes the class itself, not an
+                instance).
 
         Returns:
           nothing.
@@ -341,11 +340,10 @@ class TestCacheConsistencyTATT(unittest.TestCase):
         the source bin's, clustering by none.
 
         Arguments:
-          like = the cobaya likelihood instance (model.likelihood[name]):
-                 ntheta, source_ntomo and lens_ntomo come from the
-                 dataset file it read.
-          np_  = the numpy module (this file imports numpy inside the
-                 functions that use it).
+          like = the cobaya likelihood instance (model.likelihood[name]): ntheta,
+                 source_ntomo and lens_ntomo come from the dataset file it read.
+          np_  = the numpy module (this file imports numpy inside the functions that use
+                 it).
 
         Returns:
           int array [ndata, 2], ndata = the length of the 3x2pt vector
@@ -426,10 +424,9 @@ class TestCacheConsistencyTATT(unittest.TestCase):
         the point just evaluated, with zeros at masked entries.
 
         Arguments:
-          tatt = True walks the TATT configuration (IA_model 1, the
-                 TATT_POINT values of cocoa_test_utils, the TATT data
-                 vector), the only value the test passes; False would
-                 walk the same ladder with NLA.
+          tatt = True walks the TATT configuration (IA_model 1, the TATT_POINT values of
+                 cocoa_test_utils, the TATT data vector), the only value the test passes;
+                 False would walk the same ladder with NLA.
 
         Returns:
           nothing; progress lines with the final chi2 of each ladder

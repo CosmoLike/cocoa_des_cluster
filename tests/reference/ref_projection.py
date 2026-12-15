@@ -85,9 +85,9 @@ def theta_edges(
     t_i = exp(ln tmin + i dlnt), dlnt = ln(tmax/tmin)/ntheta.
 
     Arguments:
-      ntheta = number of angular bins (default 20).
-      tmin_arcmin = lower edge of the first bin in arcmin (default 2.5).
-      tmax_arcmin = upper edge of the last bin in arcmin (default 250).
+      ntheta      = number of angular bins (default: 20).
+      tmin_arcmin = lower edge of the first bin in arcmin (default: 2.5).
+      tmax_arcmin = upper edge of the last bin in arcmin (default: 250).
 
     Returns:
       numpy array of ntheta + 1 increasing edges in radians.
@@ -142,7 +142,7 @@ def legendre_table(
     mpmath up to l = 75000).
 
     Arguments:
-      x = points in [-1, 1], scalar or 1-D array.
+      x    = points in [-1, 1], scalar or 1-D array.
       lmax = highest degree, >= 0.
 
     Returns:
@@ -179,9 +179,8 @@ def projection_kernels(
 
     Arguments:
       edges = bin edges in radians, (Ntheta + 1,) increasing.
-      lmax = number of columns, l = 0 .. lmax - 1; the sums use
-             l = 1 .. lmax - 1 (column 0 is 0, and Pg is 0 up to
-             rounding at l = 1, where P_1^2 = 0).
+      lmax  = number of columns, l = 0 .. lmax - 1; the sums use l = 1 .. lmax - 1
+              (column 0 is 0, and Pg is 0 up to rounding at l = 1, where P_1^2 = 0).
 
     Returns:
       (Pw, Pg): numpy arrays of shape (Ntheta, lmax); Pw for spin 0 x 0
@@ -237,7 +236,7 @@ def cl_on_integers(
 
     Arguments:
       ells = node multipoles, increasing, (nb,).
-      cl = spectra on the nodes, shape (..., nb) (last axis = ells).
+      cl   = spectra on the nodes, shape (..., nb) (last axis = ells).
       lmax = length of the last axis of the result (l = 0 .. lmax - 1).
 
     Returns:
@@ -274,12 +273,12 @@ def project(
     or gamma_t,i = sum_l Pg_i(l) C_l.
 
     Arguments:
-      ells = node multipoles of the spectra, (nb,).
-      cl = spectra, shape (..., nb).
+      ells  = node multipoles of the spectra, (nb,).
+      cl    = spectra, shape (..., nb).
       edges = angular bin edges in radians, (Ntheta + 1,).
-      lmax = LMAX of the sums (default 75000).
-      kind = "w" for the Legendre kernels; any other value selects the
-             gamma_t kernels (no check).
+      lmax  = LMAX of the sums (default: 75000).
+      kind  = "w" for the Legendre kernels; any other value selects the gamma_t kernels
+              (no check).
 
     Returns:
       numpy array of shape cl.shape[:-1] + (Ntheta,), dimensionless.
@@ -334,9 +333,8 @@ def y_transform_matrices(
     """S, D and T = 2S + S D of Park+2021 (see module docstring).
 
     Arguments:
-      ntheta = number of angular bins N, >= 5 (the one-sided stencils
-               need five bins).
-      delta = ln(theta_max/theta_min)/N, the bin width in ln theta.
+      ntheta = number of angular bins N, >= 5 (the one-sided stencils need five bins).
+      delta  = ln(theta_max/theta_min)/N, the bin width in ln theta.
 
     Returns:
       (S, D, T): three numpy arrays of shape (N, N); T applied to a
@@ -410,16 +408,15 @@ def selection_factor(
 
     Arguments:
       theta = angle in radians (the bin centres), scalar or array.
-      D_M = comoving transverse distance to z_mid, in Mpc/h.
-      s0 = b_s1 of eq. 23, the large-scale value.
-      s1 = b_s2 of eq. 23; (s0 + s1) times the redshift factor is the
-           value at theta -> 0.
-      s2 = r_0 of eq. 23, the transition scale in comoving Mpc/h.
-      s3 = power of the redshift factor (default 0, the paper's model).
-      z_mid = cluster bin midpoint; None (or s3 = 0) drops the redshift
-              factor.
-      z_piv = pivot of (1 + z_mid), default 1.45 (the value is 1 + z_piv,
-              as in the MOR).
+      D_M   = comoving transverse distance to z_mid, in Mpc/h.
+      s0    = b_s1 of eq. 23, the large-scale value.
+      s1    = b_s2 of eq. 23; (s0 + s1) times the redshift factor is the value at theta
+              -> 0.
+      s2    = r_0 of eq. 23, the transition scale in comoving Mpc/h.
+      s3    = power of the redshift factor (default: 0, the paper's model).
+      z_mid = cluster bin midpoint; None (or s3 = 0) drops the redshift factor.
+      z_piv = pivot of (1 + z_mid), default 1.45 (the value is 1 + z_piv, as in the
+              MOR).
 
     Returns:
       numpy array of b_sel, dimensionless, the shape of theta.

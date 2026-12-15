@@ -104,8 +104,8 @@ def with_omp_threads(fn):
         functools.wraps replaces this docstring by fn's at decoration time.
 
         Arguments:
-          args, kwargs = every positional and keyword argument of the call,
-                         passed to fn unchanged.
+          args, kwargs = every positional and keyword argument of the call, passed
+                         to fn unchanged.
 
         Returns:
           fn's return value.
@@ -248,10 +248,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     value.
 
     Arguments:
-      defaults      = the defaults dictionary of the likelihood (its yaml
-                      file, with the !defaults parameter files included)
-      input_options = the options the user's YAML gives this likelihood;
-                      its fixed_params, when present, replaces the default
+      defaults      = the defaults dictionary of the likelihood (its yaml file, with
+                      the !defaults parameter files included)
+      input_options = the options the user's YAML gives this likelihood; its
+                      fixed_params, when present, replaces the default
 
     Returns:
       defaults, modified in place: each fixed parameter keeps its other keys
@@ -293,8 +293,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     sizes of the arrays that the data, mask and covariance calls fill.
 
     Arguments:
-      probe = the probe name passed by the subclass: "xi" (cosmic shear),
-              "2x2pt", "3x2pt", "4x2pt_N" or "6x2pt_N"
+      probe = the probe name passed by the subclass: "xi" (cosmic shear), "2x2pt",
+              "3x2pt", "4x2pt_N" or "6x2pt_N"
 
     Raises:
       LoggedError when pk_z_refinement is not a positive integer, when a
@@ -1475,8 +1475,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         likelihood does not reconstruct or rescale the cold spectrum.
 
     Arguments:
-      lnPL = ln P_lin [(Mpc/h)^3], flattened as set_cosmology's
-             lnP_linear (Fortran order: k index slow, z index fast)
+      lnPL = ln P_lin [(Mpc/h)^3], flattened as set_cosmology's lnP_linear (Fortran
+             order: k index slow, z index fast)
       h    = H0/100
 
     Returns:
@@ -1524,8 +1524,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     where).
 
     Arguments:
-      params = keyword arguments {parameter name: value} of the current
-               point, as Cobaya passes them to logp
+      params = keyword arguments {parameter name: value} of the current point, as
+               Cobaya passes them to logp
 
     Side effects:
       sets the source nuisance state of the compiled library.
@@ -1593,8 +1593,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     modify it first.
 
     Arguments:
-      params = keyword arguments {parameter name: value} of the current
-               point, as Cobaya passes them to logp
+      params = keyword arguments {parameter name: value} of the current point, as
+               Cobaya passes them to logp
 
     Side effects:
       sets the lens nuisance state of the compiled library.
@@ -1665,8 +1665,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     the selection bias off.
 
     Arguments:
-      params = keyword arguments {parameter name: value} of the current
-               point, as Cobaya passes them to logp
+      params = keyword arguments {parameter name: value} of the current point, as
+               Cobaya passes them to logp
 
     Raises:
       LoggedError naming the missing MOR parameters.
@@ -1703,8 +1703,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     dropped. Cluster probes use the joint ss, gs, gg, cg, N, cc, cs layout.
 
     Arguments:
-      datavector = the theory vector in the full layout, masked entries
-                   zero, as internal_get_datavector returns it
+      datavector = the theory vector in the full layout, masked entries zero, as
+                   internal_get_datavector returns it
 
     Returns:
       a float, -chi2/2.
@@ -1721,8 +1721,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     """Return ln L at one sampled point; Cobaya calls this at every point.
 
     Arguments:
-      params = keyword arguments {parameter name: value} holding the
-               sampled and fixed parameters of this likelihood
+      params = keyword arguments {parameter name: value} holding the sampled and
+               fixed parameters of this likelihood
 
     Returns:
       a float, -chi2/2 (see compute_logp).

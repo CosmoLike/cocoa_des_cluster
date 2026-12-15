@@ -101,8 +101,8 @@ def observables(
 
     Arguments:
       nzc = number of cluster z bins.
-      nA = number of richness bins.
-      ns = number of source bins.
+      nA  = number of richness bins.
+      ns  = number of source bins.
 
     Returns:
       list of tuples: the cs rows, then cc, then cg (the module
@@ -177,9 +177,9 @@ def band_matrices(
     l; test_band_matrices_equal_direct_sum checks this to 1e-10.
 
     Arguments:
-      ells = spectra node multipoles, increasing, (nb,).
+      ells  = spectra node multipoles, increasing, (nb,).
       edges = angular bin edges in radians.
-      lmax = LMAX of the sums (l = 1 .. lmax - 1).
+      lmax  = LMAX of the sums (l = 1 .. lmax - 1).
 
     Returns:
       dict keyed by the kernel pair (a, b), a and b in ("w", "gt"); each
@@ -264,28 +264,29 @@ class GaussianCovariance:
         """Store the spectra, the counts and the noise densities.
 
         Arguments:
-          spectra = dict of ref_limber.LimberModel.compute with the
-                    covariance spectra: "ells", "C_cc" (i,A,j,B,l),
-                    "C_cs" (i,A,s,l), "C_cg" (i,A,g,l), "C_ss" (s,s',l),
-                    "C_gs" (g,s,l), "C_gg" (g,g',l); g runs over the lens
-                    fields.
-          counts = N_iA, (nzc, nA): the cluster shot noise is
-                   1/n_cA = Omega_s/N_iA.
-          Omega_s = survey solid angle in sr.
-          edges = angular bin edges in radians.
-          T = Y-transform matrix (Ntheta, Ntheta) (ref_projection).
-          lmax = LMAX of the multipole sums (default 75000).
-          n_lens_arcmin2 = lens densities per arcmin^2 (default: MagLim
-                           bins 1-3 of lens_n_gal in the lighthouse DES Y6
-                           code-comparison file dataY6.yaml).
-          n_src_arcmin2 = source densities per arcmin^2 (default: the
-                          four bins of source_n_gal in dataY6.yaml).
-          sigma_e = shape-noise dispersion per component (default
-                    0.384666/sqrt(2): the sigma_e of dataY6.yaml counts
-                    both components, as the lighthouse noise
-                    sigma_e^2/(2 n) shows).
-          lens_bins = for lens field g, the index into n_lens_arcmin2 of
-                      its density (default (0, 1, 2)).
+          spectra        = dict of ref_limber.LimberModel.compute with the
+                           covariance spectra: "ells", "C_cc" (i,A,j,B,l), "C_cs"
+                           (i,A,s,l), "C_cg" (i,A,g,l), "C_ss" (s,s',l), "C_gs"
+                           (g,s,l), "C_gg" (g,g',l); g runs over the lens fields.
+          counts         = N_iA, (nzc, nA): the cluster shot noise is 1/n_cA =
+                           Omega_s/N_iA.
+
+          Omega_s        = survey solid angle in sr.
+          edges          = angular bin edges in radians.
+          T              = Y-transform matrix (Ntheta, Ntheta) (ref_projection).
+          lmax           = LMAX of the multipole sums (default: 75000).
+
+          n_lens_arcmin2 = lens densities per arcmin^2 (default: MagLim bins 1-3
+                           of lens_n_gal in the lighthouse DES Y6 code-comparison
+                           file dataY6.yaml).
+          n_src_arcmin2  = source densities per arcmin^2 (default: the four bins
+                           of source_n_gal in dataY6.yaml).
+          sigma_e        = shape-noise dispersion per component (default
+                           0.384666/sqrt(2): the sigma_e of dataY6.yaml counts
+                           both components, as the lighthouse noise sigma_e^2/(2
+                           n) shows).
+          lens_bins      = for lens field g, the index into n_lens_arcmin2 of its
+                           density (default (0, 1, 2)).
         """
         self.sp = spectra
         self.N = np.asarray(counts)
@@ -330,8 +331,8 @@ class GaussianCovariance:
         sr), sigma_e^2/n_s for the shear, 1/n_g for the lenses.
 
         Arguments:
-          with_noise = True (default) adds the noise; False returns the
-                       signal alone.
+          with_noise = True adds the noise; False returns the signal alone
+                       (default: True).
 
         Returns:
           (C, idx): C of shape (nf, nf, nb), nf = nzc nA + ns + the lens
@@ -413,9 +414,9 @@ class GaussianCovariance:
             -> reshaped to (no nt, no nt), divided by f_sky, R cov R^T
 
         Arguments:
-          y_transform = True (default): T on every cs theta vector (rows
-                        and columns), the Sigma space of the data vector;
-                        False: the gamma_t space.
+          y_transform = True: T on every cs theta vector (rows and columns), the
+                        Sigma space of the data vector; False: the gamma_t space
+                        (default: True).
 
         Returns:
           (cov, obs): cov of shape (no nt, no nt), rows ordered by
@@ -498,7 +499,7 @@ class GaussianCovariance:
 
         Arguments:
           Omega_s = survey solid angle in sr.
-          lmax = highest multipole.
+          lmax    = highest multipole.
 
         Returns:
           numpy array (lmax + 1,) of W_l, l = 0 .. lmax.
@@ -530,12 +531,12 @@ def counts_covariance(
     them into S_i,AB (module docstring).
 
     Arguments:
-      ref = reference_cluster.ClusterReference (its cluster model,
-            cosmology and counts are read).
+      ref     = reference_cluster.ClusterReference (its cluster model, cosmology
+                and counts are read).
       l_exact = last multipole of the exact spherical-Bessel spectra
-                (default 20).
-      l_max = last multipole of the window sum (default 300).
-      dchi = step of the uniform chi grid in Mpc/h (default 0.5).
+                (default: 20).
+      l_max   = last multipole of the window sum (default: 300).
+      dchi    = step of the uniform chi grid in Mpc/h (default: 0.5).
 
     Returns:
       (cov, info): cov of shape (nzc nA, nzc nA), rows (i, A) with A

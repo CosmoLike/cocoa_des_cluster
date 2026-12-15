@@ -224,8 +224,8 @@ def test_units_threads_and_ownership(nnode):
     unchanged, and a later call must not change an earlier result.
 
     Arguments:
-      nnode = number of radial nodes, set by @pytest.mark.parametrize,
-              which runs the test once per listed value.
+      nnode = number of radial nodes, set by @pytest.mark.parametrize, which
+              runs the test once per listed value.
 
     Returns:
       nothing; a failed assertion fails the test.

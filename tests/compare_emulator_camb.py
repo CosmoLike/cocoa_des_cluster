@@ -126,10 +126,9 @@ def main(
 
     Arguments:
       fisher = False for the emulator-versus-CAMB comparison (default
-               configuration tests/fisher_reference/w0wa/benchmark.yaml);
-               True for the CAMB Fisher FoM screen (default configuration
-               EXAMPLE_EVALUATE5.yaml, 6x2pt + N with w0 and wa
-               sampled).
+               configuration tests/fisher_reference/w0wa/benchmark.yaml); True
+               for the CAMB Fisher FoM screen (default configuration
+               EXAMPLE_EVALUATE5.yaml, 6x2pt + N with w0 and wa sampled).
 
     Returns:
       nothing; the process exits with status 1 when the shared test

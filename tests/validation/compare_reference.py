@@ -521,8 +521,8 @@ def cosmology_inputs(
     Arguments:
       cosmo   = the reference's cosmology (CAMB tables, ref_cosmology.py).
       cfg     = load_config() output.
-      variant = one of VARIANTS: "production" uses the likelihood grids,
-                the others the CAMB z nodes and a dense log10 k grid.
+      variant = one of VARIANTS: "production" uses the likelihood grids, the
+                others the CAMB z nodes and a dense log10 k grid.
 
     Returns:
       dict of cin_* entries: the arguments of ci.set_cosmology (grids, ln P
@@ -554,8 +554,8 @@ def cosmology_inputs(
         """ln P of kind "lin", "cb" or "nl" on (z_2D, k_h), Fortran-flattened.
 
         Arguments:
-          kind = "lin" (total matter, linear), "cb" (cold dark matter +
-                 baryons, linear) or "nl" (total matter, nonlinear).
+          kind = "lin" (total matter, linear), "cb" (cold dark matter + baryons,
+                 linear) or "nl" (total matter, nonlinear).
         """
         zz, kk = np.meshgrid(
             z_2D,
@@ -962,8 +962,8 @@ def set_cosmology_c(
     Arguments:
       ci        = the compiled module.
       R         = a reference dict holding the cin_* tables.
-      lnP_shift = added to every ln P table: a uniform change of amplitude
-                  that moves to a nearby cosmology (0 keeps the reference).
+      lnP_shift = added to every ln P table: a uniform change of amplitude that
+                  moves to a nearby cosmology (0 keeps the reference).
 
     Raises:
       ValueError when R has massive neutrinos but no P_cb table.
@@ -1007,9 +1007,9 @@ def set_nuisance_c(
       ci        = the compiled module.
       cfg       = load_config() output.
       P         = dict with the reference names (reference_cluster.FIDUCIAL):
-                  lens_b1, lens_bmag, lens_dz, lens_stretch, shear_m,
-                  source_dz, IA_A1, IA_eta1, lnlambda0, A, sigma_int, B and
-                  sel_s0 ... sel_s3.
+                  lens_b1, lens_bmag, lens_dz, lens_stretch, shear_m, source_dz,
+                  IA_A1, IA_eta1, lnlambda0, A, sigma_int, B and sel_s0 ...
+                  sel_s3.
       mor_shift = added to ln lambda_0 (moves the mass-observable relation).
 
     Side effects:
@@ -1118,9 +1118,9 @@ def c_evaluate(
       R       = a reference dict (load_reference).
       info    = the dict of init_c (dummy data and covariance files).
       workdir = folder for the uncut mask file.
-      full    = True also evaluates the kernels, n_A, b_A, P_cm 1h, counts,
-                T and the selection factor; False only the spectra, the
-                real-space statistics and the data vectors.
+      full    = True also evaluates the kernels, n_A, b_A, P_cm 1h, counts, T
+                and the selection factor; False only the spectra, the real-space
+                statistics and the data vectors.
 
     Returns:
       dict C of numpy arrays and pair lists: the C outputs in the pair
@@ -1554,8 +1554,8 @@ def compare_all(
       C        = c_evaluate output.
       R        = a reference dict.
       cfg      = load_config() output.
-      full     = True also compares the quantities c_evaluate computes only
-                 with full=True.
+      full     = True also compares the quantities c_evaluate computes only with
+                 full=True.
       blocks   = the cluster blocks to compare.
       cov_full = None (the covariance stored in R) or a joint covariance.
       pd_cache = dict reused across calls for the widened masks per block.

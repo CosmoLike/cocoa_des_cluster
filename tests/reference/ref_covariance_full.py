@@ -140,7 +140,7 @@ def legendre_and_derivative(
     (no division by 1 - x^2, which is ~5e-7 at the 2.5' edge).
 
     Arguments:
-      x = points in [-1, 1], 1-D array.
+      x    = points in [-1, 1], 1-D array.
       lmax = highest degree, >= 0.
 
     Returns:
@@ -179,10 +179,9 @@ def xi_pm_kernels(
 
     Arguments:
       edges = angular bin edges in radians, (Ntheta + 1,).
-      lmax = number of columns, l = 0 .. lmax - 1. Columns 0 and 1 are
-             0: a spin-2 field has no l < 2 multipole (at l = 1 every
-             term vanishes, through l - 1 or because P_0 = 1 and
-             P_1' = 1 are constant).
+      lmax  = number of columns, l = 0 .. lmax - 1. Columns 0 and 1 are 0: a
+              spin-2 field has no l < 2 multipole (at l = 1 every term vanishes,
+              through l - 1 or because P_0 = 1 and P_1' = 1 are constant).
 
     Returns:
       (G+, G-): numpy arrays of shape (Ntheta, lmax), the cached arrays
@@ -246,7 +245,7 @@ def kernels(
 
     Arguments:
       edges = angular bin edges in radians.
-      lmax = LMAX (columns l = 0 .. lmax - 1).
+      lmax  = LMAX (columns l = 0 .. lmax - 1).
 
     Returns:
       dict with "w" and "gt" (ref_projection.projection_kernels) and
@@ -273,10 +272,10 @@ def band_matrices(
     arithmetic as ref_covariance.band_matrices, extended to xi+/-).
 
     Arguments:
-      ells = spectra node multipoles, increasing, (nb,).
+      ells  = spectra node multipoles, increasing, (nb,).
       edges = angular bin edges in radians.
-      lmax = LMAX of the sums (l = 1 .. lmax - 1).
-      kinds = kernel kinds to include (default KINDS, all four).
+      lmax  = LMAX of the sums (l = 1 .. lmax - 1).
+      kinds = kernel kinds to include (default: KINDS, all four).
 
     Returns:
       dict keyed by the kernel pair (a, b); each value an array
@@ -346,14 +345,14 @@ def joint_layout(
     layout with the compiled code.
 
     Arguments:
-      nzc = number of cluster z bins.
-      nA = number of richness bins.
-      ns = number of source bins.
-      nl = number of lens bins.
-      nt = number of theta bins.
-      cg_lens_bins = lens bin paired with each cluster z bin in w_cg; an
-                     entry outside 0 .. nl - 1 (the C code uses -1)
-                     means no w_cg pair for that cluster bin.
+      nzc          = number of cluster z bins.
+      nA           = number of richness bins.
+      ns           = number of source bins.
+      nl           = number of lens bins.
+      nt           = number of theta bins.
+      cg_lens_bins = lens bin paired with each cluster z bin in w_cg; an entry
+                     outside 0 .. nl - 1 (the C code uses -1) means no w_cg pair
+                     for that cluster bin.
     """
     obs = []
     # source pairs (i, j) with i <= j, i outer (a list comprehension with
@@ -530,39 +529,43 @@ class FullGaussianCovariance:
         """Check and store the inputs and build the joint layout.
 
         Arguments:
-          spectra = dict with "ells" and C_cc (i,A,j,B,l), C_cs (i,A,s,l),
-                    C_cg (i,A,g,l), C_gg (g,g',l), C_gs (g,s,l),
-                    C_ss (s,s',l), the lens index g running over all lens
-                    bins (len(n_lens_arcmin2) of them).
-          counts = N_iA (nzc, nA) for the cluster shot noise (and the
-                   counts block when counts_cov is None: diag(N), no
-                   sample variance).
-          Omega_s = survey solid angle in sr.
-          edges = angular bin edges in radians, (Ntheta + 1,).
-          T = Y-transform matrix (Ntheta, Ntheta) (ref_projection).
-          lmax = LMAX of the multipole sums (default 75000).
-          selection = B_i(theta) (nzc, Ntheta), the selection factor of
-                      each cluster z bin; None = ones.
-          shear_m = multiplicative shear calibration m_j of each source
-                    bin, (ns,); a shear leg carries 1 + m_j. None = zeros.
+          spectra        = dict with "ells" and C_cc (i,A,j,B,l), C_cs
+                           (i,A,s,l), C_cg (i,A,g,l), C_gg (g,g',l), C_gs
+                           (g,s,l), C_ss (s,s',l), the lens index g running over
+                           all lens bins (len(n_lens_arcmin2) of them).
+          counts         = N_iA (nzc, nA) for the cluster shot noise (and the
+                           counts block when counts_cov is None: diag(N), no
+                           sample variance).
+          counts_cov     = the counts block (nzc nA, nzc nA), e.g. from
+                           ref_covariance.counts_covariance (None: diag(N),
+                           Poisson only).
+
+          Omega_s        = survey solid angle in sr.
+          edges          = angular bin edges in radians, (Ntheta + 1,).
+          T              = Y-transform matrix (Ntheta, Ntheta) (ref_projection).
+          lmax           = LMAX of the multipole sums (default: 75000).
+
+          selection      = B_i(theta) (nzc, Ntheta), the selection factor of
+                           each cluster z bin; None = ones.
+          shear_m        = multiplicative shear calibration m_j of each source
+                           bin, (ns,); a shear leg carries 1 + m_j. None =
+                           zeros.
+          cg_lens_bins   = lens bin paired with each cluster z bin in w_cg
+                           (default (0, 1, 2); joint_layout).
+          selection_mode = "signal", "jacobian" or "none" (module docstring)
+                           (default: "signal").
+
           n_lens_arcmin2 = lens densities per arcmin^2, one per lens bin
-                           (default: the six MagLim bins of lens_n_gal in
-                           the lighthouse DES Y6 file dataY6.yaml).
-          n_src_arcmin2 = source densities per arcmin^2 (default: the four
-                          bins of source_n_gal in dataY6.yaml).
-          sigma_e = shape-noise dispersion per component (default
-                    0.384666/sqrt(2): the sigma_e of dataY6.yaml counts
-                    both components).
-          cg_lens_bins = lens bin paired with each cluster z bin in w_cg
-                         (default (0, 1, 2); joint_layout).
-          selection_mode = "signal" (default), "jacobian" or "none"
-                           (module docstring).
-          counts_cov = the counts block (nzc nA, nzc nA), e.g. from
-                       ref_covariance.counts_covariance (None: diag(N),
-                       Poisson only).
-          noise = "exact" (default: the noise x noise piece summed over
-                  all multipoles) or "lsum" (summed to LMAX, the
-                  ref_covariance.py convention).
+                           (default: the six MagLim bins of lens_n_gal in the
+                           lighthouse DES Y6 file dataY6.yaml).
+          n_src_arcmin2  = source densities per arcmin^2 (default: the four bins
+                           of source_n_gal in dataY6.yaml).
+          sigma_e        = shape-noise dispersion per component (default
+                           0.384666/sqrt(2): the sigma_e of dataY6.yaml counts
+                           both components).
+          noise          = "exact" (default: the noise x noise piece summed over
+                           all multipoles) or "lsum" (summed to LMAX, the
+                           ref_covariance.py convention).
 
         Raises:
           ValueError for an unknown selection_mode or noise, or when C_gg
@@ -914,8 +917,8 @@ class FullGaussianCovariance:
         the pair-count variances.
 
         Arguments:
-          G = node array of the noise x noise piece, (no, no, nb); only
-              G[:, :, 0] is read (the piece is constant in l).
+          G = node array of the noise x noise piece, (no, no, nb); only G[:, :,
+              0] is read (the piece is constant in l).
 
         Returns:
           numpy array of shape (no, nt, no, nt), diagonal in theta, before
@@ -987,12 +990,12 @@ class FullGaussianCovariance:
         model) and summed; the sum is divided by f_sky.
 
         Arguments:
-          M = band matrices (band_matrices(ells, edges, lmax); None:
-              computed here, the expensive step).
-          return_terms = True also returns the list of the pieces, each
-                         (no, nt, no, nt) before the 1/f_sky.
-          symmetrize = True (default) returns (C + C^T)/2, which removes
-                       the rounding asymmetry.
+          M            = band matrices (band_matrices(ells, edges, lmax); None:
+                         computed here, the expensive step).
+          return_terms = True also returns the list of the pieces, each (no, nt,
+                         no, nt) before the 1/f_sky.
+          symmetrize   = True returns (C + C^T)/2, which removes the rounding
+                         asymmetry (default: True).
 
         Returns:
           cov of shape (no nt, no nt) in observable-then-theta order, or
@@ -1087,15 +1090,16 @@ def full_covariance(
     M: band_matrices of the reference's ells and binning (None: computed).
 
     Arguments:
-      ref = reference_cluster.ClusterReference; settings["lens_bins"]
-            must list every lens bin, 0 .. nl - 1.
-      selection_mode = "signal" (default), "jacobian" or "none".
-      counts = None or an array (nzc, nA) of N_iA (above).
-      cg_lens_bins = lens bin paired with each cluster z bin in w_cg
-                     (default (0, 1, 2)).
-      return_object = True also returns the FullGaussianCovariance.
-      M = band matrices (above).
-      noise = "exact" (default) or "lsum" (FullGaussianCovariance).
+      ref            = reference_cluster.ClusterReference; settings["lens_bins"]
+                       must list every lens bin, 0 .. nl - 1.
+      selection_mode = "signal", "jacobian" or "none" (default: "signal").
+      counts         = None or an array (nzc, nA) of N_iA (above).
+      cg_lens_bins   = lens bin paired with each cluster z bin in w_cg (default
+                       (0, 1, 2)).
+      return_object  = True also returns the FullGaussianCovariance.
+      M              = band matrices (above).
+      noise          = "exact" or "lsum" (FullGaussianCovariance)
+                       (default: "exact").
 
     Returns:
       (cov, info), or (cov, info, fc) when return_object is True: cov of

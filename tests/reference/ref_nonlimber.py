@@ -64,12 +64,12 @@ def k_grid(
     from k_lin + dk up to kmax (inclusive): 2380 nodes at the defaults.
 
     Arguments:
-      kmin = first node (default 1e-5).
-      k_lin = end of the logarithmic part (default 5e-3).
-      kmax = last node (default 0.5; ref_covariance.counts_covariance
-             passes 0.25).
-      n_log = number of logarithmic nodes (default 400).
-      dk = step of the uniform part (default 2.5e-4; module docstring).
+      kmin  = first node (default: 1e-5).
+      k_lin = end of the logarithmic part (default: 5e-3).
+      kmax  = last node (default 0.5; ref_covariance.counts_covariance passes
+              0.25).
+      n_log = number of logarithmic nodes (default: 400).
+      dk    = step of the uniform part (default 2.5e-4; module docstring).
 
     Returns:
       numpy array of increasing wavenumbers.
@@ -96,11 +96,11 @@ def delta_l(
     """Delta[f, k] = int dchi kernels[f](chi) j_l(k chi), Simpson in chi.
 
     Arguments:
-      ell = multipole l (converted to int).
-      chi = uniform comoving-distance grid in Mpc/h, (nchi,).
-      kernels = radial kernels on chi, (nf, nchi), with every
-                z-dependent factor included.
-      k = wavenumbers in h/Mpc, (nk,).
+      ell     = multipole l (converted to int).
+      chi     = uniform comoving-distance grid in Mpc/h, (nchi,).
+      kernels = radial kernels on chi, (nf, nchi), with every z-dependent factor
+                included.
+      k       = wavenumbers in h/Mpc, (nk,).
 
     Returns:
       numpy array of shape (nf, nk).
@@ -136,11 +136,11 @@ def cl_exact_linear(
     on the nonuniform ln k nodes of the grid.
 
     Arguments:
-      cosmo = ref_cosmology.Cosmology.
-      ells = multipoles (one Bessel table per multipole).
-      chi = uniform comoving-distance grid in Mpc/h, (nchi,).
+      cosmo   = ref_cosmology.Cosmology.
+      ells    = multipoles (one Bessel table per multipole).
+      chi     = uniform comoving-distance grid in Mpc/h, (nchi,).
       kernels = (nf, nchi) radial kernels in 1/(Mpc/h).
-      k = wavenumbers in h/Mpc (None: k_grid()).
+      k       = wavenumbers in h/Mpc (None: k_grid()).
 
     Returns:
       numpy array of shape (len(ells), nf, nf): the spectrum of every
@@ -183,9 +183,9 @@ def cl_limber_linear(
     C_l = int dchi K_f K_f' P_lin((l + 1/2)/chi, 0)/chi^2, Simpson in chi.
 
     Arguments:
-      cosmo = ref_cosmology.Cosmology.
-      ells = multipoles.
-      chi = uniform comoving-distance grid in Mpc/h, (nchi,).
+      cosmo   = ref_cosmology.Cosmology.
+      ells    = multipoles.
+      chi     = uniform comoving-distance grid in Mpc/h, (nchi,).
       kernels = (nf, nchi) radial kernels, as for cl_exact_linear.
 
     Returns:
@@ -269,16 +269,16 @@ def fkem_corrections(
     correction_nodes and splines the result (fkem_on_integers).
 
     Arguments:
-      lim = the ref_limber.LimberModel of the reference (its kernel
-            methods, lens bins, nuisance values and C_c).
-      cosmo = ref_cosmology.Cosmology.
-      ells = integer multipoles of the corrections.
-      dchi = chi step in Mpc/h (default 1.0: about 12 nodes per period of
-             j_l at the largest k of k_grid, 0.5 h/Mpc).
-      k = wavenumbers in h/Mpc (None: k_grid()).
-      rsd, magnification = False drops that radial piece (K_v or K_m)
-             from both terms; the self-tests use it to compare the density
-             piece alone with cl_exact_linear - cl_limber_linear.
+      lim                = the ref_limber.LimberModel of the reference (its
+                           kernel methods, lens bins, nuisance values and C_c).
+      cosmo              = ref_cosmology.Cosmology.
+      ells               = integer multipoles of the corrections.
+      dchi               = chi step in Mpc/h (default 1.0: about 12 nodes per
+                           period of j_l at the largest k of k_grid, 0.5 h/Mpc).
+      k                  = wavenumbers in h/Mpc (None: k_grid()).
+      rsd, magnification = False drops that radial piece (K_v or K_m) from both
+                           terms; the self-tests use it to compare the density
+                           piece alone with cl_exact_linear - cl_limber_linear.
 
     Returns:
       dict with "ells" and the corrections dC_cc (i, A, j, B, l),
@@ -461,7 +461,7 @@ def correction_nodes(
     correction); the spline error falls as the fourth power of the step.
 
     Arguments:
-      ells = increasing integer target multipoles.
+      ells  = increasing integer target multipoles.
       steps = (start, step) pairs, increasing starts.
 
     Returns:
@@ -494,8 +494,8 @@ def fkem_on_integers(
 
     Arguments:
       lim, cosmo = as for fkem_corrections.
-      ells = increasing integer target multipoles.
-      kwargs = passed to fkem_corrections.
+      ells       = increasing integer target multipoles.
+      kwargs     = passed to fkem_corrections.
 
     Returns:
       the dict of fkem_corrections, on ells.

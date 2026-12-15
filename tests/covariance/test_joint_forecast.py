@@ -96,8 +96,8 @@ def test_joint_forecast_threads_localization_and_archive(tmp_path):
          Python objects) and records the settings and the omitted terms.
 
     Arguments:
-      tmp_path = pytest's built-in fixture: a fresh temporary directory
-                 (a pathlib.Path) for the archive.
+      tmp_path = pytest's built-in fixture: a fresh temporary directory (a
+                 pathlib.Path) for the archive.
 
     Returns:
       nothing; a failed assertion fails the test.
@@ -357,8 +357,8 @@ def correction(
 
     Arguments:
       settings = the module fixture.
-      lmax = last corrected multipole.
-      rsd = include the Kaiser term.
+      lmax     = last corrected multipole.
+      rsd      = include the Kaiser term.
 
     Returns:
       the binding's dict (ell, correction [nell,nfield,nfield]).
@@ -391,8 +391,8 @@ def direct_cluster_correction(
 
     Arguments:
       settings = the module fixture.
-      ells = integer multipoles.
-      rsd = include the Kaiser term.
+      ells     = integer multipoles.
+      rsd      = include the Kaiser term.
 
     Returns:
       numpy array [len(ells)] in the core harmonic convention.

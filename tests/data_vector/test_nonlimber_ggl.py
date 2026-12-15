@@ -205,8 +205,8 @@ class TestNonLimberGGL(unittest.TestCase):
         again in the child process of own_process.
 
         Arguments:
-          cls = the test class (see the comment above); an attribute
-                set on it is visible in the test as self.<name>.
+          cls = the test class (see the comment above); an attribute set on it is
+                visible in the test as self.<name>.
 
         Returns:
           nothing; stores the reference table, {configuration key:

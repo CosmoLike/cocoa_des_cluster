@@ -333,7 +333,7 @@ def load_dataset(path=os.path.join(DATA, DATASET)):
     returns a file name joined to the descriptor's own folder.
 
     Arguments:
-      path = the descriptor (default data/des_cluster_y6.dataset).
+      path = the descriptor (default: data/des_cluster_y6.dataset).
 
     Returns:
       dict with the n(z) and <phi_i|z> file paths (nz_lens_file,
@@ -354,7 +354,7 @@ def load_dataset(path=os.path.join(DATA, DATASET)):
 
         Arguments:
           key = the descriptor key, e.g. "cluster_zbin_edges".
-          tp = the conversion of each item, float or int.
+          tp  = the conversion of each item, float or int.
 
         Returns:
           list of tp values.
@@ -402,9 +402,8 @@ def reference_settings(
     multipole. The reference has one switch for the three spectra.
 
     Arguments:
-      ds = the dict of load_dataset.
-      lik = the parsed likelihood yaml (load_yaml of
-        likelihood/combo_6x2pt_N.yaml).
+      ds  = the dict of load_dataset.
+      lik = the parsed likelihood yaml (load_yaml of likelihood/combo_6x2pt_N.yaml).
 
     Returns:
       dict of ClusterReference settings.
@@ -463,8 +462,7 @@ def cobaya_info(
     build_point.
 
     Arguments:
-      combo = "4x2pt_N" or "6x2pt_N" (the likelihood
-        des_cluster.combo_<combo>).
+      combo     = "4x2pt_N" or "6x2pt_N" (the likelihood des_cluster.combo_<combo>).
       data_path = folder of the dataset descriptor.
       data_file = descriptor file name inside data_path.
 
@@ -558,7 +556,7 @@ def evaluate(
     returns the vector instead of the log-likelihood.
 
     Arguments:
-      combo = "4x2pt_N" or "6x2pt_N".
+      combo     = "4x2pt_N" or "6x2pt_N".
       data_path = folder of the dataset descriptor.
       data_file = descriptor file name inside data_path.
 
@@ -693,9 +691,9 @@ def worker_datavector(out):
     all-ones file with the last theta bin of every cs row set to 0).
 
     Arguments:
-      out = path of the .npz archive to write (numpy's file of named
-        arrays): dv, sizes, starts, T, B, mask, and the derived parameters
-        and the point as JSON strings.
+      out = path of the .npz archive to write (numpy's file of named arrays): dv,
+            sizes, starts, T, B, mask, and the derived parameters and the point as
+            JSON strings.
 
     Returns:
       nothing.
@@ -749,8 +747,8 @@ def worker_chi2(
 
     Arguments:
       combo = "4x2pt_N" or "6x2pt_N".
-      out = path of the JSON file to write: {"combo", "chi2", "ndata"},
-        ndata being the length of the full joint vector.
+      out   = path of the JSON file to write: {"combo", "chi2", "ndata"}, ndata being
+              the length of the full joint vector.
 
     Returns:
       nothing.
@@ -799,10 +797,10 @@ def run_worker(
     one of the SYMLINK_RACE messages it is started again after 5 s.
 
     Arguments:
-      args = the worker's command-line options, e.g. ["--worker",
-        "datavector", "--out", path].
-      threads = value of every THREAD_VARS variable in the worker (the
-        OpenMP threads of cosmolike and the BLAS threads).
+      args    = the worker's command-line options, e.g. ["--worker", "datavector",
+                "--out", path].
+      threads = value of every THREAD_VARS variable in the worker (the OpenMP threads
+                of cosmolike and the BLAS threads).
       retries = the number of extra attempts after a symlink-race failure.
 
     Returns:
@@ -859,9 +857,10 @@ def source_hash(
     instead of reusing a stale cache file.
 
     Arguments:
-      settings = dict of the reference settings plus the extra entries
-        compute_covariance adds (cg_lens_bins, num_massive_nu, counts);
-        values that JSON cannot write are written as str(value).
+      settings       = dict of the reference settings plus the extra entries
+                       compute_covariance adds (cg_lens_bins, num_massive_nu,
+                       counts); values that JSON cannot write are written as
+                       str(value).
       selection_mode = the --selection-mode string.
 
     Returns:
@@ -939,12 +938,12 @@ def compute_covariance(
     from source_hash) and read back on the next run with the same inputs.
 
     Arguments:
-      settings = the reference settings of reference_settings.
-      cg_lens_bins = the lens bin paired with each cluster bin in w_cg.
+      settings       = the reference settings of reference_settings.
+      cg_lens_bins   = the lens bin paired with each cluster bin in w_cg.
       selection_mode = "signal", "jacobian" or "none" (ref_covariance_full).
-      cache_dir = folder of the cache files, or None for no cache.
-      counts = numpy array (cluster z bins, richness bins) of N_iA, or None
-        for the reference counts.
+      cache_dir      = folder of the cache files, or None for no cache.
+      counts         = numpy array (cluster z bins, richness bins) of N_iA, or None
+                       for the reference counts.
 
     Returns:
       dict: cov (ndata, ndata) covariance in the joint layout; counts (the
@@ -1144,7 +1143,7 @@ def write_datavector(
 
     Arguments:
       path = output file; an existing file is overwritten.
-      dv = numpy array (ndata,).
+      dv   = numpy array (ndata,).
 
     Returns:
       nothing.
@@ -1171,7 +1170,7 @@ def write_covariance(
 
     Arguments:
       path = output file (.npy); an existing file is overwritten.
-      cov = numpy array (n, n), a symmetric covariance.
+      cov  = numpy array (n, n), a symmetric covariance.
 
     Returns:
       nothing.
@@ -1195,7 +1194,7 @@ def read_covariance(
 
     Arguments:
       path = the covariance file.
-      n = the size of the joint vector.
+      n    = the size of the joint vector.
 
     Returns:
       numpy array (n, n).
@@ -1243,8 +1242,8 @@ def effective_mask(
 
     Arguments:
       mask = the mask (ndata,), 0/1 or booleans.
-      lay = the joint layout dict: lay["obs"] names the block of each
-        two-point row and lay["index"] (rows, ntheta) its joint positions.
+      lay  = the joint layout dict: lay["obs"] names the block of each two-point row
+             and lay["index"] (rows, ntheta) its joint positions.
 
     Returns:
       numpy bool array (ndata,), a new array; mask is not modified.
@@ -1276,10 +1275,10 @@ def mask_report(
     (so the correlations with the other blocks do not enter).
 
     Arguments:
-      cov = numpy array (ndata, ndata), the covariance.
-      dv = numpy array (ndata,), the model data vector.
-      mask = numpy bool array (ndata,), True for a kept entry.
-      lay = the joint layout dict (block starts and sizes).
+      cov   = numpy array (ndata, ndata), the covariance.
+      dv    = numpy array (ndata,), the model data vector.
+      mask  = numpy bool array (ndata,), True for a kept entry.
+      lay   = the joint layout dict (block starts and sizes).
       label = the name of the mask, stored in the report.
 
     Returns:
@@ -1355,10 +1354,10 @@ def delta_chi2(
     C x = d1 - d2 instead of forming C^-1.
 
     Arguments:
-      cov = numpy array (ndata, ndata).
+      cov    = numpy array (ndata, ndata).
       d1, d2 = numpy arrays (ndata,), the two data vectors.
-      mask = numpy bool array (ndata,), True for a kept entry.
-      lay = the joint layout dict (block starts and sizes).
+      mask   = numpy bool array (ndata,), True for a kept entry.
+      lay    = the joint layout dict (block starts and sizes).
 
     Returns:
       dict {block name or "total": delta chi2}; blocks without kept
@@ -1393,8 +1392,8 @@ def main(argv=None):
     reads.
 
     Arguments:
-      argv = list of command-line options, or None for sys.argv (the
-        call from the command line).
+      argv = list of command-line options, or None for sys.argv (the call from the
+             command line).
 
     Returns:
       the report dict (also written as JSON with --json); None in a

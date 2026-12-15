@@ -185,8 +185,7 @@ def test_samples_against_scalar_readers(
 
     Arguments:
       initialized = the fixture above (the forecast settings).
-      mode        = hmf_alpha_mode, 0 or 1, set by
-                    @pytest.mark.parametrize.
+      mode        = hmf_alpha_mode, 0 or 1, set by @pytest.mark.parametrize.
       nmass       = number of mass nodes, set by @pytest.mark.parametrize;
                     the two decorators run every (mode, nmass) combination.
 

@@ -122,8 +122,8 @@ def tinker_shape_params(aa):
     eta = -0.243 aa^-0.27.
 
     Arguments:
-      aa = scale factor already floored at 0.25 (aa = max(1/(1+z), 0.25)),
-           scalar or array.
+      aa = scale factor already floored at 0.25 (aa = max(1/(1+z), 0.25)), scalar
+           or array.
 
     Returns:
       tuple of four numpy arrays (beta, gamma, phi, eta), each the shape
@@ -239,8 +239,8 @@ class TinkerAlpha:
         """Tabulate alpha with tinker_alpha_exact on n nodes and spline it.
 
         Arguments:
-          n = number of nodes uniform in aa on [0.25, 1] (default 301, a
-              step of 0.0025; one quad integration per node).
+          n = number of nodes uniform in aa on [0.25, 1] (default 301, a step of
+              0.0025; one quad integration per node).
         """
         self.aa = np.linspace(
             0.25,
@@ -255,8 +255,8 @@ class TinkerAlpha:
         """Return the tabulated alpha at aa.
 
         Arguments:
-          aa = scale factor, scalar or array; clipped to [0.25, 1] first
-               (z >= 3 reads the aa = 0.25 value).
+          aa = scale factor, scalar or array; clipped to [0.25, 1] first (z >= 3
+               reads the aa = 0.25 value).
 
         Returns:
           numpy array of alpha, the shape of aa.
@@ -278,8 +278,7 @@ def tinker_alpha(aa):
     """Return halo.c's alpha(aa) of HMF_ALPHA_NORMALIZED from the cached table.
 
     Arguments:
-      aa = scale factor, scalar or array (clipped to [0.25, 1] by
-           TinkerAlpha).
+      aa = scale factor, scalar or array (clipped to [0.25, 1] by TinkerAlpha).
 
     Returns:
       numpy array of alpha, the shape of aa.
@@ -303,9 +302,8 @@ def tinker_amplitude(
     (HMF_ALPHA_FIXED) or halo.c's alpha(aa) (HMF_ALPHA_NORMALIZED).
 
     Arguments:
-      aa = scale factor floored at 0.25, scalar or array.
-      alpha_mode = HMF_ALPHA_FIXED (0, default) or HMF_ALPHA_NORMALIZED
-                   (1).
+      aa         = scale factor floored at 0.25, scalar or array.
+      alpha_mode = HMF_ALPHA_FIXED (0, default) or HMF_ALPHA_NORMALIZED (1).
 
     Returns:
       numpy array of alpha, the shape of aa (np.full_like fills an array
@@ -331,10 +329,9 @@ def tinker_f(
     alpha_mode (module docstring).
 
     Arguments:
-      nu = peak height, > 0, scalar or array.
-      z = redshift, broadcast against nu.
-      alpha_mode = HMF_ALPHA_FIXED (0, default) or HMF_ALPHA_NORMALIZED
-                   (1).
+      nu         = peak height, > 0, scalar or array.
+      z          = redshift, broadcast against nu.
+      alpha_mode = HMF_ALPHA_FIXED (0, default) or HMF_ALPHA_NORMALIZED (1).
 
     Returns:
       numpy array of f(nu) = alpha f_shape(nu), dimensionless, the
@@ -419,21 +416,22 @@ class Sigma2:
         dln R = dln M/3 turns it into the mass slope.
 
         Arguments:
-          cosmo = ref_cosmology.Cosmology; its z_pk are the table rows.
-          rho = comoving mean density that converts M to the Lagrangian
-                radius, in (M_sun/h)/(Mpc/h)^3 (HaloModel passes rho_cb
-                or rho_m).
-          kind = spectrum of Cosmology.P_lin: "lin" (linear total matter,
-                 default) or "cb" (linear cold dark matter plus baryons).
-          lnM_min, lnM_max = ln of the mass range in M_sun/h (default
-                             1e9 to 1e17; the cluster integrals use
-                             1e12 to 1e16).
-          n_M = number of mass nodes uniform in ln M (default 1201:
-                dln M = 0.0154).
-          lnk_min, lnk_max = ln of the k range in h/Mpc (default 1e-6 to
-                             1e4).
-          n_k = number of k nodes uniform in ln k (default 20001); must
-                be odd, because Simpson's rule pairs the intervals.
+          cosmo            = ref_cosmology.Cosmology; its z_pk are the table
+                             rows.
+          rho              = comoving mean density that converts M to the
+                             Lagrangian radius, in (M_sun/h)/(Mpc/h)^3 (HaloModel
+                             passes rho_cb or rho_m).
+          kind             = spectrum of Cosmology.P_lin: "lin" (linear total
+                             matter, default) or "cb" (linear cold dark matter
+                             plus baryons).
+          lnM_min, lnM_max = ln of the mass range in M_sun/h (default 1e9 to
+                             1e17; the cluster integrals use 1e12 to 1e16).
+          n_M              = number of mass nodes uniform in ln M (default 1201:
+                             dln M = 0.0154).
+          lnk_min, lnk_max = ln of the k range in h/Mpc (default: 1e-6 to 1e4).
+          n_k              = number of k nodes uniform in ln k; must be odd,
+                             because Simpson's rule pairs the intervals
+                             (default: 20001).
 
         Raises:
           ValueError when n_k is even.
@@ -516,7 +514,7 @@ class Sigma2:
 
         Arguments:
           lnM = ln(M/(M_sun/h)), scalar or array.
-          z = redshift (default 0), broadcast against lnM.
+          z   = redshift, broadcast against lnM (default: 0).
 
         Returns:
           numpy array of sigma, dimensionless, the broadcast shape.
@@ -533,7 +531,7 @@ class Sigma2:
 
         Arguments:
           lnM = ln(M/(M_sun/h)), scalar or array.
-          z = redshift (default 0), broadcast against lnM.
+          z   = redshift, broadcast against lnM (default: 0).
 
         Returns:
           numpy array of the slope (negative), the broadcast shape.
@@ -560,14 +558,13 @@ class HaloModel:
         """Set the densities and build the variance table (Sigma2).
 
         Arguments:
-          cosmo = ref_cosmology.Cosmology.
-          hmf_matter = "cb" (default: the spectrum of cold dark matter
-                       plus baryons and rho_cb set nu and the mass
-                       function, as in the C code) or "tot" (total-matter
-                       spectrum and rho_m, a diagnostic comparison).
-          hmf_alpha_mode = HMF_ALPHA_FIXED (0, default) or
-                           HMF_ALPHA_NORMALIZED (1): the Tinker amplitude
-                           (module docstring).
+          cosmo          = ref_cosmology.Cosmology.
+          hmf_matter     = "cb" (default: the spectrum of cold dark matter plus
+                           baryons and rho_cb set nu and the mass function, as in
+                           the C code) or "tot" (total-matter spectrum and rho_m,
+                           a diagnostic comparison).
+          hmf_alpha_mode = HMF_ALPHA_FIXED (0, default) or HMF_ALPHA_NORMALIZED
+                           (1): the Tinker amplitude (module docstring).
 
         Raises:
           ValueError for any other hmf_matter or hmf_alpha_mode.
@@ -604,7 +601,7 @@ class HaloModel:
 
         Arguments:
           lnM = ln(M/(M_sun/h)).
-          z = redshift, broadcast against lnM.
+          z   = redshift, broadcast against lnM.
 
         Returns:
           numpy array of nu, the broadcast shape.
@@ -626,9 +623,9 @@ class HaloModel:
 
         Arguments:
           lnM = ln(M/(M_sun/h)).
-          z = redshift, broadcast against lnM.
-          nu = peak heights at (lnM, z), optional (None: computed here;
-               ref_cluster passes them to save a spline read).
+          z   = redshift, broadcast against lnM.
+          nu  = peak heights at (lnM, z), optional (None: computed here;
+                ref_cluster passes them to save a spline read).
 
         Returns:
           numpy array of dn/dlnM, the broadcast shape.
@@ -652,8 +649,8 @@ class HaloModel:
 
         Arguments:
           lnM = ln(M/(M_sun/h)); not read when nu is given.
-          z = redshift; not read when nu is given.
-          nu = peak heights, optional (None: computed from lnM and z).
+          z   = redshift; not read when nu is given.
+          nu  = peak heights, optional (None: computed from lnM and z).
 
         Returns:
           numpy array of b, dimensionless.
@@ -675,8 +672,8 @@ class HaloModel:
 
         Arguments:
           lnM = ln(M/(M_sun/h)).
-          z = redshift, broadcast against lnM.
-          nu = peak heights at (lnM, z), optional (None: computed here).
+          z   = redshift, broadcast against lnM.
+          nu  = peak heights at (lnM, z), optional (None: computed here).
 
         Returns:
           numpy array of c = r_200m/r_s, dimensionless.

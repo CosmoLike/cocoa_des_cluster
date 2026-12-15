@@ -70,7 +70,7 @@ def parse_list(
 
   Arguments:
     text = the option string, e.g. "20,30,45,60,500".
-    tp = the conversion applied to every item: float (default) or int.
+    tp   = the conversion applied to every item: float or int (default: float).
 
   Returns:
     list of tp values in the order of the string.
@@ -93,8 +93,8 @@ def load_catalog(args):
   [:] reads a whole h5 column into memory before the selection.
 
   Arguments:
-    args = the parsed options; uses args.h5 and args.npz (--h5 wins when
-      both are given).
+    args = the parsed options; uses args.h5 and args.npz (--h5 wins when both are
+           given).
 
   Returns:
     (z, richness, z_err, source): numpy arrays z_lambda, lambda_chisq and

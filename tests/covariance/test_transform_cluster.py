@@ -42,8 +42,8 @@ def angular_operator(ntheta):
     """Read the mean model's T on logarithmic bins spanning a factor 100.
 
     Arguments:
-      ntheta = number of logarithmic angular bins between 2.5 and 250
-               arcmin (the data-vector range).
+      ntheta = number of logarithmic angular bins between 2.5 and 250 arcmin
+               (the data-vector range).
 
     Returns:
       float array [ntheta, ntheta], the matrix T with y = T gamma_t.
@@ -75,8 +75,8 @@ def test_localization_of_angular_polynomials(ntheta):
     last entry). The last row of T must be exactly zero.
 
     Arguments:
-      ntheta = number of angular bins, set by @pytest.mark.parametrize
-               (the test runs once per listed value).
+      ntheta = number of angular bins, set by @pytest.mark.parametrize (the
+               test runs once per listed value).
 
     Returns:
       nothing; a failed assertion fails the test.

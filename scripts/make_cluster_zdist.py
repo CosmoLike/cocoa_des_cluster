@@ -88,7 +88,7 @@ def parse_list(
 
   Arguments:
     text = the option string, e.g. "0.2,0.4,0.55,0.65" or "0.2 0.4".
-    tp = the conversion applied to every item: float (default) or int.
+    tp   = the conversion applied to every item: float or int (default: float).
 
   Returns:
     list of tp values in the order of the string.
@@ -178,12 +178,11 @@ def selection_kernel(
   limit of the erf form.
 
   Arguments:
-    z = true-redshift nodes, 1-D numpy array.
-    zlo = lower z_lambda edge of the bin.
-    zhi = upper z_lambda edge of the bin, > zlo.
+    z      = true-redshift nodes, 1-D numpy array.
+    zlo    = lower z_lambda edge of the bin.
+    zhi    = upper z_lambda edge of the bin, > zlo.
     sigma0 = photo-z width over (1 + z), e.g. 0.006; unused with tophat.
-    nsigma = half-width of the support in units of sigma_z; unused with
-      tophat.
+    nsigma = half-width of the support in units of sigma_z; unused with tophat.
     tophat = True for the sigma -> 0 top-hat kernel.
 
   Returns:
