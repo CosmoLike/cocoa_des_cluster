@@ -68,7 +68,7 @@ and TATT.
 1. [Running the tests](#run_tests)
     1. [End-to-end run](#end_to_end)
     2. [Numerical selections](#numerical_selections)
-    3. [Cluster appendix](#hpc_mpi_accuracy)
+    3. [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy)
 2. [The tests](#the_tests)
     1. [CAMB settings of the checks](#camb_baseline)
     2. [CFASTPT vs FAST-PT](#cfastpt_fastpt)
@@ -105,24 +105,25 @@ and TATT.
     4. [Quick screen](#fom_quick_screen)
     5. [Running the FoM checks](#fom_running)
 6. [Appendix](#appendix)
-    1. [FAQ: What does this project's snapshot hold?](#frozen_copy)
-    2. [FAQ: Why is the reference $\chi^2$ near zero?](#synthetic_vectors)
-    3. [FAQ: Why do some tests start a process of their own?](#own_process)
+    1. [FAQ: What are the other folders under tests?](#other_folders)
+    2. [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy)
+    3. [FAQ: What does this project's snapshot hold?](#frozen_copy)
     4. [FAQ: How can maintainers refresh the snapshot?](#refreeze)
-    5. [FAQ: What are the other folders under tests?](#other_folders)
+    5. [FAQ: Why is the reference $\chi^2$ near zero?](#synthetic_vectors)
+    6. [FAQ: Why do some tests start a process of their own?](#own_process)
 
 ## Running the tests <a name="run_tests"></a>
 
 Use Bash in the main `cocoa/Cocoa/` directory with the Cocoa Conda
 environment activated.
 
-**Step 1:** Load Cocoa.
+**Step :one:**: Load Cocoa.
 
 ```bash
 source start_cocoa.sh
 ```
 
-**Step 2:** Set four OpenMP threads and one BLAS thread.
+**Step :two:**: Set four OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -136,7 +137,7 @@ source start_cocoa.sh
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 3:** Run the data-vector tests.
+**Step :three:**: Run the data-vector tests.
 
 ```bash
 python -m pytest -s projects/des_cluster/tests/data_vector
@@ -161,7 +162,9 @@ at the manifest check, naming the file.
 
 ### Run the end-to-end tests <a name="end_to_end"></a>
 
-From the activated `Cocoa/` directory, use the thread settings above.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
+[Running the tests](#run_tests).
 Set `COCOA_RANKS` to the number of MPI processes. The [input check](check_end_to_end.sh)
 checks the scripts and the survey inputs without running the accuracy scans.
 
@@ -238,23 +241,51 @@ The [N-random-models check](run_nmodels.sh) uses 25 focused and 50 broad
 points. The [quadratic-bias comparison](run_bias_study.sh) checks the
 clustering approximation separately. The additional quadratic-bias coordinates come from their own uniform priors. The focused region applies to the original survey coordinates.
 
-### Reading the run
+### How the run works <a name="how-the-run-works"></a>
 
-The runner prints the folder under `projects/des_cluster/chains/data_vector_tests/`.
-`summary.txt` lists the git commits, exit status and seconds for each step.
-`logs/<step>.log` contains the full output. The numerical records above
-are under `tests/data_vector/survey_accuracy/<probe>/`. The paired timing
-files belong to the run. They are never used as inputs from another run.
+**Before the run.** [check_end_to_end.sh](check_end_to_end.sh) checks
+that the scripts parse and answer `--help`, runs the steps that have a
+no-model mode and redraws the committed records. It prints the number
+of failed checks.
 
-Replace `RUN_FOLDER` with the printed path to continue an interrupted run.
+**Settings.** `COCOA_RANKS`, `OMP_NUM_THREADS`, `COCOA_RUN_NAME` and
+`LAST_STAGE`; the header of [run_end_to_end.sh](run_end_to_end.sh)
+explains them and the options.
 
-```bash
-source projects/des_cluster/tests/data_vector/run_end_to_end.sh --resume RUN_FOLDER --with-fisher
-```
+**Resuming a run.** The runner prints the run folder under
+`projects/des_cluster/chains/data_vector_tests/`; `--resume RUN_FOLDER` runs its
+unfinished steps in order. The worker preflight check runs at every start, since a
+resume can sit on a new allocation. To rerun a finished step:
 
-Selections change the run's YAML copies. `recommended_settings.tsv` lists
-differences from the baseline. [Publication](publish_run.sh) is a separate
-developer step after reviewing a finished run.
+1. Set its `1` to `0` in `progress.txt`, or delete its lines.
+2. If the step crashed, delete the output folder it left.
+3. Source `run_end_to_end.sh --resume RUN_FOLDER` again (with
+   `--with-fisher` when the run uses it).
+
+**When the run stops.**
+
+- A failed setup step (one whose output later steps read, such as the
+  run's yaml copies) stops the run.
+- A failed test is recorded in `summary.txt`; the run continues.
+
+**What the run writes.** Everything goes into the run folder. The
+numerical records sit under its `tests/data_vector/survey_accuracy/<probe>/`;
+the paired timing files belong to the run and are never read from
+another run.
+
+| File | What it holds |
+| --- | --- |
+| `summary.txt` | the commits of each start, then one line per step: stage, name, status, seconds |
+| `progress.txt` | `<step> 1` (finished) or `<step> 0` lines; the last line of a step is its state |
+| `logs/<step>.log` | the output of each step |
+
+**Notes.** The scripts read the yaml copies and records from the run
+folder, never from the repository: `git status` stays clean after the
+run. Selections change only the run's yaml copies;
+`recommended_settings.tsv` lists the differences from the baseline, and
+[publication](publish_run.sh) is a separate developer step after
+reviewing a finished run. Never start two runs of the same project at
+the same time. The SLURM log file name contains the job ID.
 
 ## The tests <a name="the_tests"></a>
 
@@ -371,13 +402,13 @@ none of the six groups relies on that refinement to pass.
 Use the activated Cocoa directory with the Python FAST-PT package
 installed and the thread settings in [Running the tests](#run_tests).
 
-**Step 1:** Run the optical alignment comparisons.
+**Step :one:**: Run the optical alignment comparisons.
 
 ```bash
 python -m pytest -s projects/des_cluster/tests/data_vector/test_fastpt.py
 ```
 
-**Step 2:** Regenerate the two-grid, two-control figure from the
+**Step :two:**: Regenerate the two-grid, two-control figure from the
 30-point comparisons.
 
 ```bash
@@ -536,14 +567,14 @@ among the 25 eligible points is 0.00101. [Selection table](figures/native_integr
 Use Bash in an activated `Cocoa/` directory after `source start_cocoa.sh`.
 Each output command takes a fresh directory.
 
-**Step 1:** Rebuild the saved focused and broad point banks after changing
+**Step :one:**: Rebuild the saved focused and broad point banks after changing
 their Fisher reference or live Evaluate source.
 
 ```bash
 python projects/des_cluster/tests/fisher_reference/prepare_native_integration_points.py
 ```
 
-**Step 2:** Score every focused point at four OpenMP threads and one BLAS
+**Step :two:**: Score every focused point at four OpenMP threads and one BLAS
 thread.
 
 ```bash
@@ -552,7 +583,7 @@ COCOA_TEST_OMP_THREADS=4 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 COBAYA_NOMPI=1
   --focused-output projects/des_cluster/chains/native_integration/focused_run
 ```
 
-**Step 3:** Scan broad points at eight OpenMP threads and one BLAS thread.
+**Step :three:**: Scan broad points at eight OpenMP threads and one BLAS thread.
 
 ```bash
 COCOA_TEST_OMP_THREADS=8 OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=1 COBAYA_NOMPI=1 \
@@ -627,7 +658,7 @@ galaxy-galaxy lensing, and the 3x2pt vector holds both blocks.
 Use the activated `Cocoa/` directory and setup in
 [Running the tests](#run_tests).
 
-**Step 1:** Choose which tests to run.
+**Step :one:**: Choose which tests to run.
 
 **Accuracy checks only**
 
@@ -655,28 +686,28 @@ ratio (seed 208 in the current bank), and the focused bank supplies the ten timi
 Use the thread settings in [Running the tests](#run_tests), and choose
 fresh output directories for each run.
 
-**Step 1:** Save the target point and timing coordinates with their
+**Step :one:**: Save the target point and timing coordinates with their
 source hashes.
 
 ```bash
 python projects/des_cluster/tests/data_vector/prepare_cost_points.py --output /tmp/des_cluster_cost_points
 ```
 
-**Step 2:** Check the complete configuration and every candidate without
+**Step :two:**: Check the complete configuration and every candidate without
 evaluating a model.
 
 ```bash
 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --dry-run
 ```
 
-**Step 3:** Measure the candidate grid against the high-controls
+**Step :three:**: Measure the candidate grid against the high-controls
 reference.
 
 ```bash
 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --output /tmp/des_cluster_cost_base
 ```
 
-**Step 4:** At two OpenMP threads, evaluate the same reference with all
+**Step :four:**: At two OpenMP threads, evaluate the same reference with all
 seven local integrations multiplied by four. This reference is checked
 at the same thread count as the finer one.
 
@@ -684,14 +715,14 @@ at the same thread count as the finer one.
 COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --reference-only-local 4 --output /tmp/des_cluster_cost_local4
 ```
 
-**Step 5:** Repeat with local multiplier five for the independent
+**Step :five:**: Repeat with local multiplier five for the independent
 reference-stability check.
 
 ```bash
 COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --reference-only-local 5 --output /tmp/des_cluster_cost_local5
 ```
 
-**Step 6:** Rescore the saved candidate vectors against both local
+**Step :six:**: Rescore the saved candidate vectors against both local
 references and include the setting selected by the [broad native
 scan](#native_integration_accuracy).
 
@@ -699,7 +730,7 @@ scan](#native_integration_accuracy).
 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --refine-from /tmp/des_cluster_cost_base --native-selection projects/des_cluster/chains/native_integration/broad_run/native_integration_selection.txt --accuracy-only-anchor /tmp/des_cluster_cost_local4 --accuracy-only-finer /tmp/des_cluster_cost_local5 --output /tmp/des_cluster_cost_refined
 ```
 
-**Step 7:** Redraw the measured figure from its output directory.
+**Step :seven:**: Redraw the measured figure from its output directory.
 
 ```bash
 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --replot /tmp/des_cluster_cost_refined
@@ -802,12 +833,13 @@ likelihood. [Saved cluster contours](../fisher_reference/w0wa/contours.json)
 
 #### Running the N-random-models check <a name="nmodels_running"></a>
 
-Run from the activated `Cocoa/` directory with the thread settings in
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
 [Running the tests](#run_tests).
 
 **Compare with the saved vectors**
 
-**Step 1:** Compare the ordinary predictions with the saved vectors.
+**Step :one:**: Compare the ordinary predictions with the saved vectors.
 
 ```bash
 python -m pytest -s projects/des_cluster/tests/data_vector/test_accuracy.py -k nmodels
@@ -820,7 +852,7 @@ To refresh the pushed reference, use the same environment.
 
 **Refresh the saved vectors**
 
-**Step 1:** Recompute and save the 50 pushed predictions.
+**Step :one:**: Recompute and save the 50 pushed predictions.
 
 ```bash
 python projects/des_cluster/tests/generate_frozen_reference.py --nmodels
@@ -835,7 +867,7 @@ reads the two photo-z keys, and this check is the only test that
 moves them; the round trip back to the default must reproduce the
 first printed data vector (9 significant digits) entry for entry.
 
-**Step 1:** Run the convention and restoration assertions.
+**Step :one:**: Run the convention and restoration assertions.
 
 ```bash
 python -m pytest -s -v projects/des_cluster/tests/data_vector/test_photoz_conventions.py
@@ -1147,7 +1179,7 @@ change in data $\chi^2$ separately. It also varies one control at a time.
 
 Run from `cocoa/Cocoa` in bash after [activating Cocoa](#run_tests).
 
-**Step 1:** Set four OpenMP threads and one BLAS thread.
+**Step :one:**: Set four OpenMP threads and one BLAS thread.
 
 - Linux
 
@@ -1163,7 +1195,7 @@ Run from `cocoa/Cocoa` in bash after [activating Cocoa](#run_tests).
         OPENBLAS_NUM_THREADS=1 OPENBLAS_DEFAULT_NUM_THREADS=1 \
         MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Run the [live projection accuracy checks](test_projection_accuracy.py).
+**Step :two:**: Run the [live projection accuracy checks](test_projection_accuracy.py).
 
     python -m pytest -s projects/des_cluster/tests/data_vector/test_projection_accuracy.py
 
@@ -1266,11 +1298,13 @@ error names the file, each difference and the regeneration command.
 
 ### Running the comparison <a name="emulator_running"></a>
 
-E5 treats large prediction errors as advisory. Missing CAMB predictions or
-absence of any valid candidate comparison fail the test. Run from activated
-Cocoa.
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
+[Running the tests](#run_tests).
+E5 treats large prediction errors as advisory. Missing CAMB predictions
+or absence of any valid candidate comparison fail the test.
 
-**Step 1:** Set four OpenMP threads and one BLAS thread per rank.
+**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
 
 - Linux
 
@@ -1284,7 +1318,7 @@ Cocoa.
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Choose a comparison command.
+**Step :two:**: Choose a comparison command.
 
 - Pytest
 
@@ -1329,7 +1363,7 @@ Use the activated `Cocoa/` directory and the thread settings of
 [FoM convergence](#fom-convergence). The commands below use the macOS
 launcher; on Linux, use the `mpirun` options of that section.
 
-**Step 1:** Compute a candidate reference.
+**Step :one:**: Compute a candidate reference.
 
       mpirun -n 2 --bind-to none python -m mpi4py \
         projects/des_cluster/tests/check_fom_convergence.py --mpi \
@@ -1344,7 +1378,7 @@ benchmark; without it the FoM check reads `EXAMPLE_EVALUATE5.yaml`
 The run writes the candidate to `reference/` inside the output folder;
 `tests/fisher_reference/` is not changed.
 
-**Step 2:** Require `quality: converged` in the candidate `reference.json`
+**Step :two:**: Require `quality: converged` in the candidate `reference.json`
 and `passed=True` in `fom_convergence_status.txt`. Review its tables and
 contours, then replace the files of `tests/fisher_reference/w0wa/` with them.
 The focused-bank generator refuses an approximate reference.
@@ -1493,9 +1527,11 @@ block and passes only when every target passes.
 
 ### Running the FoM checks <a name="fom_running"></a>
 
-Run from `cocoa/Cocoa` in bash after [activating Cocoa](#run_tests).
+Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
+(`source start_cocoa.sh`). Set the threads as in Step :two: of
+[Running the tests](#run_tests).
 
-**Step 1:** Set four OpenMP threads and one BLAS thread per rank.
+**Step :one:**: Set four OpenMP threads and one BLAS thread per rank.
 
 - Linux
 
@@ -1511,7 +1547,7 @@ Run from `cocoa/Cocoa` in bash after [activating Cocoa](#run_tests).
         OPENBLAS_NUM_THREADS=1 OPENBLAS_DEFAULT_NUM_THREADS=1 \
         MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-**Step 2:** Launch two MPI ranks on one machine.
+**Step :two:**: Launch two MPI ranks on one machine.
 
 - **6×2pt+N**
 
@@ -1536,7 +1572,7 @@ Run from `cocoa/Cocoa` in bash after [activating Cocoa](#run_tests).
 The run directory contains `fisher/fom_accuracy.tsv`, the effective
 settings for each tier, and the measured and omitted columns.
 
-**Step 3:** Run the ladders behind the Result block, one per probe,
+**Step :three:**: Run the ladders behind the Result block, one per probe,
 with fresh `--output` folders. Each run writes its rung table to
 `fisher/fom_accuracy.tsv`. The commands below use the macOS launcher; on
 Linux, use the `mpirun` options of Step 2.
@@ -1549,6 +1585,124 @@ Linux, use the `mpirun` options of Step 2.
         --output projects/des_cluster/chains/fom_ladder/6x2ptN
 
 ## Appendix <a name="appendix"></a>
+
+## :interrobang: FAQ: What are the other folders under tests? <a name="other_folders"></a>
+
+An unqualified pytest run collects only `data_vector/` (`testpaths` in
+`pytest.ini`), and `norecursedirs` keeps pytest out of `reference/`,
+`validation/` and `lighthouse_reference/`; run each on its own:
+
+| folder | holds |
+|---|---|
+| `covariance/` | the covariance sector of the tests ([guide](../covariance/README.md)); run it in its own invocation |
+| `reference/` | the independent Python reference model of the cluster observables and of the joint Gaussian covariance, with its own tests (`python -m pytest ./projects/des_cluster/tests/reference`) |
+| `validation/` | the C code against the Python reference (`compare_reference.py`), the accuracy-setting sweep (`knob_sweep.py`), and the timing scripts |
+| `lighthouse_reference/` | data vectors of the original cluster code (lighthouse), kept for comparison |
+
+`test_neutrino_cb.py` imports `validation/compare_reference.py` and the
+`reference/` modules `reference_cluster`, `ref_cosmology` and `ref_halo`.
+
+## :interrobang: FAQ: How do I run the tests on a cluster? <a name="hpc_mpi_accuracy"></a>
+
+[run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
+University of Arizona (UofA) cluster: one 96-core node, 18 MPI ranks ×
+5 OpenMP threads where a step scales, 9 ranks per socket. Its `#SBATCH` lines pin the maintainers' partition, qos and
+account; pass other values as `sbatch` options when the cluster
+needs them.
+
+**With a batch job:**
+
+**Step :one:**: Check the scripts and saved inputs. From the main
+`Cocoa/` directory with Cocoa activated (`source start_cocoa.sh`):
+
+```bash
+source projects/des_cluster/tests/data_vector/check_end_to_end.sh
+```
+
+**Step :two:**: Submit one job.
+
+```bash
+sbatch projects/des_cluster/tests/data_vector/run_uofa.sbatch
+```
+
+To recompute the Fisher summaries and run the FoM screens too, submit
+with `--with-fisher`:
+
+```bash
+sbatch projects/des_cluster/tests/data_vector/run_uofa.sbatch --with-fisher
+```
+
+**On an interactive node:**
+
+**Step :one:**: Allocate one node with the same layout.
+
+```bash
+salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
+  --cpus-per-task=5 --exclusive --time=05:00:00
+```
+
+**Step :two:**: Set the ranks and threads. Keep the BLAS exports from
+Step :two: of [Running the tests](#run_tests).
+
+```bash
+export COCOA_RANKS=18 OMP_NUM_THREADS=5
+```
+
+**Step :three:**: Start the run from `Cocoa/`.
+
+```bash
+source projects/des_cluster/tests/data_vector/run_end_to_end.sh --with-fisher
+```
+
+**What you get.** Results go to
+`projects/des_cluster/chains/data_vector_tests/<job id>/`; the section
+[How the run works](#how-the-run-works) explains the run folder,
+`summary.txt` and resuming.
+
+### Moving a run to a laptop
+
+The run folder holds every record and figure, so a laptop can read the
+results without the cluster.
+
+**Step :one:**: On the cluster, from the activated `Cocoa/` folder,
+pack the run folder and print its checksum (replace `JOB_ID` with the
+ID that `sbatch` prints).
+
+```bash
+tar -C projects/des_cluster/chains/data_vector_tests -cJf des_cluster_run_JOB_ID.tar.xz JOB_ID
+```
+
+```bash
+sha256sum des_cluster_run_JOB_ID.tar.xz
+```
+
+**Step :two:**: On the laptop, from the activated `Cocoa/` folder, copy
+the archive (`HOST` is the cluster login and `PATH_TO_COCOA` its
+`Cocoa/` folder).
+
+```bash
+rsync -avP HOST:PATH_TO_COCOA/des_cluster_run_JOB_ID.tar.xz .
+```
+
+**Step :three:**: Check that the checksum matches the one printed in
+Step one.
+
+```bash
+shasum -a 256 des_cluster_run_JOB_ID.tar.xz
+```
+
+**Step :four:**: Unpack it.
+
+```bash
+mkdir -p projects/des_cluster/chains/data_vector_tests
+```
+
+```bash
+tar -C projects/des_cluster/chains/data_vector_tests -xJf des_cluster_run_JOB_ID.tar.xz
+```
+
+The run is then at `projects/des_cluster/chains/data_vector_tests/JOB_ID/`.
+Git does not track `chains/`.
 
 ## :interrobang: FAQ: What does this project's snapshot hold? <a name="frozen_copy"></a>
 
@@ -1585,6 +1739,38 @@ The frozen regression checks verify the snapshot against
 `manifest_sha256.json` before evaluating a model. If a file differs,
 the manifest check reports its path.
 [Shared manifest checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)
+
+## :interrobang: FAQ: How can maintainers refresh the snapshot? <a name="refreeze"></a>
+
+A deliberate change to the data vectors, n(z), covariance, examples,
+or likelihood defaults requires a re-freeze.
+
+The steps below assume the Conda cocoa environment is active
+(`conda activate cocoa`), the shell is bash, and the current folder is
+the cocoa main folder `cocoa/Cocoa`.
+
+**Step :one:**: activate the private Python environment by sourcing
+the script `start_cocoa.sh`
+
+    source start_cocoa.sh
+
+**Step :two:**: rebuild the snapshot
+
+    python ./projects/des_cluster/tests/generate_frozen_reference.py --overwrite
+
+It rebuilds `frozen/` from the current project, prints the eight new
+reference $\chi^2$ values (one NLA value per example, plus one TATT
+value per galaxy-only example), and rewrites the manifest. It keeps the
+stored vectors of the [N-random-models check](#nmodels_check)
+(`frozen/nmodels_example4.npz`); regenerate those with `--nmodels` when
+that check asks for it. No step writes `frozen/emulator_precision/`, so
+`--overwrite` removes it. Review the
+printed $\chi^2$ values before committing: they define what every
+later test run compares against. A cluster reference far from zero
+means the shipped data vector is no longer the model at the examples'
+point (the model changed, or the examples did): regenerate the data
+with `scripts/make_synthetic_data.py` first, or the tests would run
+away from the minimum.
 
 ## :interrobang: FAQ: Why is the reference $\chi^2$ near zero? <a name="synthetic_vectors"></a>
 
@@ -1650,60 +1836,3 @@ in a process of its own, prints its report from there, and passes when that proc
 exits cleanly (the decorator `own_process` of `cocoa_test_utils.py`).
 `test_neutrino_cb.py` (4x2pt + N, without cobaya) also runs in a
 process of its own, because it sets cosmolike's C state by hand.
-
-## :interrobang: FAQ: How can maintainers refresh the snapshot? <a name="refreeze"></a>
-
-A deliberate change to the data vectors, n(z), covariance, examples,
-or likelihood defaults requires a re-freeze.
-
-The steps below assume the Conda cocoa environment is active
-(`conda activate cocoa`), the shell is bash, and the current folder is
-the cocoa main folder `cocoa/Cocoa`.
-
-**Step 1:** activate the private Python environment by sourcing
-the script `start_cocoa.sh`
-
-    source start_cocoa.sh
-
-**Step 2:** rebuild the snapshot
-
-    python ./projects/des_cluster/tests/generate_frozen_reference.py --overwrite
-
-It rebuilds `frozen/` from the current project, prints the eight new
-reference $\chi^2$ values (one NLA value per example, plus one TATT
-value per galaxy-only example), and rewrites the manifest. It keeps the
-stored vectors of the [N-random-models check](#nmodels_check)
-(`frozen/nmodels_example4.npz`); regenerate those with `--nmodels` when
-that check asks for it. No step writes `frozen/emulator_precision/`, so
-`--overwrite` removes it. Review the
-printed $\chi^2$ values before committing: they define what every
-later test run compares against. A cluster reference far from zero
-means the shipped data vector is no longer the model at the examples'
-point (the model changed, or the examples did): regenerate the data
-with `scripts/make_synthetic_data.py` first, or the tests would run
-away from the minimum.
-
-## :interrobang: FAQ: What are the other folders under tests? <a name="other_folders"></a>
-
-An unqualified pytest run collects only `data_vector/` (`testpaths` in
-`pytest.ini`), and `norecursedirs` keeps pytest out of `reference/`,
-`validation/` and `lighthouse_reference/`; run each on its own:
-
-| folder | holds |
-|---|---|
-| `covariance/` | the covariance sector of the tests ([guide](../covariance/README.md)); run it in its own invocation |
-| `reference/` | the independent Python reference model of the cluster observables and of the joint Gaussian covariance, with its own tests (`python -m pytest ./projects/des_cluster/tests/reference`) |
-| `validation/` | the C code against the Python reference (`compare_reference.py`), the accuracy-setting sweep (`knob_sweep.py`), and the timing scripts |
-| `lighthouse_reference/` | data vectors of the original cluster code (lighthouse), kept for comparison |
-
-`test_neutrino_cb.py` imports `validation/compare_reference.py` and the
-`reference/` modules `reference_cluster`, `ref_cosmology` and `ref_halo`.
-
-## Appendix · Running the tests on a cluster <a name="hpc_mpi_accuracy"></a>
-
-The [SLURM script](run_uofa.sbatch) runs the same end-to-end checks on a
-University of Arizona node. Submit it from the activated `Cocoa/` directory.
-
-```bash
-sbatch projects/des_cluster/tests/data_vector/run_uofa.sbatch --with-fisher
-```
