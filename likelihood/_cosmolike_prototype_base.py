@@ -1711,7 +1711,15 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     """
     if self.has_clusters:
       return -0.5 * ci.compute_chi2_cluster(datavector)
-    return -0.5 * ci.compute_chi2(datavector)
+
+    # CARMA borrows the optical vector. Keep its storage alive for the
+    # whole call, including when the predictor returned a Python list.
+    theory = np.require(
+        datavector,
+        dtype=np.float64,
+        requirements=["C", "A", "W", "O"],
+    )
+    return -0.5 * ci.compute_chi2(datavector=theory)
 
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
