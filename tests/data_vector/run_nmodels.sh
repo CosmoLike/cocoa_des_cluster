@@ -1,21 +1,35 @@
 #!/bin/bash
-# The primary live 6x2pt+N example: 25 Fisher-region and 50 broad joint rows.
+# Both live cluster combinations: 25 Fisher-region and 50 broad joint rows each.
 # Sourced inside stage 4 after the survey points and working YAMLs exist.
 if [ -z "${RUN_DIR:-}" ]; then
   pfail 'RUN_DIR'
   return 1
 fi
 
-run_step nmodels_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
-  prepare \
-  --project "${PROJECT_DIR:?}" \
-  --label 6x2pt_N \
-  --run "${RUN_DIR:?}" \
-  || { error "STEP FAILED: nmodels_prepare"; return 1; }
+for PROBE in 6x2pt_N 4x2pt_N; do
+  if [ "${PROBE}" = 6x2pt_N ]; then
+    PREPARE_STEP=nmodels_prepare
+    MEASURE_STEP=nmodels
+  else
+    PREPARE_STEP=nmodels_prepare_4x2pt_N
+    MEASURE_STEP=nmodels_4x2pt_N
+  fi
 
-run_step nmodels "${RANKS:?}" "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
-  measure \
-  --project "${PROJECT_DIR:?}" \
-  --label 6x2pt_N \
-  --run "${RUN_DIR:?}" \
-  --mpi || warning "TEST FAILED: nmodels"
+  run_step "${PREPARE_STEP:?}" 1 \
+    "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
+    prepare \
+    --project "${PROJECT_DIR:?}" \
+    --label "${PROBE:?}" \
+    --run "${RUN_DIR:?}" \
+    || { error "STEP FAILED: ${PREPARE_STEP}"; return 1; }
+
+  run_step "${MEASURE_STEP:?}" "${RANKS:?}" \
+    "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
+    measure \
+    --project "${PROJECT_DIR:?}" \
+    --label "${PROBE:?}" \
+    --run "${RUN_DIR:?}" \
+    --mpi || warning "TEST FAILED: ${MEASURE_STEP}"
+done
+
+unset -v PROBE PREPARE_STEP MEASURE_STEP

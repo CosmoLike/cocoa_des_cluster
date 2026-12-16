@@ -162,6 +162,10 @@ check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/accuracy_run.py" baseline
 
 check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/accuracy_run.py" check
 
+check "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/plot_fastpt_sweep.py" \
+  "${FIGURES_DIR:?}/fastpt_grid_comparison.json" \
+  "${CHECK_DIR:?}/fastpt_grid_comparison.png"
+
 check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   "${PYTHON:?}" -m pytest \
   -o addopts= \

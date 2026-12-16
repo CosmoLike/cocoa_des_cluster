@@ -284,13 +284,17 @@ set_launcher () {
     return 0
   fi
 
-  # Every other rank gets STEP_THREADS cores of one NUMA domain, one per
-  # OpenMP thread (the Cocoa README line). Choose ranks and threads that
-  # fit each socket: on Puma, 18 x 5, 9 per socket.
+  # The one-node six-rank allocation places three teams per socket.
+  # Other layouts keep the requested threads within each NUMA domain.
   MPIRUN="${MPIRUN} --bind-to core:overload-allowed"
   MPIRUN="${MPIRUN} --report-bindings"
   MPIRUN="${MPIRUN} --rank-by slot"
-  MPIRUN="${MPIRUN} --map-by numa:pe=${STEP_THREADS:?}"
+  if [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] &&
+     [ "${1}" = 6 ] && [ "${STEP_THREADS:?}" = 15 ]; then
+    MPIRUN="${MPIRUN} --map-by ppr:3:package:pe=15"
+  else
+    MPIRUN="${MPIRUN} --map-by numa:pe=${STEP_THREADS:?}"
+  fi
 }
 
 # step_environment sets the variables one step needs: its number of
@@ -739,6 +743,8 @@ if begin_stage 0 "checks"; then
     "${CORE_DIR:?}/shared_test_units/tests/test_matter_emulator_draws.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_points.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_accuracy.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_survey_blocks.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_survey_block_scores.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_reference_store.py" \
     || { error "STEP FAILED: unit_tests"; return 1; }
 

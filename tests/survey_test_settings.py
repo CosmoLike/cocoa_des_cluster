@@ -19,6 +19,7 @@ SETTINGS = {
     "bounded_proposal": False,
     "redshift_physical_covariance": True,
     "block_probe_overrides": {},
+    "block_diagnostics": True,
     "projection_gg_cap": "strict",
     "two_by_two_parent_sampler": None,
     "two_by_two_parent_examples": {},

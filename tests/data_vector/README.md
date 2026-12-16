@@ -214,11 +214,32 @@ keeps the same points across trials and gathers them in their original order.
 
 | Question | What changes | Where to read the result |
 | --- | --- | --- |
-| Which observable is sensitive to integration? | One local multiplier changes at a time. Other blocks must keep their original predictions in the block check. | `blocks.json` and `grid_selection.json` |
+| Which observable is sensitive to integration? | Refine one local multiplier at a time and check the retained rows of every block. | `blocks.json`, `projection_checks.json` and `grid_selection.json` |
 | Is Limber accurate enough? | Compare Limber with a low-multipole non-Limber calculation for galaxy clustering and galaxy–shear where present. The cluster cases also test cluster clustering and cluster–galaxy clustering separately. Only galaxy clustering uses the SVD comparison. | `projection_checks.json` |
 | Is the target accurate enough? | Compare the reference prediction with a second, more finely sampled prediction at the same physical point. This measures how much the target itself moved. | `distances.json`, `reference_to_finer` |
 | Is the MCMC setting accurate enough? | Compare each candidate with the more finely sampled prediction. Report focused and broad errors separately. | `results.json` and `accuracy.png` |
 | What does the improvement cost? | Pair the baseline and candidate on the same MPI rank for each timing point. Measure CosmoLike and CAMB separately. | `table1_paired.md` in the run's `tests/data_vector/survey_accuracy/` folder |
+
+**Where does the difference come from?** Each trial in
+`projection_checks.json` records the number of retained rows that changed
+when the test refined one local integration control. This check runs at
+all 50 points. A change in a different block fails the test. A zero count
+means that this trial left the result unchanged at that point.
+
+The `blocks` entry of `distances.json` separates the joint distance into
+one term per active observable and one signed term per pair. For the
+difference $\delta_b$ in block $b$, the diagonal term is
+$\delta_b^\mathsf{T} P_{bb} \delta_b$. The pair term adds both
+orientations of $\delta_b^\mathsf{T} P_{bc} \delta_c$. These are blocks
+of the full masked precision matrix. Their sum must reproduce the joint
+distance. The joint distance still determines whether a setting passes.
+
+The 4×2pt+N mask keeps galaxy clustering, cluster–galaxy clustering,
+counts, cluster clustering and cluster lensing. The 6×2pt+N mask also
+keeps cosmic shear and galaxy–galaxy lensing. The same decomposition
+appears in the N-models scores and the native postprocessing results.
+A combined postprocessing row that reuses an existing score names its
+setting in `block_setting_in_distances`.
 
 The grid test reuses CAMB predictions when only the native calculation
 changes. It measures the ordinary and doubled resolutions against ×4 and
@@ -237,8 +258,9 @@ The combined postprocessing calculation checks both sets of controls
 against the same more finely sampled prediction. See
 `native_postprocessing.json` and `combined_postprocessing.json`.
 
-The [N-random-models check](run_nmodels.sh) uses 25 focused and 50 broad
-points. The [quadratic-bias comparison](run_bias_study.sh) checks the
+The [N-random-models check](run_nmodels.sh) measures 4×2pt+N and
+6×2pt+N separately. Each uses 25 focused and 50 broad points and saves
+its own `nmodels75/scores.json`. The [quadratic-bias comparison](run_bias_study.sh) checks the
 clustering approximation separately. The additional quadratic-bias coordinates come from their own uniform priors. The focused region applies to the original survey coordinates.
 
 ### How the run works <a name="how-the-run-works"></a>
@@ -1605,10 +1627,10 @@ An unqualified pytest run collects only `data_vector/` (`testpaths` in
 ## :interrobang: FAQ: How do I run the tests on a cluster? <a name="hpc_mpi_accuracy"></a>
 
 [run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
-University of Arizona (UofA) cluster: one 96-core node, 18 MPI ranks ×
-5 OpenMP threads where a step scales, 9 ranks per socket. Its `#SBATCH` lines pin the maintainers' partition, qos and
-account; pass other values as `sbatch` options when the cluster
-needs them.
+University of Arizona (UofA) cluster: one exclusive node with all available memory
+for 24 hours. Each socket runs 3 MPI ranks with 15 OpenMP threads each.
+Its `#SBATCH` lines pin the maintainers' partition, qos and account; pass
+other values as `sbatch` options when the cluster needs them.
 
 **With a batch job:**
 
@@ -1637,15 +1659,15 @@ sbatch projects/des_cluster/tests/data_vector/run_uofa.sbatch --with-fisher
 **Step :one:**: Allocate one node with the same layout.
 
 ```bash
-salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
-  --cpus-per-task=5 --exclusive --time=05:00:00
+salloc --nodes=1 --ntasks=6 --ntasks-per-node=6 --ntasks-per-socket=3 \
+  --cpus-per-task=15 --exclusive --mem=0 --time=24:00:00
 ```
 
 **Step :two:**: Set the ranks and threads. Keep the BLAS exports from
 Step :two: of [Running the tests](#run_tests).
 
 ```bash
-export COCOA_RANKS=18 OMP_NUM_THREADS=5
+export COCOA_RANKS=6 OMP_NUM_THREADS=15
 ```
 
 **Step :three:**: Start the run from `Cocoa/`.
