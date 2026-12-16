@@ -66,6 +66,12 @@ def configuration(
             "rsd": True,
             "ia": "none",
         }
+    rank = gaussian.get("nonlimber_lowrank_rank", 0)
+    if isinstance(rank, int) and not isinstance(rank, bool) and 0 < rank:
+        raise ValueError(
+            "joint selected-cluster covariance does not support "
+            "gaussian.nonlimber_lowrank_rank; use the galaxy/shear adapter",
+        )
     settings = galaxy_survey.configuration(
         accuracy_boost=accuracy_boost,
         gaussian=gaussian,

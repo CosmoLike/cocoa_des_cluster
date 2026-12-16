@@ -10,7 +10,7 @@ SETTINGS = {
         "joint": True,
         "matched_derivatives": False,
         "cluster_precision": True,
-        "highest": None,
+        "highest": (3, 2, 32, 3, 75),
     },
     "derivative_case": (5, "combo_6x2pt_N"),
     "fisher_remove_amplitude_cut": True,
