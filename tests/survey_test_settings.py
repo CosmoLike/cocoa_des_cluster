@@ -16,7 +16,7 @@ SETTINGS = {
     "fisher_remove_amplitude_cut": True,
     "fisher_keep_dark_energy": False,
     "fisher_amplitude_benchmark": None,
-    "bounded_proposal": False,
+    "bounded_proposal": True,
     "redshift_physical_covariance": True,
     "block_probe_overrides": {},
     "block_diagnostics": True,
