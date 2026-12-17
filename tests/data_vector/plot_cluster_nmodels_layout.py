@@ -11,16 +11,17 @@ import argparse
 from pathlib import Path
 import sys
 
-import matplotlib
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]
+                       / "external_modules/code/cosmolike_core"))
+from shared_test_units.plot_style import use_agg
 
-matplotlib.use("Agg")
+use_agg()
 import matplotlib.pyplot as plt
 import numpy as np
 from cobaya.yaml import yaml_load_file
 
 from plot_cluster_focused_accuracy import bank, broad_scores, focused_scores, HERE, REFERENCE
 
-sys.path.insert(0, str(HERE.parents[3] / "external_modules/code/cosmolike_core"))
 from shared_test_units import figures
 
 
@@ -83,6 +84,7 @@ def draw(output_dir: Path) -> list[Path]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=HERE / "figures")
+    parser.add_argument("--output-dir", type=Path,
+                        default=HERE.parents[1] / "chains/plot_cluster_nmodels_layout")
     for output in draw(parser.parse_args().output_dir):
         print(output)

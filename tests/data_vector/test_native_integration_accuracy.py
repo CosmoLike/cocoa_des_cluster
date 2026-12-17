@@ -21,10 +21,6 @@ from pathlib import Path
 import sys
 import unittest
 
-import numpy as np
-from cobaya.input import update_info
-from cobaya.yaml import yaml_load_file
-
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "tests"))
 import cocoa_test_utils as u
@@ -32,13 +28,24 @@ from shared_test_units import projection_suites
 from shared_test_units.common import largest_amplitude_ratio
 
 
+import numpy as np
+from cobaya.input import update_info
+from cobaya.yaml import yaml_load_file
+
+
 REFERENCE = PROJECT / "tests/fisher_reference/w0wa"
+# The runner regenerates these two tables once for its fiducial checks.
+# A standalone scan reads the banks produced by the documented first step.
+RUN = os.environ.get("COCOA_TEST_RUN")
+BANKS = (Path(RUN) if RUN else PROJECT / "chains") / "prepare_native_integration_points"
+if not RUN and not BANKS.exists():
+    BANKS = REFERENCE
 
 
 def _reference_exception():
     """Use a documented exception only for the exact bank it was measured on."""
     record_path = REFERENCE / "native_reference_exceptions.json"
-    bank_path = REFERENCE / "native_broad_50.npz"
+    bank_path = BANKS / "native_broad_50.npz"
     if not record_path.exists() or not bank_path.exists():
         return None
     record = json.loads(record_path.read_text())
@@ -123,7 +130,8 @@ def _bank(path: Path, count: int):
     if u.sha256_of(PROJECT / "EXAMPLE_EVALUATE5.yaml") != record["source_evaluate5_sha256"]:
         raise ValueError(f"Live 6×2pt+N prior changed after {path} was drawn")
     if _likelihood_digest() != record["source_likelihood_sha256"]:
-        raise ValueError(f"Live likelihood YAMLs changed after {path} was drawn")
+        raise ValueError(f"Live likelihood YAMLs changed after {path} was drawn. "
+                         "Run prepare_native_integration_points.py again.")
     with np.load(path, allow_pickle=False) as saved:
         names = saved["names"].tolist()
         values = saved["values"].copy()
@@ -136,7 +144,7 @@ def _bank(path: Path, count: int):
 
 def _broad_points():
     """Take 25 eligible tail cases and retain the documented exception."""
-    bank = REFERENCE / "native_broad_50.npz"
+    bank = BANKS / "native_broad_50.npz"
     points = _bank(bank, 50)
     with np.load(bank, allow_pickle=False) as saved:
         seeds = saved["seeds"].tolist()
@@ -182,7 +190,7 @@ class TestNativeBankSupport(unittest.TestCase):
         from cobaya.parameterization import Parameterization
         from cobaya.prior import Prior
 
-        bank = REFERENCE / "native_broad_50.npz"
+        bank = BANKS / "native_broad_50.npz"
         points = _bank(bank, 50)
         with np.load(bank, allow_pickle=False) as saved:
             seeds = saved["seeds"].tolist()
@@ -209,7 +217,7 @@ class TestFocusedNativeAccuracy(unittest.TestCase):
 
         u.require_cocoa_environment()
         u.verify_frozen()
-        bank = REFERENCE / "native_focused_25.npz"
+        bank = BANKS / "native_focused_25.npz"
         points = _bank(bank, 25)
         record = json.loads(bank.with_name(bank.stem + "_provenance.json").read_text())
         for key, path in (

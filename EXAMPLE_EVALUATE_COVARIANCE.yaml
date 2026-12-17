@@ -59,4 +59,4 @@ covariance:
     # The joint selected-cluster model still requires zero IA.
     ia: none
 
-output: ./projects/des_cluster/covariance/production_covariance.npz
+output: ./projects/des_cluster/chains/covariance/production_covariance.npz

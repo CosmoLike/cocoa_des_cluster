@@ -699,8 +699,10 @@ among the 25 eligible points is 0.00101. [Selection table](figures/native_integr
 Use Bash in an activated `Cocoa/` directory after `source start_cocoa.sh`.
 Each output command takes a fresh directory.
 
-**Step :one:**: Rebuild the saved focused and broad point banks after changing
-their Fisher reference or live Evaluate source.
+**Step :one:**: Build the focused and broad point banks for the current
+likelihood. Both commands below read them from
+`chains/prepare_native_integration_points/`. The end-to-end runner builds
+a separate copy in each run folder.
 
 ```bash
 python projects/des_cluster/tests/fisher_reference/prepare_native_integration_points.py
@@ -832,10 +834,11 @@ The single-control accuracy checks compare predictions with the MCMC
 setting. The cost diagnostic compares every candidate with one fully
 refined prediction at the same broad-prior point, mask and covariance.
 It reports the prediction distance $`\Delta\chi^2`$ and both the total
-CAMB-plus-CosmoLike and CosmoLike-only time. Each time is a mean over
-ten changing points after one warm-up, with four OpenMP threads and one
-BLAS thread. The 50-point bank supplies the highest clustering-amplitude
-ratio (seed 208 in the current bank), and the focused bank supplies the ten timing points.
+CAMB-plus-CosmoLike and CosmoLike-only time. Current runs time one changing
+point after one warm-up, with the timing OpenMP count and one BLAS thread.
+The linked archived record used ten points at four OpenMP threads.
+The 50-point bank supplies the highest clustering-amplitude
+ratio (seed 208 in the current bank), and the focused bank supplies the timing point.
 
 Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
 (`source start_cocoa.sh`). Choose fresh output directories for each run.
@@ -844,7 +847,6 @@ Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
 runs (Steps :four: and :seven:) time the configurations and refuse
 another count; on a machine with fewer than five cores, set
 `OMP_NUM_THREADS` and `COCOA_TEST_OMP_THREADS` to the number of cores.
-The published record was timed with four threads.
 
 - Linux
 
@@ -862,21 +864,24 @@ The published record was timed with four threads.
 source hashes.
 
 ```bash
-python projects/des_cluster/tests/data_vector/prepare_cost_points.py --output /tmp/des_cluster_cost_points
+python projects/des_cluster/tests/fisher_reference/prepare_native_integration_points.py
+python projects/des_cluster/tests/data_vector/prepare_cost_points.py \
+  --banks projects/des_cluster/chains/prepare_native_integration_points \
+  --output projects/des_cluster/chains/accuracy_diagnostic/points
 ```
 
 **Step :three:**: Check the fully resolved configuration and every candidate without
 evaluating a model.
 
 ```bash
-python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --dry-run
+python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --native-selection projects/des_cluster/tests/data_vector/figures/native_integration_selection.txt --dry-run
 ```
 
 **Step :four:**: Measure the candidate grid against the high-controls
 reference.
 
 ```bash
-python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --output /tmp/des_cluster_cost_base
+python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --native-selection projects/des_cluster/tests/data_vector/figures/native_integration_selection.txt --output projects/des_cluster/chains/accuracy_diagnostic/base
 ```
 
 **Step :five:**: At two OpenMP threads, evaluate the same reference with all
@@ -884,14 +889,14 @@ seven local integrations multiplied by four. This reference is checked
 at the same thread count as the finer one.
 
 ```bash
-COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --reference-only-local 4 --output /tmp/des_cluster_cost_local4
+COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --reference-only-local 4 --output projects/des_cluster/chains/accuracy_diagnostic/local4
 ```
 
 **Step :six:**: Repeat with local multiplier five for the independent
 reference-stability check.
 
 ```bash
-COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --reference-only-local 5 --output /tmp/des_cluster_cost_local5
+COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --reference-only-local 5 --output projects/des_cluster/chains/accuracy_diagnostic/local5
 ```
 
 **Step :seven:**: Rescore the saved candidate vectors against both local
@@ -899,13 +904,13 @@ references and include the setting selected by the [broad native
 scan](#native_integration_accuracy).
 
 ```bash
-python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point /tmp/des_cluster_cost_points/point.yaml --timing-points /tmp/des_cluster_cost_points/timing_points.txt --refine-from /tmp/des_cluster_cost_base --native-selection projects/des_cluster/chains/native_integration/broad_run/native_integration_selection.txt --accuracy-only-anchor /tmp/des_cluster_cost_local4 --accuracy-only-finer /tmp/des_cluster_cost_local5 --output /tmp/des_cluster_cost_refined
+python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --refine-from projects/des_cluster/chains/accuracy_diagnostic/base --native-selection projects/des_cluster/tests/data_vector/figures/native_integration_selection.txt --accuracy-only-anchor projects/des_cluster/chains/accuracy_diagnostic/local4 --accuracy-only-finer projects/des_cluster/chains/accuracy_diagnostic/local5 --output projects/des_cluster/chains/accuracy_diagnostic/refined
 ```
 
 **Step :eight:**: Redraw the measured figure from its output directory.
 
 ```bash
-python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --replot /tmp/des_cluster_cost_refined
+python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --replot projects/des_cluster/chains/accuracy_diagnostic/refined
 ```
 
 <img src="figures/accuracy_diagnostic/accuracy_cost.png" width="900" alt="DES Cluster 6×2pt+N broad point 44: prediction distance against the validated level-10 local-×4 reference and total and CosmoLike timing for each numerical setting">
@@ -932,7 +937,7 @@ accuracy.
 
 Red crosses in the figure fail the 0.2 target against at least one
 reference, blue circles pass, and the reference has zero distance by
-definition. Times average ten changing cosmology and nuisance points
+definition. The linked record averages ten changing cosmology and nuisance points
 after a warm-up at four OpenMP threads and one BLAS thread. The two
 time panels have different denominators: the total time relative to
 the total time of the reference, and the CosmoLike time relative to the

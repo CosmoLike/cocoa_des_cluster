@@ -54,6 +54,10 @@ import time
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_OUT = os.path.join(
+    os.path.dirname(os.path.dirname(HERE)), "chains", "reference_cluster",
+    "reference_cluster_fiducial.npz",
+)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
@@ -927,7 +931,7 @@ def main(argv=None):
       SystemExit when a --set key is neither a parameter nor a setting.
     """
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", default="reference_cluster_fiducial.npz")
+    ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument(
         "--kernel-mode",
         type=int,
@@ -976,6 +980,7 @@ def main(argv=None):
         verbose=True,
     )
     res = ref.results(with_cov=a.cov, with_nonlimber=a.nonlimber_check)
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     np.savez(a.out, **res)
     N = res["N"]
     print("N_iA =")

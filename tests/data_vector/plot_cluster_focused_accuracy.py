@@ -13,10 +13,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 
-import matplotlib
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]
+                       / "external_modules/code/cosmolike_core"))
+from shared_test_units.plot_style import use_agg
 
-matplotlib.use("Agg")
+use_agg()
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 import numpy as np
@@ -24,6 +27,10 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REFERENCE = HERE.parent / "fisher_reference/w0wa"
+DEFAULT_OUTPUT = (
+    HERE.parents[1] / "chains/plot_cluster_focused_accuracy"
+    / "cluster_focused_accuracy.png"
+)
 CAPS = {
     "cluster_4x2pt_N": (1, 1, 1, 1, 1, 1, 1, 1),
     "cluster_6x2pt_N": (2, 4, 2, 1, 1, 1, 1, 1),
@@ -74,7 +81,7 @@ def broad_scores(family: str, seeds: np.ndarray):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
-                        default=HERE / "figures/cluster_focused_accuracy.png")
+                        default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 
     focused_path, focused_names, focused_values, _ = bank("native_focused_25.npz", 25)

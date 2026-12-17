@@ -216,7 +216,18 @@ def build(output: Path, seed: int = 20261206) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=REFERENCE / "native_focused_25.npz")
+    parser.add_argument("--output", type=Path,
+                        help="focused bank path; broad bank is saved beside it")
+    parser.add_argument("--install", action="store_true",
+                        help="write both banks into tests/fisher_reference/w0wa")
     parser.add_argument("--seed", type=int, default=20261206)
     options = parser.parse_args()
-    build(options.output, options.seed)
+    if options.install and options.output is not None:
+        parser.error("--install and --output select different destinations")
+    output = options.output
+    if output is None:
+        output = (PROJECT / "chains" / "prepare_native_integration_points"
+                  / "native_focused_25.npz")
+    if options.install:
+        output = REFERENCE / "native_focused_25.npz"
+    build(output, options.seed)

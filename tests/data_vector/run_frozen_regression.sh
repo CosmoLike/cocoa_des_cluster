@@ -22,6 +22,13 @@ fi
 
 if begin_stage 3 "fiducial checks"; then
   STEP_THREADS="${THREADS:?}"
+  # The bank-support checks below validate the current likelihood priors.
+  # Build a private pair of banks before pytest starts on multiple ranks.
+  run_step native_point_banks 1 \
+    "${TESTS_DIR:?}/fisher_reference/prepare_native_integration_points.py" \
+    --output "${RUN_DIR:?}/prepare_native_integration_points/native_focused_25.npz" \
+    || { error "STEP FAILED: native_point_banks"; return 1; }
+
   # -k FILTER: pytest keeps only the checks whose names match none of
   # these words: the long accuracy, N-models and E5 checks, and the
   # FAST-PT sweep, which the two steps below run

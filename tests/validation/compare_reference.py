@@ -122,11 +122,12 @@ REFDIR = os.path.join(
     "tests",
     "reference",
 )
-LHDIR = os.path.join(
-    PRJ,
-    "tests",
-    "lighthouse_reference",
-)
+# Use one complete source for both the configuration and the arrays. If
+# a local main run is incomplete, let the missing file stop the comparison.
+LHDIR = os.path.join(PRJ, "chains", "lighthouse_reference")
+if not any(os.path.exists(os.path.join(LHDIR, name))
+           for name in ("lighthouse_reference_main.npz", "config.json")):
+    LHDIR = os.path.join(PRJ, "tests", "lighthouse_reference", "outputs")
 LIKDIR = os.path.join(PRJ, "likelihood")
 if REFDIR not in sys.path:
     sys.path.insert(0, REFDIR)
@@ -2063,7 +2064,7 @@ def lighthouse_inputs(
     arrays and configuration.
 
     lighthouse is the repository of the original CosmoLike cluster code;
-    its outputs (tests/lighthouse_reference/outputs) give the background
+    its outputs (local or published) give the background
     (flat, no radiation), the growth D/D0 on z <= 3 and the z = 0 linear
     P(k). The C side receives that P(k) times D^2 as both the linear and
     the nonlinear spectrum, with power-law extrapolation in k beyond the
@@ -2083,12 +2084,10 @@ def lighthouse_inputs(
     from scipy.integrate import cumulative_trapezoid
     L = np.load(os.path.join(
         LHDIR,
-        "outputs",
         "lighthouse_reference_main.npz",
     ))
     with open(os.path.join(
         LHDIR,
-        "outputs",
         "config.json",
     )) as f:
         conf = json.load(f)
@@ -2434,7 +2433,6 @@ def run_lighthouse(args):
     from scipy.interpolate import CubicSpline
     L = np.load(os.path.join(
         LHDIR,
-        "outputs",
         "lighthouse_reference_main.npz",
     ))
     lgM = L["halo_lgM"]

@@ -11,9 +11,9 @@ the memo), and compared with the memoized value used in the data vector.
 
 lighthouse is the repository of the original CosmoLike cluster code; lh.py
 of this folder loads its prebuilt library. The script writes
-outputs/nonlimber_rescaling_check.npz (C_ell for l = 0 ... 300 and the
-projected w(theta) of both paths) and prints memo/fresh - 1 for w(theta)
-and for C_ell at selected multipoles.
+chains/lighthouse_reference/nonlimber_rescaling_check.npz (C_ell for l = 0
+... 300 and the projected w(theta) of both paths). It prints the
+memo/fresh ratio minus one for w(theta) and C_ell at selected multipoles.
 """
 import os
 import sys
@@ -21,6 +21,8 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+PROJECT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(PROJECT, "chains", "lighthouse_reference")
 sys.path.insert(0, HERE)
 import lh  # noqa: E402
 
@@ -168,11 +170,8 @@ for il in [1, 3]:
     out[key + "_Cl_fresh_l0_300"] = fresh[:301]
     out[key + "_w_memo"] = W[:, 1:] @ memo[1:]
     out[key + "_w_fresh"] = W[:, 1:] @ fresh[1:]
-np.savez_compressed(os.path.join(
-    HERE,
-    "outputs",
-    "nonlimber_rescaling_check.npz",
-), **out)
+os.makedirs(OUT, exist_ok=True)
+np.savez_compressed(os.path.join(OUT, "nonlimber_rescaling_check.npz"), **out)
 np.set_printoptions(precision=4, linewidth=200)
 for k in sorted(out):
     if k.endswith("_w_memo"):

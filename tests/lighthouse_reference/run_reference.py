@@ -4,7 +4,7 @@
     python run_reference.py Yoff      # Ystatistics=0: data vector (no final T)
     python run_reference.py limber    # Ystatistics=1: w_gg, w_cg, w_cc by Limber
 
-Outputs go to ./outputs/. See README.md.
+Outputs go to the project's chains/lighthouse_reference/ folder by default.
 
 lighthouse is the repository of the original CosmoLike cluster code; lh.py
 of this folder loads its prebuilt library through ctypes. Each variant
@@ -27,7 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import lh  # noqa: E402
 
-OUT = os.path.join(HERE, "outputs")
+PROJECT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(PROJECT, "chains", "lighthouse_reference")
 os.makedirs(OUT, exist_ok=True)
 # multipoles 0 ... LMAX - 1 of the Legendre projections onto angular bins
 LMAX = 100000
@@ -209,10 +210,10 @@ def gamma_c_raw_and_T():
 def main_variant():
     """Save the main reference: data vectors and every intermediate quantity.
 
-    Writes outputs/dv_main_*.txt (data vector before and after the final Y
+    Writes dv_main_*.txt (data vector before and after the final Y
     transform, and the library's own writer output),
-    outputs/lighthouse_reference_main.npz with the intermediates, and
-    outputs/config.json. Units are those of the C code unless a key says
+    lighthouse_reference_main.npz with the intermediates, and
+    config.json. Units are those of the C code unless a key says
     otherwise: lengths in c/H0, k in H0/c, P in (c/H0)^3, M in M_sun/h.
 
     Returns:
@@ -820,7 +821,7 @@ def yoff_variant():
     """Save the data vector with cluster lensing as gamma_t (Ystatistics = 0).
 
     Returns:
-      nothing; writes outputs/dv_Yoff_*.txt and lighthouse_reference_Yoff.npz.
+      nothing; writes dv_Yoff_*.txt and lighthouse_reference_Yoff.npz.
     """
     ndata = lh.init_all(Ystatistics=0)
     blocks, _ = lh.layout()
@@ -850,7 +851,7 @@ def limber_variant():
     the bin-averaged Legendre projection of the Limber C_ell.
 
     Returns:
-      nothing; writes outputs/dv_limber_*.txt and
+      nothing; writes dv_limber_*.txt and
       lighthouse_reference_limber.npz.
     """
     ndata = lh.init_all(Ystatistics=1)

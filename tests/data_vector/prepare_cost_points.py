@@ -1,4 +1,4 @@
-"""Write one broad target and ten focused timing rows for the cost diagnostic.
+"""Write one broad target and the cost diagnostic's focused timing rows.
 
 Run from an activated Cocoa/ directory after generating the two saved
 native point banks. The output directory must be fresh; it records hashes of
@@ -11,13 +11,20 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
+)
+from shared_test_units.accuracy_diagnostic import TIMING_COUNT
 
 import numpy as np
 from cobaya.yaml import yaml_dump, yaml_load_file
 
 
 PROJECT = Path(__file__).resolve().parents[2]
-REFERENCE = PROJECT / "tests/fisher_reference/w0wa"
+DEFAULT_BANKS = PROJECT / "chains/prepare_native_integration_points"
 
 
 def digest(path: Path) -> str:
@@ -32,8 +39,7 @@ def likelihood_digest() -> str:
     return result.hexdigest()
 
 
-def bank(name: str, count: int):
-    path = REFERENCE / name
+def bank(path: Path, count: int):
     record = json.loads(path.with_name(path.stem + "_provenance.json").read_text())
     if digest(path) != record["bank_sha256"]:
         raise ValueError(f"Point bank changed: {path}")
@@ -41,26 +47,22 @@ def bank(name: str, count: int):
         names, values = saved["names"].tolist(), saved["values"].copy()
     if values.shape != (count, len(names)) or not np.isfinite(values).all():
         raise ValueError(f"Expected {count} complete rows in {path}")
+    if (digest(PROJECT / "EXAMPLE_EVALUATE5.yaml") != record["source_evaluate5_sha256"]
+            or likelihood_digest() != record["source_likelihood_sha256"]):
+        raise ValueError(f"Live settings changed since {path} was drawn. "
+                         "Regenerate both banks with prepare_native_integration_points.py.")
     return path, names, values
 
 
-def build(output: Path) -> None:
-    broad_path, broad_names, broad = bank("native_broad_50.npz", 50)
+def build(output: Path, banks: Path = DEFAULT_BANKS) -> None:
+    broad_path, broad_names, broad = bank(banks / "native_broad_50.npz", 50)
     with np.load(broad_path, allow_pickle=False) as saved:
         broad_seeds = saved["seeds"].tolist()
     if len(broad_seeds) != 50 or len(set(broad_seeds)) != 50:
         raise ValueError("Broad bank must name 50 distinct source seeds")
-    focused_path, focused_names, focused = bank("native_focused_25.npz", 25)
+    focused_path, focused_names, focused = bank(banks / "native_focused_25.npz", 25)
     if set(broad_names) != set(focused_names):
         raise ValueError("Broad and focused banks have different sampled coordinates")
-    broad_record = json.loads(
-        broad_path.with_name("native_broad_50_provenance.json").read_text()
-    )
-    if (digest(PROJECT / "EXAMPLE_EVALUATE5.yaml")
-            != broad_record["source_evaluate5_sha256"]):
-        raise ValueError("The live Evaluate settings changed after the bank was drawn")
-    if likelihood_digest() != broad_record["source_likelihood_sha256"]:
-        raise ValueError("The live likelihood settings changed after the bank was drawn")
 
     info = yaml_load_file(str(PROJECT / "EXAMPLE_EVALUATE5.yaml"))
     center = info["sampler"]["evaluate"]["override"]
@@ -75,7 +77,7 @@ def build(output: Path) -> None:
     target = dict(zip(broad_names, map(float, broad[index]), strict=True))
     output.mkdir(parents=True, exist_ok=False)
     (output / "point.yaml").write_text(yaml_dump(target))
-    np.savetxt(output / "timing_points.txt", focused[:10],
+    np.savetxt(output / "timing_points.txt", focused[:TIMING_COUNT],
                fmt="%.17g", header=" ".join(focused_names))
     provenance = {
         "point_label": (
@@ -85,7 +87,7 @@ def build(output: Path) -> None:
         "broad_row": index + 1,
         "broad_seed": broad_seeds[index],
         "amplitude_ratio": ratio(broad[index]),
-        "timing_rows": list(range(1, 11)),
+        "timing_rows": list(range(1, TIMING_COUNT + 1)),
         "broad_bank_sha256": digest(broad_path),
         "focused_bank_sha256": digest(focused_path),
         "evaluate_sha256": digest(PROJECT / "EXAMPLE_EVALUATE5.yaml"),
@@ -98,5 +100,7 @@ def build(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--banks", type=Path, default=DEFAULT_BANKS,
+                        help="Folder of the focused and broad native banks and their receipts")
     args = parser.parse_args()
-    build(args.output)
+    build(args.output, args.banks)

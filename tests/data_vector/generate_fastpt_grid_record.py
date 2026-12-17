@@ -21,6 +21,7 @@ import sys
 import numpy as np
 
 TESTS = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT_DIR = TESTS.parent / "chains/generate_fastpt_grid_record"
 sys.path.insert(0, str(TESTS))
 import cocoa_test_utils as u
 from shared_test_units.plot_fastpt_sweep import draw
@@ -35,7 +36,7 @@ CASES = (
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path,
-                        default=Path(__file__).resolve().parent / "figures")
+                        default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--redraw", action="store_true",
                         help="Read the saved JSON and redraw only the PNG")
     args = parser.parse_args()
