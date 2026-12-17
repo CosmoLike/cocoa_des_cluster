@@ -110,11 +110,8 @@ os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 os.environ["COBAYA_NOMPI"] = "1"
 
 import argparse
-from ctypes import CDLL
-import hashlib
 from pathlib import Path
 import sys
-import time
 import traceback
 
 # The tests folder is not a package; put it on the import path so the
