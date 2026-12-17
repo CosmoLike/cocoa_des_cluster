@@ -41,7 +41,9 @@ def test_tatt_fisher_centers():
         names = list(settings.TATT_POINT)
         for name, value in settings.TATT_POINT.items():
             assert center[name] == value
-            assert params[name]["prior"] == ordinary["params"][name]["prior"]
+            assert "prior" in params[name]
+            assert "value" in ordinary["params"][name]
+            assert name not in ordinary["sampler"]["evaluate"]["override"]
 
         (
             lower,

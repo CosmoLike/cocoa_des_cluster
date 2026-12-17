@@ -24,6 +24,7 @@ SETTINGS = {
     "two_by_two_parent_sampler": None,
     "two_by_two_parent_examples": {},
     "fisher_reference_suffix": None,
+    "bias_fisher": {},
     "bias_production": None,
     "bias_fourier_layout": False,
     "benchmarks": (("w0wa/benchmark.yaml", "4x2pt_N", "combo_4x2pt_N"),),

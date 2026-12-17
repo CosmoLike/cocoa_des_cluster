@@ -742,6 +742,8 @@ if begin_stage 0 "checks"; then
     "${CORE_DIR:?}/shared_test_units/tests/test_worker_launches.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_matter_emulator_draws.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_points.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_survey_joint.py" \
+    "${CORE_DIR:?}/shared_test_units/tests/test_survey_joint_draws.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_accuracy.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_blocks.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_block_scores.py" \

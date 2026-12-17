@@ -9,6 +9,25 @@ fi
 
 for LABEL in 2x2pt 3x2pt 2x2pt_tatt 3x2pt_tatt \
     4x2pt_N 6x2pt_N w0wa_6x2pt_N; do
+  if step_done "bias_check_${LABEL}" || step_done "bias_fisher_${LABEL}" || \
+      step_done "bias_compare_${LABEL}"; then
+    BIAS_VERIFY_OPTION=--verify
+    if step_done "bias_compare_${LABEL}"; then
+      BIAS_VERIFY_OPTION=--verify-results
+    fi
+    if ! (
+      step_environment
+      "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/rank_entry.py" \
+        "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
+        --project "${PROJECT_DIR:?}" --case "${LABEL}" --run "${RUN_DIR:?}" \
+        "${BIAS_VERIFY_OPTION}"
+    ) > "${RUN_DIR:?}/logs/bias_verify_${LABEL}.log" 2>&1; then
+      printf '  Refreshing bias study for %s.\n' "${LABEL}"
+      printf 'bias_check_%s 0\nbias_fisher_%s 0\nbias_compare_%s 0\n' \
+        "${LABEL}" "${LABEL}" "${LABEL}" >> "${PROGRESS:?}" \
+        || { error "WRITE ${PROGRESS}"; return 1; }
+    fi
+  fi
   run_step "bias_check_${LABEL}" 1 \
     "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
     --project "${PROJECT_DIR:?}" \
@@ -16,6 +35,13 @@ for LABEL in 2x2pt 3x2pt 2x2pt_tatt 3x2pt_tatt \
     --run "${RUN_DIR:?}" \
     --check \
     || { error "STEP FAILED: bias_check_${LABEL}"; return 1; }
+  run_step "bias_fisher_${LABEL}" "${RANKS:?}" \
+    "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
+    --project "${PROJECT_DIR:?}" \
+    --case "${LABEL}" \
+    --run "${RUN_DIR:?}" \
+    --fisher --mpi \
+    || { error "STEP FAILED: bias_fisher_${LABEL}"; return 1; }
   run_step "bias_compare_${LABEL}" "${RANKS:?}" \
     "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
     --project "${PROJECT_DIR:?}" \
@@ -24,4 +50,4 @@ for LABEL in 2x2pt 3x2pt 2x2pt_tatt 3x2pt_tatt \
     --mpi \
     || warning "TEST FAILED: bias_compare_${LABEL}"
 done
-unset -v LABEL
+unset -v LABEL BIAS_VERIFY_OPTION
