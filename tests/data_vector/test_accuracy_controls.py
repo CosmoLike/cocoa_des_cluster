@@ -20,6 +20,46 @@ import cocoa_test_utils as settings
 from shared_test_units.worker_process import run_worker
 
 
+def test_tatt_fisher_centers():
+    """Keep sampled TATT coordinates inside their priors for both stencil ends."""
+    from accuracy_run import CASES, PROJECT
+    from shared_test_units.fisher import _fisher_bounds_and_steps
+    from shared_test_units.survey_accuracy import configuration
+
+    for label in (
+        "shear",
+        "2x2pt",
+        "3x2pt",
+    ):
+        ordinary = configuration(project=PROJECT, case=CASES[label])
+        tatt = configuration(project=PROJECT, case=CASES[label + "_tatt"])
+        likelihood, = tatt["likelihood"]
+        assert 1 == tatt["likelihood"][likelihood]["IA_model"]
+        assert 0 == ordinary["likelihood"][likelihood]["IA_model"]
+        center = tatt["sampler"]["evaluate"]["override"]
+        params = tatt["params"]
+        names = list(settings.TATT_POINT)
+        for name, value in settings.TATT_POINT.items():
+            assert center[name] == value
+            assert params[name]["prior"] == ordinary["params"][name]["prior"]
+
+        (
+            lower,
+            upper,
+            _,
+            steps,
+        ) = _fisher_bounds_and_steps(
+            names=names,
+            params=params,
+            center=center,
+            steps=None,
+            single_step=True,
+        )
+        for index, name in enumerate(names):
+            assert lower[index] < center[name] - 2 * steps[name]
+            assert center[name] + 2 * steps[name] < upper[index]
+
+
 def test_high_accuracy_uses_supported_ladder():
     """Check that the level of the high-accuracy checks is accepted.
 

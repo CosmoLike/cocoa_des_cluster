@@ -174,7 +174,8 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   "${CORE_DIR:?}/shared_test_units/tests/test_nonlimber_joint.py" \
   "${CORE_DIR:?}/shared_test_units/tests/test_joint_inputs.py" \
   "${CORE_DIR:?}/shared_test_units/tests/test_joint_sequence.py" \
-  "${CORE_DIR:?}"/shared_test_units/tests/test_survey_*.py
+  "${CORE_DIR:?}"/shared_test_units/tests/test_survey_*.py \
+  "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_tatt_fisher_centers"
 
 check "${PYTHON:?}" -m pytest \
   --collect-only \
