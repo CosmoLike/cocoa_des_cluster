@@ -26,24 +26,29 @@
 14. [Unit tests and validation tools](#des_cluster_unit_tests)
 15. [Status and known limitations](#des_cluster_status)
 16. [Computing covariances](#computing_covariances)
-17. [Appendix: Which accuracy settings are available?](#accuracy)
-18. [Appendix: Which accuracy settings should I choose?](#accuracy_choice)
-19. [Appendix: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
-20. [Appendix: Which priors does EuclidEmulator2 need?](#ee2_priors)
+17. [Appendices about accuracy settings and priors](#appendix_accuracy)
+    1. [FAQ: Which accuracy settings are available?](#accuracy)
+    2. [FAQ: Which accuracy settings should I choose?](#accuracy_choice)
+    3. [FAQ: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
+    4. [FAQ: Which priors does EuclidEmulator2 need?](#ee2_priors)
 
 
 # The des_cluster project <a name="des_cluster_overview"></a>
 
 This project runs the DES Y6-style joint analysis of galaxy clusters, galaxy clustering, and weak lensing of [arXiv:2503.13631](https://arxiv.org/abs/2503.13631) in Cocoa. The cluster code is a port of the original CosmoLike cluster code ([arXiv:2008.10757](https://arxiv.org/abs/2008.10757)) into Cocoa's `cosmolike_core`, where it lives in the files ending in `_cluster`. The file [PORT_PLAN.md](PORT_PLAN.md) records the model, the design decisions, the validation, and the status of the port.
 
-The project provides two likelihoods:
+The project provides two likelihoods (Table 1).
+
+**Table 1.** The two likelihoods, their names in the paper and the blocks of their data vectors.
 
 | likelihood | name in the paper | blocks |
 |---|---|---|
 | `des_cluster.combo_4x2pt_N` | CL+GC = 4x2pt + N | cluster counts, cluster lensing, cluster clustering, cluster x galaxy clustering, galaxy clustering (MagLim lens bins 1-3) |
 | `des_cluster.combo_6x2pt_N` | CL+3x2pt = 6x2pt + N | the blocks above plus cosmic shear, galaxy-galaxy lensing, and galaxy clustering of all six MagLim lens bins |
 
-Both likelihoods read one joint data vector of 2812 entries and one covariance; they differ only in the scale-cut mask. The blocks are stored in the order `ss`, `gs`, `gg`, `cg`, `N`, `cc`, `cs`:
+Both likelihoods read one joint data vector of 2812 entries and one covariance; they differ only in the scale-cut mask. The blocks are stored in the order `ss`, `gs`, `gg`, `cg`, `N`, `cc`, `cs` (Table 2).
+
+**Table 2.** The blocks of the joint data vector: content, array layout, entries, and the entries each mask keeps.
 
 | block | content | layout | entries | kept by the 4x2pt + N mask | kept by the 6x2pt + N mask |
 |---|---|---|---|---|---|
@@ -287,6 +292,8 @@ use `VECLIB_MAXIMUM_THREADS=1`. The Python sampler entry points set these
 BLAS limits before importing numerical libraries.
 
 ### Hybrid example files <a name="emul2_example_files"></a>
+
+**Table 3.** The hybrid example files of configurations 1, 2 and 5.
 
 | Example | Configuration 1 | Configuration 2 | Configuration 5 |
 |---|---|---|---|
@@ -622,6 +629,7 @@ boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 >    nodes. The tested UofA exclusion list is
 >    `--mca btl_tcp_if_exclude lo,docker0,virbr0,ib0,eno1,enp1s0f0np0`; adapt it to the cluster.
 >    On the tested UofA nodes this leaves `enp1s0f1np1` available.
+>
 >    Before launching, run `unset OMPI_MCA_btl_tcp_if_include` so an
 >    inherited inclusion list cannot conflict with the explicit exclusion.
 >    Keep `ib0` if routable IP-over-InfiniBand is the intended network. These
@@ -712,6 +720,8 @@ jupyter notebook --no-browser --port=8888
 
 **Step :five:**: select **Kernel → Restart Kernel and Run All Cells**.
 
+**Table 4.** The example notebooks and what each computes.
+
 | Notebook | Contents |
 |---|---|
 | [EXAMPLE_EVALUATE1.ipynb](EXAMPLE_EVALUATE1.ipynb) | The 4x2pt + N cluster observables at the fiducial point, their halo-model ingredients, and their response to the mass-observable relation, through the project wrappers; inspect the setup cells before running. |
@@ -742,11 +752,25 @@ forecast files, figures and refinement workflow.
 
 ## What the evaluate notebooks compute <a name="des_cluster_notebook"></a>
 
-The notebook `EXAMPLE_EVALUATE1.ipynb` computes the cluster observables at the fiducial point with the options of `EXAMPLE_EVALUATE1.yaml` (4x2pt + N) and compares them with the synthetic data where the scale cuts keep them. It covers, in this order: the cluster counts per richness and redshift bin; the halo-model ingredients (the probability of a richness bin given the halo mass, the number density and the bias of each richness bin, the redshift selection kernels, the one-halo cluster-matter power spectrum); cluster lensing, both as $\gamma_t$ and as the $\Sigma = Y\gamma_t$ statistic of the data vector; $w_{cc}$; $w_{cg}$; the non-Limber $w_{cc}$ and $w_{cg}$ against their Limber versions; the Limber spectra $C_\ell^{cs}$, $C_\ell^{cc}$, and $C_\ell^{cg}$; the response of the counts and of $\gamma_t$ to the mass-observable relation; and the $\chi^2$ against the synthetic data vector.
+The notebook `EXAMPLE_EVALUATE1.ipynb` computes the cluster observables at the fiducial point with the options of `EXAMPLE_EVALUATE1.yaml` (4x2pt + N) and compares them with the synthetic data where the scale cuts keep them. It covers, in this order:
 
-The notebook `EXAMPLE_EVALUATE2.ipynb` runs 6x2pt + N with the options of `EXAMPLE_EVALUATE2.yaml`, in the form of parameter sweeps. It computes a reference model at the fiducial point, then varies one parameter at a time (five values each) and shows every block as a ratio to the reference, with the curves colored by the parameter value. The sweeps cover $\Omega_m$ and $A_s$; two parameters of the mass-observable relation ($\ln\lambda_0$ and $\sigma_{\rm int}$); and two parameters of the selection bias ($b_{s2}$ and $r_0$). The $\Omega_m$ sweep also shows the 3x2pt blocks ($\xi_\pm$, galaxy-galaxy lensing, and $w(\theta)$).
+- the cluster counts per richness and redshift bin;
+- the halo-model ingredients: the probability of a richness bin given the halo mass, the number density and the bias of each richness bin, the redshift selection kernels, the one-halo cluster-matter power spectrum;
+- cluster lensing, both as $\gamma_t$ and as the $\Sigma = Y\gamma_t$ statistic of the data vector;
+- $w_{cc}$ and $w_{cg}$, and their non-Limber versions against their Limber versions;
+- the Limber spectra $C_\ell^{cs}$, $C_\ell^{cc}$, and $C_\ell^{cg}$;
+- the response of the counts and of $\gamma_t$ to the mass-observable relation;
+- the $\chi^2$ against the synthetic data vector.
 
-The section *Baryonic feedback from the `bfmt` theory block* follows. For six methods (the three SP(k) relations, BCEmu, Flamingo and BCemu2025) it computes the suppression $S(k,z)$ with `get_baryon_suppression` and the joint data vector with `compute_probes`, and prints two tables over the 1,429 entries the 6x2pt + N mask keeps. The first gives each method's $\chi^2$ against the synthetic data vector; the $\chi^2$ of the shift between the predictions with and without feedback runs from 4.11 (SP(k) power law) down to 0.04 (BCemu2025). The second gives, per block, the largest shift of a kept entry in units of its error, $\max_i\lvert m_i-m_i^{\rm none}\rvert/\sqrt{C_{ii}}$: it is 0 for the counts with every method, because the mass function reads the linear cold dark matter + baryon power that feedback leaves unchanged, and it reaches 0.72 in galaxy-galaxy lensing (SP(k) power law). Two figures show the cluster tangential shear and $\xi_+$ as ratios to the prediction without feedback. The section needs the `bfmt` block and the SP(k), BCEmu and FLAMINGO emulators, which Cocoa's setup installs unless `IGNORE_BFMT_CODE`, `IGNORE_PYSPK_CODE`, `IGNORE_BCEMU_CODE` or `IGNORE_FBRE_CODE` is set in `set_installation_options.sh`.
+The notebook `EXAMPLE_EVALUATE2.ipynb` runs 6x2pt + N with the options of `EXAMPLE_EVALUATE2.yaml`, in the form of parameter sweeps. It computes a reference model at the fiducial point, then varies one parameter at a time (five values each) and shows every block as a ratio to the reference, with the curves colored by the parameter value.
+
+The sweeps cover $\Omega_m$ and $A_s$; two parameters of the mass-observable relation ($\ln\lambda_0$ and $\sigma_{\rm int}$); and two parameters of the selection bias ($b_{s2}$ and $r_0$). The $\Omega_m$ sweep also shows the 3x2pt blocks ($\xi_\pm$, galaxy-galaxy lensing, and $w(\theta)$).
+
+The section *Baryonic feedback from the `bfmt` theory block* follows. For six methods (the three SP(k) relations, BCEmu, Flamingo and BCemu2025) it computes the suppression $S(k,z)$ with `get_baryon_suppression` and the joint data vector with `compute_probes`, and prints two tables over the 1,429 entries the 6x2pt + N mask keeps.
+
+The first gives each method's $\chi^2$ against the synthetic data vector; the $\chi^2$ of the shift between the predictions with and without feedback runs from 4.11 (SP(k) power law) down to 0.04 (BCemu2025). The second gives, per block, the largest shift of a kept entry in units of its error, $\max_i\lvert m_i-m_i^{\rm none}\rvert/\sqrt{C_{ii}}$: it is 0 for the counts with every method, because the mass function reads the linear cold dark matter + baryon power that feedback leaves unchanged, and it reaches 0.72 in galaxy-galaxy lensing (SP(k) power law).
+
+Two figures show the cluster tangential shear and $\xi_+$ as ratios to the prediction without feedback. The section needs the `bfmt` block and the SP(k), BCEmu and FLAMINGO emulators, which Cocoa's setup installs unless `IGNORE_BFMT_CODE`, `IGNORE_PYSPK_CODE`, `IGNORE_BCEMU_CODE` or `IGNORE_FBRE_CODE` is set in `set_installation_options.sh`.
 
 The notebook then changes the number of angular bins and the accuracy setting of cosmolike, and ends with the $\chi^2$ against the synthetic data vector.
 
@@ -764,6 +788,8 @@ Every data-vector figure of the two notebooks comes from a plotting function. Th
 
     from cosmolike_notebook_utils import plot_datavectors_cluster as pdc
 
+**Table 5.** The cluster plotting functions, their panels and the curves inside a panel.
+
 | function | panels | curves inside a panel |
 |---|---|---|
 | `plot_N_cluster` | one per cluster z bin; the x axis is the richness | one staircase per model |
@@ -771,7 +797,16 @@ Every data-vector figure of the two notebooks comes from a plotting function. Th
 | `plot_wcc_tomo`, `plot_C_cc_tomo_limber` | one per cluster z bin | the richness pairs (by default the auto pairs) |
 | `plot_wcg_tomo`, `plot_C_cg_tomo_limber` | one per (cluster z bin, lens bin) pair of the dataset | the richness bins |
 
-The functions follow the conventions of the galaxy functions. They take a list of models; `param` and `colorbarlabel` color the list by a parameter value; a reference (the `*_ref` argument) turns every panel into the fractional difference to it; `rescale = 1` joins the panels on one y axis, with one power of ten per panel; and `show = None` returns the figure. The cluster blocks have one more index than the galaxy blocks, the richness bin. The richness bins are curves inside each panel: the color follows the model and the line style follows the richness bin. The argument `richness` (`pairs` for $w_{cc}$) selects the bins to draw, counted from 0. The argument `data` overlays the data vector with its errors and leaves out the points the scale cuts remove. The 3x2pt blocks use the galaxy functions `cnu.plot_xi`, `cnu.plot_gammat_tomo_limber`, and `cnu.plot_wtheta_tomo`. The docstrings of the module document every argument.
+The functions follow the conventions of the galaxy functions:
+
+- they take a list of models; `param` and `colorbarlabel` color the list by a parameter value;
+- a reference (the `*_ref` argument) turns every panel into the fractional difference to it;
+- `rescale = 1` joins the panels on one y axis, with one power of ten per panel;
+- `show = None` returns the figure.
+
+The cluster blocks have one more index than the galaxy blocks, the richness bin. The richness bins are curves inside each panel: the color follows the model and the line style follows the richness bin. The argument `richness` (`pairs` for $w_{cc}$) selects the bins to draw, counted from 0. The argument `data` overlays the data vector with its errors and leaves out the points the scale cuts remove.
+
+The 3x2pt blocks use the galaxy functions `cnu.plot_xi`, `cnu.plot_gammat_tomo_limber`, and `cnu.plot_wtheta_tomo`. The docstrings of the module document every argument.
 
 ## The notebook wrappers <a name="des_cluster_wrappers"></a>
 
@@ -783,6 +818,8 @@ The wrappers module drives the compiled interface through the same steps as the 
     N = nw.N_cluster()                       # (richness bin, z bin)
     theta, gammat = nw.gamma_t_cluster()     # (theta, richness, z, source)
     nw.get_chi2(omegam=0.31)
+
+**Table 6.** The functions of the notebook wrappers and what each returns.
 
 | function | returns |
 |---|---|
@@ -806,7 +843,9 @@ The wrappers module drives the compiled interface through the same steps as the 
 | `get_baryon_suppression(theory_options, point, z_grid, log10k_grid)` | the suppression $S(k,z)$ of the `bfmt` theory block as `{z: S}`, one array over $k$ per redshift, with $k$ in 1/Mpc; it builds a minimal Cobaya model (CAMB, `bfmt`, and the `one` likelihood) at the fiducial cosmology |
 | `compute_probes(sup=None)` | every block at the fiducial point in the layouts above (`N`, `sigma`, `gammat_cluster`, `wcc` and `wcg` with the selection bias, `xi`, `gammat`, `wtheta`), the masked joint vector `dv`, its `chi2`, and the grids `z_grid` and `log10k_grid` ($k$ in 1/Mpc) of the CAMB tables; with `sup`, $\ln S$ is added to a copy of the nonlinear $\ln P$ table, as the likelihood does. Requires `init_cosmolike(with_data=True)` |
 
-`get_baryon_suppression` and `compute_probes` run at the fiducial point only. Every other wrapper that computes a model takes the cosmology (`omegam`, `omegab`, `H0`, `ns`, `As_1e9`, `w`, `w0pwa`, `mnu`), the accuracy settings, and the nuisance vectors (`M`, `A1`, `B1`, `MOR`, `SEL`, ...) as keyword arguments, and falls back to the project fiducial point, which the module holds as plain constants. For example, `nw.N_cluster(MOR=[4.3, 0.943, 0.15, 0.207])` changes the mass-observable relation for one call. Each wrapper sets the complete state of the interface on every call, so no call depends on which wrapper ran before it; the module keeps the last CAMB run, so repeated calls at one cosmology cost one CAMB run. The docstrings of the module document every argument and array layout.
+`get_baryon_suppression` and `compute_probes` run at the fiducial point only. Every other wrapper that computes a model takes the cosmology (`omegam`, `omegab`, `H0`, `ns`, `As_1e9`, `w`, `w0pwa`, `mnu`), the accuracy settings, and the nuisance vectors (`M`, `A1`, `B1`, `MOR`, `SEL`, ...) as keyword arguments, and falls back to the project fiducial point, which the module holds as plain constants. For example, `nw.N_cluster(MOR=[4.3, 0.943, 0.15, 0.207])` changes the mass-observable relation for one call.
+
+Each wrapper sets the complete state of the interface on every call, so no call depends on which wrapper ran before it; the module keeps the last CAMB run, so repeated calls at one cosmology cost one CAMB run. The docstrings of the module document every argument and array layout.
 
 # Likelihood options and nuisance parameters <a name="des_cluster_likelihood"></a>
 
@@ -820,6 +859,8 @@ The defaults of the two likelihoods are in `likelihood/combo_4x2pt_N.yaml` and `
 
 ## Cluster options <a name="des_cluster_options"></a>
 
+**Table 7.** The cluster options of the likelihood yamls, their defaults and their meanings.
+
 | key | default | meaning |
 |---|---|---|
 | `cluster_kernel_mode` | 0 | radial kernel of the clusters in the two-point functions: 0 = volume only, $dV/dz\,\langle\phi_i\vert z\rangle$ (what DES ran); 1 = abundance weighted |
@@ -830,7 +871,9 @@ The defaults of the two likelihoods are in `likelihood/combo_4x2pt_N.yaml` and `
 | `cluster_hmf_alpha_mode` | 0 | amplitude of the Tinker 2010 mass function: 0 = 0.368 at every redshift (what DES ran); 1 = the redshift-dependent amplitude of `halo.c` (3-9% fewer clusters at z = 0.2-0.6) |
 | `cluster_adopt_limber_cc`, `cluster_adopt_limber_cg` | 0 | $w_{cc}$ and $w_{cg}$: 0 = below $\ell = 150$, the exact projection of each cluster and lens field (spherical Bessel functions, by FFTLog) with its redshift-space distortion and magnification terms, joined to the Limber spectra through the method of Fang et al. (arXiv:1911.11947); 1 = Limber at every multipole. At the largest angles the two differ by up to 67% in the highest cluster redshift bin, where the bins are thinnest |
 
-All halo statistics use cold dark matter plus baryons (cb). Massive neutrinos free-stream out of halos, so the variance integrates CAMB's `delta_nonu` spectrum at the requested redshift, and the Lagrangian smoothing radius and mass-function density use $\rho_{cb}=\rho_{crit}(\Omega_m-\Omega_\nu)$. FFTLog tabulates $\sigma^2_{cb}(M,a)$ and its mass slope; no scale-independent growth factor is applied to a present-day variance. The Bhattacharya concentration uses $D_{cb}(M,a)=\sigma_{cb}(M,a)/\sigma_{cb}(M,1)$ in its $D^{1.15}$ factor. This is the adopted neutrino extension of that fit, which was not calibrated with massive neutrinos.
+All halo statistics use cold dark matter plus baryons (cb). Massive neutrinos free-stream out of halos, so the variance integrates CAMB's `delta_nonu` spectrum at the requested redshift, and the Lagrangian smoothing radius and mass-function density use $\rho_{cb}=\rho_{crit}(\Omega_m-\Omega_\nu)$.
+
+FFTLog tabulates $\sigma^2_{cb}(M,a)$ and its mass slope; no scale-independent growth factor is applied to a present-day variance. The Bhattacharya concentration uses $D_{cb}(M,a)=\sigma_{cb}(M,a)/\sigma_{cb}(M,1)$ in its $D^{1.15}$ factor. This is the adopted neutrino extension of that fit, which was not calibrated with massive neutrinos.
 
 The NFW truncation radius still defines an M200m halo relative to the total mean density. The lensing mass weight $M/\rho_m$, lensing kernels, and nonlinear matter spectra also retain total matter. The likelihood always supplies $\Omega_\nu h^2$ and the cb spectrum.
 
@@ -842,14 +885,18 @@ rescales total power by the squared ratio of the cold and total transfer
 functions of the Eisenstein–Hu fit at the same neutrino mass. All examples
 fix `mnu=0.06` eV; examples 1–2 fix ΛCDM, while examples 3–5 sample CPL
 dark energy. The likelihood applies no rescaling of its
-own. The [emulator accuracy test](tests/data_vector/README.md#hybrid-emulator-accuracy-test)
+own.
+
+The [emulator accuracy test](tests/data_vector/README.md#hybrid-emulator-accuracy-test)
 measures the resulting total prediction error against CAMB across the
 sampled CPL points; it includes the neural-network error as well as the
 cold-field approximation.
 
 Three more keys matter for the cluster combinations:
 
-- `integration_accuracy`: 1 for 4×2pt+N and 2 for 6×2pt+N. An earlier 4×2pt+N fiducial sweep in `tests/validation/knob_sweep.py` found that level 0 was too coarse for the Y6-like inputs: the MagLim lens redshift tails reach $z=2.99$. It measured $\Delta\chi^2=1.65$ against its high-accuracy setting at level 0 (galaxy–shear 0.92, galaxy clustering 0.47), and $\Delta\chi^2=0.048$ at level 1, for about 30% more CosmoLike time. The cluster blocks contributed $\Delta\chi^2=6\times10^{-3}$ either way. The 25-point focused check of 6×2pt+N found two failures at level 1; at level 2 all 25 passed against both references, with maximum $\Delta\chi^2=0.0936$. [Native integration results](tests/data_vector/README.md#native_integration_accuracy) give the pointwise check and postprocessing study.
+- `integration_accuracy`: 1 for 4×2pt+N and 2 for 6×2pt+N. An earlier 4×2pt+N fiducial sweep in `tests/validation/knob_sweep.py` found that level 0 was too coarse for the Y6-like inputs: the MagLim lens redshift tails reach $z=2.99$. It measured $\Delta\chi^2=1.65$ against its high-accuracy setting at level 0 (galaxy–shear 0.92, galaxy clustering 0.47), and $\Delta\chi^2=0.048$ at level 1, for about 30% more CosmoLike time. The cluster blocks contributed $\Delta\chi^2=6\times10^{-3}$ either way.
+
+  The 25-point focused check of 6×2pt+N found two failures at level 1; at level 2 all 25 passed against both references, with maximum $\Delta\chi^2=0.094$. [Native integration results](tests/data_vector/README.md#native_integration_accuracy) give the pointwise check and postprocessing study.
 - `accuracyboost`. The MCMC examples use 1. The earlier fiducial sweep reached 2; the data-vector accuracy check raises it to 3, and the FoM convergence ladder tests 4 as a numerical reference. These higher settings do not change the MCMC examples.
 - `IA_model: 0`. The intrinsic-alignment model is NLA: the cluster lensing code has no TATT.
 
@@ -859,7 +906,7 @@ Galaxy clustering is non-Limber below $\ell = 150$ (`adopt_limber_gg: 0`), and g
 
 The nuisance parameters and their priors come from the likelihood defaults `likelihood/params_cluster.yaml`, `likelihood/params_lens_maglim.yaml`, and `likelihood/params_source_y6.yaml`, so the examples do not list them in their `params` block. The fiducial values are those of Table I of arXiv:2503.13631, the point of the synthetic data vector.
 
-Clusters (`params_cluster.yaml`):
+**Table 8.** The cluster nuisance parameters (`params_cluster.yaml`).
 
 | name | meaning | fiducial | prior |
 |---|---|---|---|
@@ -872,7 +919,7 @@ Clusters (`params_cluster.yaml`):
 | `DES_CL_R0` | $r_0$, scale of the selection bias, in comoving ${\rm Mpc}/h$ | 30 | flat [10, 60] |
 | `DES_CL_BSZ` | power of $(1+\bar z)/1.45$ multiplying the selection factor; 0 is the paper's model | 0 | fixed |
 
-Sources (`params_source_y6.yaml`):
+**Table 9.** The source nuisance parameters (`params_source_y6.yaml`).
 
 | name | meaning | fiducial | prior |
 |---|---|---|---|
@@ -882,7 +929,7 @@ Sources (`params_source_y6.yaml`):
 | `DES_A1_2` | NLA redshift power $\eta_1$ | 0 | Gaussian, width 3 |
 | `DES_A2_1`, `DES_A2_2`, `DES_BTA_1` | TATT terms, unused under NLA | 0, 0, 1 | fixed |
 
-MagLim lenses (`params_lens_maglim.yaml`):
+**Table 10.** The MagLim lens nuisance parameters (`params_lens_maglim.yaml`).
 
 | name | meaning | fiducial | prior |
 |---|---|---|---|
@@ -901,20 +948,27 @@ The fiducial cosmology of the synthetic data is `As_1e9` = 2.19, `ns` = 0.96859,
 
 # Synthetic data <a name="des_cluster_data"></a>
 
-The synthetic data set is Y6-like in the following sense: the lens and source redshift distributions are the n(z) files of the DES Y6 code comparison kept in the repository of the original CosmoLike cluster code (`lighthouse`), the scale cuts follow arXiv:2503.13631, and the survey area is 4143 deg$^2$ (the DES Y3 cluster footprint of arXiv:2503.13632). The richness edge, fixed neutrino mass, NLA-only cluster lensing, and some cosmological priors differ from the paper's Table I, as specified in the examples. The data vector is the model of this code at that point, without noise. The covariance is Gaussian: for the two-point blocks, the full-sky, bin-averaged Gaussian term with shape and shot noise (with the Y transform applied to the cluster-lensing rows); for the counts, Poisson plus sample variance within each cluster redshift bin. Its spectra are those of the likelihood: below $\ell = 150$ the clustering spectra of $w_{gg}$, $w_{cc}$ and $w_{cg}$ are non-Limber with redshift-space distortions (computed by the Python reference with spherical Bessel functions, not by FFTLog), and every other spectrum is Limber. The cross-covariance between the counts and the two-point blocks is zero, and the covariance has no super-sample and no trispectrum term. The signal-to-noise of the data vector is 110 for 4x2pt + N and 157 for 6x2pt + N. The files use the cb variance of the halo model and the non-Limber $w_{cc}$ and $w_{cg}$.
+The synthetic data set is Y6-like in the following sense: the lens and source redshift distributions are the n(z) files of the DES Y6 code comparison kept in the repository of the original CosmoLike cluster code (`lighthouse`), the scale cuts follow arXiv:2503.13631, and the survey area is 4143 deg$^2$ (the DES Y3 cluster footprint of arXiv:2503.13632). The richness edge, fixed neutrino mass, NLA-only cluster lensing, and some cosmological priors differ from the paper's Table I, as specified in the examples. The data vector is the model of this code at that point, without noise.
+
+The covariance is Gaussian: for the two-point blocks, the full-sky, bin-averaged Gaussian term with shape and shot noise (with the Y transform applied to the cluster-lensing rows); for the counts, Poisson plus sample variance within each cluster redshift bin. Its spectra are those of the likelihood: below $\ell = 150$ the clustering spectra of $w_{gg}$, $w_{cc}$ and $w_{cg}$ are non-Limber with redshift-space distortions (computed by the Python reference with spherical Bessel functions, not by FFTLog), and every other spectrum is Limber.
+
+The cross-covariance between the counts and the two-point blocks is zero, and the covariance has no super-sample and no trispectrum term. The signal-to-noise of the data vector is 110 for 4x2pt + N and 157 for 6x2pt + N. The files use the cb variance of the halo model and the non-Limber $w_{cc}$ and $w_{cg}$.
 
 ## Files <a name="des_cluster_data_files"></a>
 
-The files of `data/` that the cluster likelihoods read:
+**Table 11.** The files of `data/` that the cluster likelihoods read.
 
 | file | content |
 |---|---|
 | `des_cluster_y6.dataset` | the base dataset descriptor: file names, binning, cluster redshift and richness edges, survey area, and the lens bin paired with each cluster redshift bin in $w_{cg}$ |
-| `des_cluster_y6_4x2ptN.dataset`, `des_cluster_y6_6x2ptN.dataset` | the descriptors the likelihoods load: the base descriptor with the mask of each combination |
+| `des_cluster_y6_4x2ptN.dataset` | the descriptor `combo_4x2pt_N` loads: the base descriptor with the 4x2pt + N mask |
+| `des_cluster_y6_6x2ptN.dataset` | the descriptor `combo_6x2pt_N` loads: the base descriptor with the 6x2pt + N mask |
 | `des_cluster_y6.datavector` | the joint synthetic data vector (2812 entries; columns: index, value) |
 | `des_cluster_y6_cov.npy` | the joint covariance: the upper triangle with the diagonal, row by row, as a binary float64 NumPy array (32 MB; cosmolike reads it directly, and `numpy.load` returns the packed triangle). Stored with Git LFS |
-| `des_cluster_y6_4x2ptN.mask`, `des_cluster_y6_6x2ptN.mask` | the scale-cut masks of the two combinations |
-| `des_y6_maglim.nz`, `des_y6_source.nz` | redshift distributions of the six MagLim lens bins and of the four source bins. The z column holds left bin edges (`photoz_zmid_convention: 0`) |
+| `des_cluster_y6_4x2ptN.mask` | the scale-cut mask of 4x2pt + N |
+| `des_cluster_y6_6x2ptN.mask` | the scale-cut mask of 6x2pt + N |
+| `des_y6_maglim.nz` | redshift distributions of the six MagLim lens bins. The z column holds left bin edges (`photoz_zmid_convention: 0`) |
+| `des_y6_source.nz` | redshift distributions of the four source bins. The z column holds left bin edges (`photoz_zmid_convention: 0`) |
 | `des_y6_cluster.nz` | the selection kernels $\langle\phi_i\vert z\rangle$ of the three cluster redshift bins: the probability that a cluster at true redshift z lands in each $z_\lambda$ bin. It is a probability, not a normalized distribution, and it is sampled at z (no half-cell offset): the dataset key `cluster_zmid_convention = 1`. A table that lists left cell edges instead, as the DES and `lighthouse` tables do, needs `cluster_zmid_convention = 0`, and each value then belongs half a cell higher |
 | `y3_redmapper_counts.txt` | the DES Y3 redMaPPer counts per redshift and richness bin, from the public Y3 catalog. The model does not read it: `make_synthetic_data.py` compares the model counts with it, and `make_cluster_mask.py` reads it for an optional cut on $w_{cc}$ that is off by default |
 
@@ -929,7 +983,9 @@ The scale cuts are defined at the mean redshift of each bin, at the fiducial cos
 
 ## Regenerating the data <a name="des_cluster_data_scripts"></a>
 
-The scripts are in `scripts/`. The commands below assume the Conda cocoa environment is active, `start_cocoa.sh` was sourced, and the current folder is the cocoa main folder `cocoa/Cocoa`. Each script documents its options in its header.
+The scripts are in `scripts/`. The commands below assume the Conda cocoa environment is active, `start_cocoa.sh` was sourced, and the current folder is the cocoa main folder `cocoa/Cocoa`. Each script documents its options in its header. Table 12 lists the scripts in their order.
+
+**Table 12.** The scripts that regenerate the data, in order.
 
 | step | script | writes | notes |
 |---|---|---|---|
@@ -956,7 +1012,7 @@ The `tests/` folder compares likelihood predictions against stored reference
 values, checks for race conditions from OpenMP threading, and measures the
 numerical error of the default accuracy settings.
 [tests/README.md](tests/README.md) describes the checks, how to run them,
-the input data snapshots, and how to refresh them.
+and the stored input snapshots.
 
 # Status and known limitations <a name="des_cluster_status"></a>
 
@@ -988,7 +1044,7 @@ are Limber.
 [covariance/README.md](covariance/README.md) explains compilation, the production
 CLI, exploratory notebooks, accuracy settings and output files.
 
-# Appendix <a name="appendix"></a>
+# Appendices about accuracy settings and priors <a name="appendix_accuracy"></a><a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy"></a>
 
@@ -1033,10 +1089,12 @@ the test guides state what each check verifies.
 
 ## FAQ: Which prior cuts do the examples apply? <a name="accuracy_prior_cuts"></a>
 
-Every example keeps its priors inside the box below, which the unit tests
-also use for their parameter points. The EMUL2 examples (the hybrid
+Every example keeps its priors inside the box of Table 13, which the unit
+tests also use for their parameter points. The EMUL2 examples (the hybrid
 emulator) add tighter limits on $`w_0`$ and $`w_0+w_a`$. The neutrino mass
 is fixed at $`\Sigma m_\nu = 0.06`$ eV.
+
+**Table 13.** The prior box of the CAMB and the EMUL2 examples.
 
 | Parameter | CAMB examples | EMUL2 examples |
 | --- | --- | --- |
@@ -1072,7 +1130,9 @@ multiplies the linear spectrum by the EuclidEmulator2 boost
 EuclidEmulator2 accepts only the parameter box of its training simulations,
 which is much narrower than the
 [example priors](#accuracy_prior_cuts). Before you set
-`non_linear_emul: 1`, put every sampled prior inside this box:
+`non_linear_emul: 1`, put every sampled prior inside the box of Table 14.
+
+**Table 14.** The parameter box of the EuclidEmulator2 training simulations.
 
 | Parameter | EuclidEmulator2 range |
 | --- | --- |

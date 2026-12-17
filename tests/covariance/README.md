@@ -12,22 +12,14 @@
 
 ## Overview of the tests <a name="the_tests"></a>
 
-The shared test units README of Cosmolike Core, section "Covariance
-tests", explains what these tests share with the other projects: the
-covariance terms G, SSC and cNG, the commands, the fixed-derivative
-forecast, the matrix checks, the goodness-of-fit comparison and the
-records of a run. This guide calls it the shared section, names its parts
-by their titles, and gives the facts and checks of the joint cluster
-survey.
-
-The [data-vector tests](../data_vector/README.md) measure errors in the
-mean prediction. These tests measure how numerical errors in the 6×2pt+N
-covariance change the constraints on cosmological parameters. The run
-compares three numerical profiles of the covariance (MCMC, Midpoint and
-Postprocessing) and two finer halo integrals added to Postprocessing,
-with one set of derivatives and the same simulated noise. The results are
-advisory: no threshold selects a setting, and the covariance used for
-inference stays unchanged.
+These tests measure how numerical errors in the 6×2pt+N
+covariance change the cosmological constraints, with one set of
+derivatives and the same simulated noise; the
+[data-vector tests](../data_vector/README.md) measure errors in the
+mean prediction. The shared test units README of Cosmolike Core,
+section "Covariance tests" (in this guide, the shared section),
+explains the method; the results are advisory, and no threshold
+selects a setting.
 
 ## Running the tests <a name="running"></a>
 
@@ -37,9 +29,9 @@ commands of the shared test units README of Cosmolike Core, section
 "Running the covariance tests", with `COCOA_PROJECT=des_cluster`.
 
 The runs write into the project's `projects/des_cluster/chains/` folder;
-the paths below start at `chains/`. On a cluster, follow the shared
-section's FAQ "How do I run the covariance tests on a cluster?" with the
-same key. This project's [UofA example](run_uofa.sbatch) asks for one
+the paths below start at `chains/`. On a cluster, follow the
+shared test units README of Cosmolike Core, FAQ "How do I run the
+covariance tests on a cluster?", with the same key. This project's [UofA example](run_uofa.sbatch) asks for one
 node of the `high_priority` partition for five hours: ten MPI ranks with
 nine threads each, five per socket, compute the derivatives, and two
 ranks with 45 threads each build the matrices.
@@ -51,13 +43,17 @@ ranks with 45 threads each build the matrices.
 The [accuracy driver](check_accuracy.py) computes the full 6×2pt+N
 derivative matrix once, in 42 columns, at the **Highest** setting of the
 [data-vector Fisher ladder](../check_fom_convergence.py), with both
-non-Limber early exits off:
+non-Limber early exits off (Table 1).
 
-    accuracyboost: 3
-    integration_accuracy: 2
-    nonlimber_accuracyboost: 32
-    CAMB AccuracyBoost: 3
-    CAMB k_per_logint: 75
+**Table 1.** The settings of the fixed data-vector derivatives.
+
+| Setting | Value |
+| --- | ---: |
+| CosmoLike `accuracyboost` | 3 |
+| CosmoLike `integration_accuracy` | 2 |
+| CosmoLike `nonlimber_accuracyboost` | 32 |
+| CAMB `AccuracyBoost` | 3 |
+| CAMB `k_per_logint` | 75 |
 
 The [6×2pt+N benchmark](../fisher_reference/w0wa/benchmark.yaml) has a
 neutrino mass of 0.06 eV and varies both dark-energy coordinates around
@@ -76,7 +72,7 @@ It checks the diagnostic's named case and its actual controls against the
 MCMC configuration and case overrides. Midpoint has no data-vector
 accuracy measurement of its own.
 
-**Table 1.** The three inputs share the production joint survey, noise and
+**Table 2.** The three inputs share the production joint survey, noise and
 [base integration settings](../../covariance/default.yaml). Only the
 Gaussian radial rule changes among the quadrature rules. The two boosts
 in the first and last parts of the table act on different codes.
@@ -98,11 +94,12 @@ in the first and last parts of the table act on different codes.
 | Likelihood `kmax_boltzmann` in inverse Mpc | 10 | 25 | 40 |
 | Effective CAMB range in inverse Mpc | 10 | 50 | 120 |
 
-**How to read Table 1.** Accuracy increases from left to right. The last
+**How to read Table 2.** Accuracy increases from left to right. The last
 five rows set the CAMB calculation and the rows above them the CosmoLike
 one; the shared section, "The three profiles and the halo refinements",
-says what each control does. One Gaussian radial rule serves every
-galaxy, cluster and shear pair; the covariance has no separate shear,
+says what each control does.
+
+One Gaussian radial rule serves every galaxy, cluster and shear pair; the covariance has no separate shear,
 galaxy–shear, clustering or cluster-pair multiplier. The non-Limber
 correction runs to multipole 149 in all three profiles. At Midpoint,
 CAMB computes the power spectrum to `max(30, 25 × 2) = 50` inverse Mpc:
@@ -117,12 +114,11 @@ galaxy–shear adapter.
 
 ### How much does the halo quadrature matter?
 
-The three profiles of Table 1 all use 96 halo nodes. Two more covariances
-repeat Postprocessing with only `integration_accuracy_halo` raised. The
-shared section, "The three profiles and the halo refinements", lists what
-this control refines and how to read each pair.
+Two more covariances repeat Postprocessing with only
+`integration_accuracy_halo` raised; the shared section, "The three
+profiles and the halo refinements", says what this control refines.
 
-**Table 2.** The halo check reuses the Postprocessing matrix from Table 1
+**Table 3.** The halo check reuses the Postprocessing matrix from Table 2
 and adds two finer integration rules.
 
 | Matrix | Halo level | Nodes per radial, mass and tree panel | Tree panels |
@@ -171,12 +167,12 @@ The optical component tests check single covariance terms on small test
 surveys. The shared section, "Which errors can the component tests
 catch?", pairs each of those test files with the error it catches. They
 use the DES compiled interface and a two-bin test survey, and do not
-replace the joint tests of Table 3. Tables 1 and 2 use the full joint
+replace the joint tests of Table 4. Tables 2 and 3 use the full joint
 survey and its likelihood mask.
 
 ## Cluster-specific checks <a name="covariance_checks"></a>
 
-**Table 3.** The cluster components and joint assembly have separate checks.
+**Table 4.** The cluster components and joint assembly have separate checks.
 
 | Check | Purpose |
 | --- | --- |
@@ -211,28 +207,30 @@ not establish full-matrix positivity or parameter-error convergence.
 
 ## What each test file checks <a name="test_files"></a>
 
-`test_counts.py` checks the supplied-abundance component. It does not
-validate a cluster mass–richness relation or generate the complete
-cluster $`6\times2\mathrm{pt}+N`$ covariance.
-`test_spectra_cluster.py` checks the all-pairs Limber projection and
-selected mass integrals with explicit profiles and weights. Its finite
-input tables do not certify a full cluster covariance or its survey accuracy.
-`test_counts.py` checks the non-SSC count–matter cross block;
-it does not cover discrete cluster partners or a full joint generator.
-`test_transform_cluster.py` checks the propagation of the mean model's
-angular localization through a supplied covariance. It retains the known
-zero final angular bin and does not replace the physical scale selection.
-`test_halo_samples_cluster.py` checks covariance-owned sampling of the
-initialized halo and richness model. It shares the physical halo readers
-with production and therefore tests sampling and normalization, rather
-than independently calibrating those fits.
-`test_survey_cluster.py` checks the shared cluster preparation helpers with
-analytic catalog inputs and independent NumPy projection. The smaller
-layout check verifies that excluding a measured galaxy–shear row does not
-change the internal field identities.
-`test_joint_forecast.py` assembles all joint blocks with five angular bins
-and small integration grids. It checks the stated biased-tracer/SSC-count
-approximation, not the omitted discrete-halo terms or DES accuracy.
+- `test_counts.py` checks the supplied-abundance component and the
+  non-SSC count–matter cross block. It does not validate a cluster
+  mass–richness relation, cover discrete cluster partners or generate
+  the complete cluster $`6\times2\mathrm{pt}+N`$ covariance.
+- `test_spectra_cluster.py` checks the all-pairs Limber projection and
+  selected mass integrals with explicit profiles and weights. Its finite
+  input tables do not certify a full cluster covariance or its survey
+  accuracy.
+- `test_transform_cluster.py` checks the propagation of the mean model's
+  angular localization through a supplied covariance. It retains the
+  known zero final angular bin and does not replace the physical scale
+  selection.
+- `test_halo_samples_cluster.py` checks covariance-owned sampling of the
+  initialized halo and richness model. It shares the physical halo
+  readers with production and therefore tests sampling and
+  normalization, rather than independently calibrating those fits.
+- `test_survey_cluster.py` checks the shared cluster preparation helpers
+  with analytic catalog inputs and independent NumPy projection. The
+  smaller layout check verifies that excluding a measured galaxy–shear
+  row does not change the internal field identities.
+- `test_joint_forecast.py` assembles all joint blocks with five angular
+  bins and small integration grids. It checks the stated
+  biased-tracer/SSC-count approximation, not the omitted discrete-halo
+  terms or DES accuracy.
 
 The [data-vector tests](../data_vector/README.md) check likelihood signals
 and stored reference values separately. No stored covariance or reference

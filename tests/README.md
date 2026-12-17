@@ -16,7 +16,7 @@ flowchart TD
   A --> C["covariance/README.md"]
   B --> D["data_vector/test_*.py"]
   C --> E["covariance/test_*.py"]
-  F["generate_frozen_reference.py"] --> G["frozen/ snapshot + manifest_sha256.json"]
+  B --> G["frozen/ snapshot + manifest_sha256.json"]
   G --> D
   H["cocoa_test_utils.py: binds shared_test_units/"] --> D
   I["Covariance build + live survey adapters"] --> E
@@ -25,12 +25,17 @@ flowchart TD
   K --> M["data_vector/test_neutrino_cb.py"]
 ```
 
+**Figure 1.** The two test sectors and what each reads: the data-vector
+tests read the stored snapshot in `frozen/` and the validation tools,
+and the covariance tests need the covariance build.
+
 Read this page first, then the guide of the sector to run. The frozen
-regression checks read the snapshot written by `generate_frozen_reference.py`
-and protected by `manifest_sha256.json`. The native integration, projection,
-Fisher and emulator checks use live Evaluate configurations; the pointwise
-studies also use saved point banks. `cocoa_test_utils.py` binds the shared
+regression checks read the stored snapshot in `frozen/`, protected by
+`manifest_sha256.json`. The native integration, projection, Fisher and
+emulator checks use live Evaluate configurations; the pointwise studies
+also use saved point banks. `cocoa_test_utils.py` binds the shared
 machinery for both paths.
+
 `test_neutrino_cb.py` builds its state from the live likelihood and dataset
 through `validation/compare_reference.py` and the `reference/` modules. The
 covariance tests need the covariance build and read the live survey
@@ -43,7 +48,9 @@ The data-vector sector includes the setting-sequence tests
 (`data_vector/test_setting_sequences.py`): they change cosmolike
 settings in one process, as a notebook does between evaluations, and
 compare every result bit for bit with a separate process that saw only
-the final settings. A change the loaded data layout cannot follow must
+the final settings.
+
+A change the loaded data layout cannot follow must
 stop with a clear message instead of returning numbers computed from
 the earlier settings. The cluster sequences assert those refusals: a
 cluster probe selection or the Y transform changed after the cluster
@@ -175,7 +182,11 @@ with mocked numerical tables; it does not replace the actual reference run.
       OMP_NUM_THREADS=4 python ./projects/des_cluster/tests/validation/knob_sweep.py \
         --cache-dir <compare_reference cache> --cov ./projects/des_cluster/data/des_cluster_y6_cov.npy
 
-- `tests/lighthouse_reference/` holds data vectors and intermediate quantities computed with the original CosmoLike cluster code (the `lighthouse` repository), kept for comparison. Its [README](lighthouse_reference/README.md) documents the configuration and lists where that code deviates from the model of the paper. The port follows the paper, apart from the choices documented in the [project README](../README.md) (the volume-only cluster kernel by default and the cluster-lensing pairs kept and masked). The current cluster likelihood computes non-Limber $w_{cc}$ and $w_{cg}$ up to its cap. The lighthouse comparison is a sanity check at the percent level: `compare_reference.py` measures counts that agree to 2.4% and a cluster bias that agrees to 0.8% ([PORT_PLAN.md](../PORT_PLAN.md), section 7; the original code integrates with a relative tolerance of $10^{-2}$).
+- `tests/lighthouse_reference/` holds data vectors and intermediate quantities computed with the original CosmoLike cluster code (the `lighthouse` repository), kept for comparison. Its [README](lighthouse_reference/README.md) documents the configuration and lists where that code deviates from the model of the paper.
+
+  The port follows the paper, apart from the choices documented in the [project README](../README.md) (the volume-only cluster kernel by default and the cluster-lensing pairs kept and masked). The current cluster likelihood computes non-Limber $w_{cc}$ and $w_{cg}$ up to its cap.
+
+  The lighthouse comparison is a sanity check at the percent level: `compare_reference.py` measures counts that agree to 2.4% and a cluster bias that agrees to 0.8% ([PORT_PLAN.md](../PORT_PLAN.md), section 7; the original code integrates with a relative tolerance of $10^{-2}$).
 
 ## Timing <a name="des_cluster_timing"></a>
 
@@ -197,8 +208,9 @@ candidate Cobaya provider for the two matter fields required by this
 project: total matter (`delta_tot`) and cold matter (`delta_nonu`, baryons
 plus cold dark matter). It uses fixed neutrino mass 0.06 eV. This small
 check precedes any random-cosmology accuracy comparison, because replacing
-cold matter by total matter would change the physical model. The active
-cluster mass function reads the cold-matter variance. On the EMUL2 route
+cold matter by total matter would change the physical model.
+
+The active cluster mass function reads the cold-matter variance. On the EMUL2 route
 the likelihood reads the cold spectrum from the emulator, whose option
 `cold_power: eisenstein_hu` supplies
 $`P_{cb}=P_{mm}\,(T_{cb}/T_{cb\nu})^2`$: total-matter power times the
@@ -274,7 +286,10 @@ EMUL2 route, at the same neutrino mass:
 python projects/des_cluster/tests/compare_cold_total_power.py --mode eh --output projects/des_cluster/chains/cold_total_mnu006
 ```
 
-The measured 4x2pt+counts covariance distances are:
+Table 1 gives the measured 4x2pt+counts covariance distances.
+
+**Table 1.** The covariance distance of each substitution from the
+exact cold spectrum, at three values of Omega_m.
 
 | Omega_m | Total substituted | Constant correction | Eisenstein-Hu ratio |
 |---|---:|---:|---:|
