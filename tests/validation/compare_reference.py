@@ -2590,12 +2590,33 @@ def main(argv=None):
         shutil.rmtree(workdir, ignore_errors=True)   # dummy data files of this process
 
 
+class ValidationOperations:
+    """Production steps used by the validation command.
+
+    A test can subclass these operations to supply small, known comparison
+    tables without changing functions in the imported module.
+    """
+
+    # staticmethod keeps these module functions unbound: calling a step on
+    # an instance must pass only the arguments shown in its original API.
+    init_c = staticmethod(init_c)
+    set_nuisance_c = staticmethod(set_nuisance_c)
+    c_evaluate = staticmethod(c_evaluate)
+    load_reference = staticmethod(load_reference)
+    compare_all = staticmethod(compare_all)
+    print_table = staticmethod(print_table)
+    reference_in_c_layout = staticmethod(reference_in_c_layout)
+    run_determinism = staticmethod(run_determinism)
+    run_lighthouse = staticmethod(run_lighthouse)
+
+
 def run_validation(
     args,  # parsed command line
     cfg,  # load_config() output
     R,  # the matched reference dict
     path,  # its cache file path (printed)
     workdir,  # folder of the dummy files
+    operations=None,  # optional validation steps for acceptance tests
 ):
     """Steps 2-5 of the module docstring; prints the tables.
 
@@ -2605,6 +2626,7 @@ def run_validation(
       R       = the matched reference dict.
       path    = its cache file path (printed).
       workdir = folder of the dummy files.
+      operations = ValidationOperations instance; defaults to production steps.
 
     Returns:
       nothing; prints the tables, saves c_results_matched.npz in the cache
@@ -2619,6 +2641,8 @@ def run_validation(
       remain advisory.
     """
     from reference_cluster import FIDUCIAL
+    if operations is None:
+        operations = ValidationOperations()
     print(f"[validation] reference (matched) {path}")
     print(
         f"[validation] Tinker amplitude: hmf_alpha_mode = "
@@ -2638,17 +2662,17 @@ def run_validation(
         omnuh2=float(R["cin_omnuh2"]),
     )
     t0 = time.time()
-    ci, info = init_c(
+    ci, info = operations.init_c(
         cfg,
         workdir,
         args.threads,
     )
-    set_nuisance_c(
+    operations.set_nuisance_c(
         ci,
         cfg,
         dict(FIDUCIAL),
     )
-    C = c_evaluate(
+    C = operations.c_evaluate(
         ci,
         cfg,
         R,
@@ -2656,14 +2680,14 @@ def run_validation(
         workdir,
         full=True,
     )
-    rows, chi = compare_all(
+    rows, chi = operations.compare_all(
         C,
         R,
         cfg,
         full=True,
     )
     print(f"[validation] C evaluation + comparison: {time.time() - t0:.0f} s")
-    print_table(
+    operations.print_table(
         rows,
         "MATCHED INPUTS: C port vs Python reference (Table I fiducial, "
         "likelihood settings)",
@@ -2675,17 +2699,17 @@ def run_validation(
     )
 
     if not args.skip_diagnostics:
-        Rd, _ = load_reference(
+        Rd, _ = operations.load_reference(
             args,
             cfg,
             "diagnostic",
         )
-        _, cov_m = reference_in_c_layout(
+        _, cov_m = operations.reference_in_c_layout(
             C,
             R,
             cfg,
         )
-        rows_d, chi_d = compare_all(
+        rows_d, chi_d = operations.compare_all(
             C,
             Rd,
             cfg,
@@ -2693,26 +2717,26 @@ def run_validation(
             blocks=("cs",),
             cov_full=cov_m,
         )
-        print_table(
+        operations.print_table(
             rows_d,
             "HISTORICAL DIAGNOSTIC (differences expected): reference W_kappa "
             "truncated at the unshifted source edge; current C keeps the shifted tail",
         )
         out["diagnostic"] = dict(rows=rows_d, chi2=chi_d)
 
-        Rn, _ = load_reference(
+        Rn, _ = operations.load_reference(
             args,
             cfg,
             "nuisance",
         )
         Pn = dict(FIDUCIAL)
         Pn.update(NUISANCE_POINT)
-        set_nuisance_c(
+        operations.set_nuisance_c(
             ci,
             cfg,
             Pn,
         )
-        Cn = c_evaluate(
+        Cn = operations.c_evaluate(
             ci,
             cfg,
             R,
@@ -2720,7 +2744,7 @@ def run_validation(
             workdir,
             full=False,
         )
-        rows_n, chi_n = compare_all(
+        rows_n, chi_n = operations.compare_all(
             Cn,
             Rn,
             cfg,
@@ -2729,25 +2753,25 @@ def run_validation(
             cov_full=cov_m,
             shear_m=NUISANCE_POINT["shear_m"],
         )
-        print_table(
+        operations.print_table(
             rows_n,
             "MATCHED INPUTS + NLA and shear calibration on (A1 = 0.7, eta1 = -1.2, "
             "m = 0.012, -0.021, 0.015, -0.006)",
         )
         out["nuisance"] = dict(rows=rows_n, chi2=chi_n)
-        set_nuisance_c(
+        operations.set_nuisance_c(
             ci,
             cfg,
             dict(FIDUCIAL),
         )
 
     if not args.skip_production:
-        Rp, _ = load_reference(
+        Rp, _ = operations.load_reference(
             args,
             cfg,
             "production",
         )
-        Cp = c_evaluate(
+        Cp = operations.c_evaluate(
             ci,
             cfg,
             Rp,
@@ -2755,13 +2779,13 @@ def run_validation(
             workdir,
             full=False,
         )
-        rows_p, chi_p = compare_all(
+        rows_p, chi_p = operations.compare_all(
             Cp,
             Rp,
             cfg,
             full=False,
         )
-        print_table(
+        operations.print_table(
             rows_p,
             "PRODUCTION INPUTS: C fed on the likelihood grids, reference "
             "cubic in z",
@@ -2769,9 +2793,9 @@ def run_validation(
         out["production"] = dict(rows=rows_p, chi2=chi_p)
 
     if not args.skip_determinism:
-        out["determinism"] = run_determinism(args)
+        out["determinism"] = operations.run_determinism(args)
     if not args.skip_lighthouse:
-        out["lighthouse"] = run_lighthouse(args)
+        out["lighthouse"] = operations.run_lighthouse(args)
     if args.json:
         with open(args.json, "w") as f:
             json.dump(

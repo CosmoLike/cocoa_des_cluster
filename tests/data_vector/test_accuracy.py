@@ -97,7 +97,7 @@ start_cocoa.sh sourced):
     python -m pytest ./projects/des_cluster/tests/data_vector/test_accuracy.py
 
 Started as a script with the first argument diagnose, the file runs the
-cost diagnostic of shared_test_units/accuracy_diagnostic.py instead (its
+cost diagnostic of shared_test_units/accuracy_and_grid.py instead (its
 docstring lists the options):
 
     python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose ...
@@ -188,7 +188,7 @@ TestAccuracyAdvisory = u.accuracy_suite(
 # idle under pytest
 if "__main__" == __name__:
     if sys.argv[1:2] == ["diagnose"]:
-        from shared_test_units.accuracy_diagnostic import main
+        from shared_test_units.accuracy_and_grid import main
 
         main(u=u, argv=sys.argv[2:])
     else:

@@ -38,6 +38,12 @@ CAPS = {
 
 
 def bank(filename: str, count: int):
+    """Read one saved point bank and check its row and coordinate counts.
+
+    Returns the bank path, coordinate names, point matrix, and optional
+    source seeds. The point matrix has one row per cosmology and nuisance
+    sample and one column per named coordinate.
+    """
     path = REFERENCE / filename
     with np.load(path, allow_pickle=False) as saved:
         names = list(saved["names"])
@@ -49,6 +55,7 @@ def bank(filename: str, count: int):
 
 
 def focused_scores(family: str, bank_path: Path):
+    """Read 25 focused chi-square errors tied to the exact point-bank bytes."""
     path = HERE / "figures" / f"focused_{family}.txt"
     header = path.read_text().splitlines()[0]
     fingerprint = hashlib.sha256(bank_path.read_bytes()).hexdigest()
@@ -61,6 +68,7 @@ def focused_scores(family: str, bank_path: Path):
 
 
 def broad_scores(family: str, seeds: np.ndarray):
+    """Keep the 25 eligible broad scores at this family's MCMC setting."""
     path = HERE / "figures" / f"native_integration_{family}.txt"
     header = path.read_text().splitlines()
     points_line = next(line for line in header if line.startswith("# points ="))
@@ -79,6 +87,7 @@ def broad_scores(family: str, seeds: np.ndarray):
 
 
 def main() -> None:
+    """Check saved scores and contours, then draw the two-family figure."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
                         default=DEFAULT_OUTPUT)
@@ -98,6 +107,8 @@ def main() -> None:
     if len(polygons) != 2:
         raise ValueError("Expected saved 95% and 68% Fisher contours")
 
+    # Each family gets a Fisher-plane panel and a chi-square-versus-density
+    # panel. Both point sets share the color scale and the 0.2 accuracy line.
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
                          "axes.spines.right": False})
     fig, axes = plt.subplots(2, 2, figsize=(11.7, 8.5), constrained_layout=True)

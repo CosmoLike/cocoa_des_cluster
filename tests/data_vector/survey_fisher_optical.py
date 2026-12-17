@@ -1,4 +1,11 @@
-"""Compute a run-local LCDM Fisher reference for an optical DES probe."""
+"""Compute a run-local LCDM Fisher reference for an optical DES probe.
+
+This command uses the optical likelihood and its own parameter list.
+The MPI ranks share derivative evaluations around the same fiducial model.
+From an activated Cocoa directory run
+
+    python projects/des_cluster/tests/data_vector/survey_fisher_optical.py --help
+"""
 
 import argparse
 import os

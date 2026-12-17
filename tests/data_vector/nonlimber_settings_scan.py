@@ -124,8 +124,8 @@ sys.path.insert(0, TESTS_DIR)
 import cocoa_test_utils as u
 
 import numpy as np
-from shared_test_units import nonlimber_scan_common as scan_helpers
-from shared_test_units.nonlimber_scan_common import (
+from shared_test_units import nonlimber_checks as scan_helpers
+from shared_test_units.nonlimber_checks import (
     apply_setting,
     compared_keys,
     format_number,

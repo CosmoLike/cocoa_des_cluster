@@ -24,7 +24,7 @@ def test_tatt_fisher_centers():
     """Keep sampled TATT coordinates inside their priors for both stencil ends."""
     from accuracy_run import CASES, PROJECT
     from shared_test_units.fisher import _fisher_bounds_and_steps
-    from shared_test_units.survey_accuracy import configuration
+    from shared_test_units.survey_driver import configuration
 
     for label in (
         "shear",

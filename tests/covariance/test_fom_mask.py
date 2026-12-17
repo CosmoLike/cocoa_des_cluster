@@ -1,4 +1,12 @@
-"""Check the native joint mask against the covariance row map."""
+"""Check the project's scale-cut mask against covariance rows.
+
+The joint 6x2pt+N mask retains measured bins but excludes Y-transform
+rows whose last angular bin has no defined physical value.
+
+Run from Cocoa/:
+
+  python -m pytest projects/des_cluster/tests/covariance/test_fom_mask.py
+"""
 
 from pathlib import Path
 import sys
@@ -8,13 +16,17 @@ import numpy as np
 
 from cosmolike_notebook_utils.covariance.survey_cluster import observable_layout
 
+# This file is under tests/covariance: parents[2] is the project.
+# PROJECT.parents[1] is Cocoa, which contains the shared core.
 PROJECT = Path(__file__).resolve().parents[2]
 CORE = PROJECT.parents[1] / "external_modules/code/cosmolike_core"
-sys.path[:0] = [str(PROJECT / name) for name in ("tests", "covariance", "interface")]
+sys.path.insert(0, str(PROJECT / "interface"))
+sys.path.insert(0, str(PROJECT / "covariance"))
+sys.path.insert(0, str(PROJECT / "tests"))
 sys.path.insert(0, str(CORE))
 
 from shared_test_units.common import make_model
-from shared_test_units.covariance_fom import _derivative_inputs, _layout, _resolve
+from shared_test_units.covariance_fom_and_checks import _derivative_inputs, _layout, _resolve
 
 
 def test_joint_retained_mask_keeps_counts_and_defined_y_rows():
@@ -51,6 +63,8 @@ def test_joint_retained_mask_keeps_counts_and_defined_y_rows():
     assert 1429 == len(mapped) == len(set(mapped))
     np.testing.assert_array_equal(valid[mapped], selected)
 
+    # Blocks are shear, galaxy-shear, clustering, cluster-galaxy,
+    # counts, cluster clustering, and cluster shear in native row order.
     sizes = (400, 480, 120, 240, 12, 600, 960)
     expected = (190, 312, 69, 128, 12, 230, 488)
     start = 0
@@ -64,7 +78,10 @@ def test_native_joint_mask_maps_to_the_covariance():
     """Compare the shipped mask with the initialized 42-parameter E5 model."""
     ci, _, settings, options = _resolve(project=PROJECT)
     inputs, center, _ = _derivative_inputs(project=PROJECT)
-    name, = inputs["likelihood"]
+    names = tuple(inputs["likelihood"])
+    if 1 != len(names):
+        raise AssertionError(f"Expected one joint likelihood, found {len(names)}")
+    name = names[0]
     assert "des_cluster.combo_6x2pt_N" == name
     assert "des_cluster_y6_6x2ptN.dataset" == inputs["likelihood"][name]["data_file"]
     assert 42 == len(center)

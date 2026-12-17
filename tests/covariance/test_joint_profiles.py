@@ -1,4 +1,12 @@
-"""Check the separation of Gaussian and halo rules in the joint forecast."""
+"""Check the separation of Gaussian and halo rules in the joint forecast.
+
+These checks use the project's own survey settings and require
+the named numerical and bin selections to remain consistent.
+
+Run from Cocoa/:
+
+  python -m pytest projects/des_cluster/tests/covariance/test_joint_profiles.py
+"""
 
 from pathlib import Path
 import sys
@@ -11,7 +19,7 @@ sys.path.insert(0, str(PROJECT.parents[1] / "external_modules/code/cosmolike_cor
 sys.path.insert(0, str(PROJECT / "covariance"))
 
 from cosmolike_notebook_utils.covariance.accuracy import covariance_accuracy
-from shared_test_units.covariance_fom import _resolve
+from shared_test_units.covariance_fom_and_checks import _resolve
 
 
 def test_joint_gaussian_and_halo_rules():

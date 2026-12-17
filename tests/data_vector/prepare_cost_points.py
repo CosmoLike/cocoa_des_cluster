@@ -17,7 +17,7 @@ sys.path.insert(
     0,
     str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"),
 )
-from shared_test_units.accuracy_diagnostic import TIMING_COUNT
+from shared_test_units.accuracy_and_grid import TIMING_COUNT
 
 import numpy as np
 from cobaya.yaml import yaml_dump, yaml_load_file

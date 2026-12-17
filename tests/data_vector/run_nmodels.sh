@@ -16,7 +16,7 @@ for PROBE in 6x2pt_N 4x2pt_N; do
   fi
 
   run_step "${PREPARE_STEP:?}" 1 \
-    "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
+    "${CORE_DIR:?}/shared_test_units/survey_reporting.py" nmodels \
     prepare \
     --project "${PROJECT_DIR:?}" \
     --label "${PROBE:?}" \
@@ -24,7 +24,7 @@ for PROBE in 6x2pt_N 4x2pt_N; do
     || { error "STEP FAILED: ${PREPARE_STEP}"; return 1; }
 
   run_step "${MEASURE_STEP:?}" "${RANKS:?}" \
-    "${CORE_DIR:?}/shared_test_units/survey_nmodels.py" \
+    "${CORE_DIR:?}/shared_test_units/survey_reporting.py" nmodels \
     measure \
     --project "${PROJECT_DIR:?}" \
     --label "${PROBE:?}" \

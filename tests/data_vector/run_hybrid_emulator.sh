@@ -30,7 +30,7 @@ if begin_stage 7 "hybrid-emulator test: EMUL2 against CAMB"; then
   # w0wa/benchmark.yaml, and into the working copy of the 6x2pt+N
   # example, RUN/yamls/EXAMPLE_EVALUATE5.yaml; points, masks, data and
   # prior cuts keep their bytes. The comparisons below read them.
-  run_step benchmark_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_benchmarks.py" \
+  run_step benchmark_prepare 1 "${CORE_DIR:?}/shared_test_units/survey_reporting.py" benchmarks \
     prepare \
     --project "${PROJECT_DIR:?}" \
     --run "${RUN_ABS:?}" \
@@ -40,7 +40,7 @@ if begin_stage 7 "hybrid-emulator test: EMUL2 against CAMB"; then
   # that lie inside the EMUL2 training region and whose CAMB sigma_8 is
   # in (0.6, 1.0). It writes them to
   # RUN/tests/data_vector/e5_inputs/w0wa_6x2pt_N/focused.txt and broad.txt.
-  run_step e5_joint_points "${RANKS:?}" "${CORE_DIR:?}/shared_test_units/survey_benchmarks.py" \
+  run_step e5_joint_points "${RANKS:?}" "${CORE_DIR:?}/shared_test_units/survey_reporting.py" benchmarks \
     e5-points \
     --project "${PROJECT_DIR:?}" \
     --run "${RUN_ABS:?}" \

@@ -58,7 +58,7 @@ class TestHybridEmulator(unittest.TestCase):
         project = Path(__file__).resolve().parents[2]
         root = project.parents[1]
         sys.path.insert(0, str(root / "external_modules/code/cosmolike_core"))
-        from shared_test_units.emul2_comparison import run_hybrid_comparison
+        from shared_test_units.small_suites import run_hybrid_comparison
 
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         output = project / "chains/hybrid_emulator_tests" / (

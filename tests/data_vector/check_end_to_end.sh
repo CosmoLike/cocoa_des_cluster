@@ -162,7 +162,7 @@ check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/accuracy_run.py" baseline
 
 check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/accuracy_run.py" check
 
-check "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/plot_fastpt_sweep.py" \
+check "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/plot_accuracy_and_points.py" \
   "${FIGURES_DIR:?}/fastpt_grid_comparison.json" \
   "${CHECK_DIR:?}/fastpt_grid_comparison.png"
 
@@ -171,9 +171,7 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   -o addopts= \
   -p no:cacheprovider \
   -q \
-  "${CORE_DIR:?}/shared_test_units/tests/test_nonlimber_joint.py" \
-  "${CORE_DIR:?}/shared_test_units/tests/test_joint_inputs.py" \
-  "${CORE_DIR:?}/shared_test_units/tests/test_joint_sequence.py" \
+  "${CORE_DIR:?}/shared_test_units/tests/test_fisher_and_nonlimber.py" \
   "${CORE_DIR:?}"/shared_test_units/tests/test_survey_*.py \
   "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_tatt_fisher_centers"
 

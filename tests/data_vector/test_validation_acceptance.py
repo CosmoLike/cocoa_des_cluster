@@ -9,9 +9,9 @@ Boolean thread and return-to-point checks are required. The diagnostic
 table (a reference with a truncated source kernel, different physics on
 purpose) stays advisory.
 
-The full comparison takes minutes, so this test replaces every
-expensive step of the command with a stand-in that returns a short,
-known table, and runs the real run_validation function. For each kind
+The full comparison takes minutes, so this test supplies small, known
+tables through explicit validation operations and runs the real
+run_validation function. For each kind
 of failure it checks that the command raises after writing its JSON
 record, so a failed run can still be diagnosed. A failure here means
 the acceptance rule of run_validation changed.
@@ -24,6 +24,46 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validation"))
 import compare_reference as validation
+
+
+class AcceptanceOperations(validation.ValidationOperations):
+    """Supply one known row per table while retaining the real verdict logic."""
+
+    def __init__(self, reference, failure):
+        self.reference = reference
+        self.failure = failure
+
+    def init_c(self, cfg, workdir, threads):
+        return None, {}
+
+    def set_nuisance_c(self, ci, cfg, nuisance):
+        return None
+
+    def c_evaluate(self, ci, cfg, reference, info, workdir, full):
+        return {}
+
+    def load_reference(self, args, cfg, label):
+        return dict(self.reference, label=label), "unused"
+
+    def compare_all(self, c_values, reference, cfg, **options):
+        status = "MISS" if self.failure == reference["label"] else "ok"
+        return [{"name": "known target", "status": status}], {}
+
+    def print_table(self, rows, title):
+        return None
+
+    def reference_in_c_layout(self, c_values, reference, cfg):
+        return None, None
+
+    def run_determinism(self, args):
+        return {
+            "omp1_vs_omp8": "determinism" != self.failure,
+            "omp1_back_to_point": True,
+            "omp8_back_to_point": True,
+            "detour_changes_dv": True,
+            "omp1_vs_omp8_detour": True,
+            "max_abs_diff_omp1_omp8": 0.0,
+        }
 
 
 @pytest.mark.parametrize(
@@ -39,15 +79,12 @@ import compare_reference as validation
 )
 def test_required_failures_raise_after_recording(
     tmp_path,  # pytest's fresh temporary folder (cache and JSON file)
-    monkeypatch,  # pytest helper for temporarily replacing the tested behavior
     failure,  # requested failure location or None
 ):
     """A bad required row or thread invariant cannot return a successful run.
 
     Arguments:
       tmp_path    = pytest's fresh temporary folder (cache and JSON file).
-      monkeypatch = pytest's helper that replaces module attributes for the
-                    duration of one test and restores them afterwards.
       failure     = which part fails: None (nothing fails), one of the table
                     labels "matched", "nuisance", "production", "diagnostic",
                     or "determinism" (the one-versus-eight OpenMP thread
@@ -77,63 +114,10 @@ def test_required_failures_raise_after_recording(
         cin_H0=70.,
         label="matched",
     )
-    # Stand-ins for the expensive steps. load_reference labels each
-    # reference by the table it serves (its last argument), and
-    # compare_all marks the one row of that table "MISS" exactly when
-    # the label is the parametrized failure.
-    monkeypatch.setattr(
-        validation,
-        "init_c",
-        lambda *a: (None, {}),
-    )
-    monkeypatch.setattr(
-        validation,
-        "set_nuisance_c",
-        lambda *a: None,
-    )
-    monkeypatch.setattr(
-        validation,
-        "c_evaluate",
-        lambda *a, **k: {},
-    )
-    monkeypatch.setattr(
-        validation,
-        "load_reference",
-        lambda *a: (dict(reference, label=a[-1]), "unused"),
-    )
-    monkeypatch.setattr(
-        validation,
-        "compare_all",
-        lambda c, r, *a, **k: (
-            [dict(name="known target", status="MISS" if failure == r["label"] else "ok")],
-            {},
-        ),
-    )
-    monkeypatch.setattr(
-        validation,
-        "print_table",
-        lambda *a: None,
-    )
-    monkeypatch.setattr(
-        validation,
-        "reference_in_c_layout",
-        lambda *a: (None, None),
-    )
-    # the five Boolean thread, detour and return-to-point checks plus
-    # the largest one-versus-eight-thread difference, which is
-    # information only and never a failure
-    monkeypatch.setattr(
-        validation,
-        "run_determinism",
-        lambda *a: {
-            "omp1_vs_omp8": "determinism" != failure,
-            "omp1_back_to_point": True,
-            "omp8_back_to_point": True,
-            "detour_changes_dv": True,
-            "omp1_vs_omp8_detour": True,
-            "max_abs_diff_omp1_omp8": 0.0,
-        },
-    )
+    # Each row is marked "MISS" only when its label is the requested failure.
+    # The determinism result has five required Boolean checks and one
+    # informational distance, which does not enter the acceptance verdict.
+    operations = AcceptanceOperations(reference, failure)
     config = {"likelihood": {"cluster_hmf_alpha_mode": 0}}
     if failure in (None, "diagnostic"):
         validation.run_validation(
@@ -142,6 +126,7 @@ def test_required_failures_raise_after_recording(
             reference,
             "unused",
             str(tmp_path),
+            operations=operations,
         )
     else:
         with pytest.raises(RuntimeError, match="Cluster validation failed"):
@@ -151,5 +136,6 @@ def test_required_failures_raise_after_recording(
                 reference,
                 "unused",
                 str(tmp_path),
+                operations=operations,
             )
     assert Path(args.json).is_file()

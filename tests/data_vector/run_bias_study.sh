@@ -26,8 +26,8 @@ for LABEL in 2x2pt 3x2pt 2x2pt_tatt 3x2pt_tatt \
     fi
     if ! (
       step_environment
-      "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/rank_entry.py" \
-        "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
+      "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/worker_process.py" \
+        "${CORE_DIR:?}/shared_test_units/survey_reporting.py" bias \
         --project "${PROJECT_DIR:?}" --case "${LABEL}" --run "${RUN_DIR:?}" \
         "${BIAS_VERIFY_OPTION}"
     ) > "${RUN_DIR:?}/logs/bias_verify_${LABEL}.log" 2>&1; then
@@ -38,21 +38,21 @@ for LABEL in 2x2pt 3x2pt 2x2pt_tatt 3x2pt_tatt \
     fi
   fi
   run_step "bias_check_${LABEL}" 1 \
-    "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
+    "${CORE_DIR:?}/shared_test_units/survey_reporting.py" bias \
     --project "${PROJECT_DIR:?}" \
     --case "${LABEL}" \
     --run "${RUN_DIR:?}" \
     --check \
     || { error "STEP FAILED: bias_check_${LABEL}"; return 1; }
   run_step "bias_fisher_${LABEL}" "${RANKS:?}" \
-    "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
+    "${CORE_DIR:?}/shared_test_units/survey_reporting.py" bias \
     --project "${PROJECT_DIR:?}" \
     --case "${LABEL}" \
     --run "${RUN_DIR:?}" \
     --fisher --mpi \
     || { error "STEP FAILED: bias_fisher_${LABEL}"; return 1; }
   run_step "bias_compare_${LABEL}" "${RANKS:?}" \
-    "${CORE_DIR:?}/shared_test_units/survey_bias.py" \
+    "${CORE_DIR:?}/shared_test_units/survey_reporting.py" bias \
     --project "${PROJECT_DIR:?}" \
     --case "${LABEL}" \
     --run "${RUN_DIR:?}" \

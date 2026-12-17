@@ -32,8 +32,7 @@ The checks, on 4x2pt + N at the fiducial point of arXiv 2503.13631
   5. Returning to Limber restores the Limber vector exactly (the real-
      space caches key on the switch).
 
-MEASURED was recorded with this test's setup on 2026-11-04 (cosmolike_core
-bugfix, des_cluster bugfix, macOS arm64). The 5% band is far wider than
+MEASURED uses this test's setup. The 5% band is far wider than
 the numerical noise (boost 1 vs 2 moves these blocks by Delta chi2
 <= 0.003) and far narrower than the effect (up to +67% at 177 arcmin).
 Re-measure, never copy, when the model of the rows changes on purpose.
@@ -198,13 +197,13 @@ class TestNonLimberCluster(unittest.TestCase):
         dv_lim = vector(ci, 1)
         dv_nl = vector(ci, 0)
 
-        # --- 1. ONLY w_cg AND w_cc MOVE ---
+        # 1. Only the cluster-galaxy and cluster-cluster blocks change.
         self.assertTrue(
             np.array_equal(dv_nl[~moved], dv_lim[~moved]),
             "the switch moved an entry outside w_cg and w_cc",
         )
 
-        # --- 2. AND 3. THE MEASURED RATIOS ---
+        # 2-3. Compare the measured ratios and their large-angle signs.
         for (block, row), values in MEASURED.items():
             s = int(starts[BLOCK_INDEX[block]]) + NTHETA * row
             ratio = np.array([dv_nl[s + t] / dv_lim[s + t] - 1 for t in THETA_BINS])

@@ -58,6 +58,7 @@ EXCLUDED_BROAD_SEED = _reference_exception()
 
 
 def _likelihood_digest():
+    """Hash the paths and bytes of live likelihood YAMLs in stable order."""
     result = sha256()
     for path in sorted((PROJECT / "likelihood").rglob("*.yaml")):
         result.update(str(path.relative_to(PROJECT)).encode() + b"\0")
@@ -124,6 +125,7 @@ def _inputs(config: dict):
 
 
 def _bank(path: Path, count: int):
+    """Read a complete saved point bank only if its sources still match."""
     record = json.loads(path.with_name(path.stem + "_provenance.json").read_text())
     if u.sha256_of(path) != record["bank_sha256"]:
         raise ValueError(f"Saved cluster point bank changed: {path}")
@@ -143,7 +145,13 @@ def _bank(path: Path, count: int):
 
 
 def _broad_points():
-    """Take 25 eligible tail cases and retain the documented exception."""
+    """Select 25 tail cases in a fixed order and retain the saved exception.
+
+    The leading five points stress the largest joint amplitude. The next
+    two groups stress each named cluster nuisance separately; bank order
+    fills the remaining slots. The excluded source seed, when present,
+    stays in the returned rows so the shared suite can record it explicitly.
+    """
     bank = BANKS / "native_broad_50.npz"
     points = _bank(bank, 50)
     with np.load(bank, allow_pickle=False) as saved:
@@ -158,7 +166,13 @@ def _broad_points():
         remaining.sort(key=lambda index: points[index][name], reverse=True)
         rows.extend(remaining[:5])
     requested = 25 + int(EXCLUDED_BROAD_SEED is not None)
-    rows.extend(index for index in range(50) if index not in rows and len(rows) < requested)
+    # Fill the design in bank order after the high-amplitude and nuisance tails.
+    # Stop as soon as the required number of distinct rows has been selected.
+    for index in range(50):
+        if requested <= len(rows):
+            break
+        if index not in rows:
+            rows.append(index)
     if len(rows) != requested or (EXCLUDED_BROAD_SEED is not None and
                                   seeds.index(EXCLUDED_BROAD_SEED) not in rows):
         raise ValueError("The broad design must contain 25 eligible rows plus its documented exception")

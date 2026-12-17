@@ -24,7 +24,7 @@ TESTS = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT_DIR = TESTS.parent / "chains/generate_fastpt_grid_record"
 sys.path.insert(0, str(TESTS))
 import cocoa_test_utils as u
-from shared_test_units.plot_fastpt_sweep import draw
+from shared_test_units.plot_accuracy_and_points import draw_fastpt as draw
 
 CASES = (
     (17, "Cosmic shear", "example3"),
