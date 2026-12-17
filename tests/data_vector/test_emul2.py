@@ -58,98 +58,18 @@ class TestHybridEmulator(unittest.TestCase):
         project = Path(__file__).resolve().parents[2]
         root = project.parents[1]
         sys.path.insert(0, str(root / "external_modules/code/cosmolike_core"))
-        from shared_test_units.worker_process import run_worker
+        from shared_test_units.emul2_comparison import run_hybrid_comparison
 
-        code = Path(
-            os.environ.get(
-                "EMULATOR_CODE_DIR",
-                root / "external_modules/code/emulators/emultrf",
-            ),
-        )
-        data = Path(
-            os.environ.get(
-                "EMULATOR_DATA_DIR",
-                root / "external_modules/data/emultrf",
-            ),
-        )
-        # The CLI uses the installed linear network and the selected hybrid
-        # nonlinear network. Missing installations are a skip, while an
-        # installed but broken numerical pipeline is a failed test.
-        linear = root / "external_modules/data/emultrf/emulmps/npce_emul"
-        nonlinear = data / "emulmps/w0wa_mead2020"
-        required = [
-            code / "emulmps/emulmps.py",
-            code / "emulmps/emulmps_emul/emulmps_w0wa.py",
-            linear / "emulator_npce.keras",
-            linear / "metadata.joblib",
-            nonlinear / "emulator_mead2020.keras",
-            nonlinear / "metadata.joblib",
-        ]
-        # the required files that do not exist, as text (a comprehension
-        # with a condition: one entry per path that fails is_file)
-        missing = [str(path) for path in required if not path.is_file()]
-        if missing:
-            self.skipTest(
-                "Hybrid emulator inputs are not installed: " + ", ".join(missing),
-            )
-
-        # Each invocation gets its own output folder, named by the UTC
-        # time and the process id, so a run never overwrites the results
-        # of an earlier run, including failed draws and their inputs.
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        output = project / "chains/hybrid_emulator_tests" / (stamp + "_" + str(
-            os.getpid(),
-        ))
-        # one BLAS thread in the child: OpenMP alone sets the parallelism
-        environment = os.environ.copy()
-        environment["OPENBLAS_NUM_THREADS"] = "1"
-        environment["MKL_NUM_THREADS"] = "1"
-        environment["VECLIB_MAXIMUM_THREADS"] = "1"
-        print(
+        output = project / "chains/hybrid_emulator_tests" / (
+            stamp + "_" + str(os.getpid()))
+        benchmark = project / "tests/fisher_reference/w0wa"
+        prior = benchmark / "prior_50.txt"
+        focused = benchmark / "focused_25.txt"
+        run_hybrid_comparison(
+            self, project, output, ((prior, 50), (focused, 25)),
+            ("--points", str(prior), "--local-points", str(focused)),
             "E5 hybrid emulator vector accuracy:",
-            output,
-            flush=True,
-        )
-        frozen = project / "tests/fisher_reference/w0wa"
-        prior = frozen / "prior_50.txt"
-        focused = frozen / "focused_25.txt"
-        # The summary counts the points below each threshold out of 50 and
-        # 25. A table with a missing row would change those denominators
-        # silently, so the row counts are checked first. Rows that are
-        # blank or start with # (the column header) are not points.
-        for path, count in ((prior, 50), (focused, 25)):
-            rows = [
-                s
-                for s in path.read_text().splitlines()
-                if s.strip() and not s.startswith("#")
-            ]
-            self.assertEqual(
-                len(rows),
-                count,
-                str(path),
-            )
-        # check=False: a nonzero exit status is returned, not raised, so
-        # the assertion below can name the output folder to inspect
-        result = run_worker(
-            [
-                sys.executable,
-                str(project / "tests/compare_emulator_camb.py"),
-                "--points",
-                str(prior),
-                "--local-points",
-                str(focused),
-                "--advisory",
-                "--output",
-                str(output),
-            ],
-            cwd=root,
-            env=environment,
-            check=False,
-        )
-        self.assertEqual(
-            result.returncode,
-            0,
-            "Emulator vector comparison failed; inspect " + str(output),
         )
 
 
