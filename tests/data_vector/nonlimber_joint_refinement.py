@@ -27,15 +27,17 @@ one evaluation of every setting, prints the plan and writes nothing.
 """
 
 import os
+from types import SimpleNamespace
 
 # OpenMP and BLAS read these when the compiled libraries load, so they are
 # set before numpy, Cobaya or cosmolike is imported. Cobaya's own MPI stays
 # off: with --mpi the study splits the points.
-os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-os.environ["MKL_NUM_THREADS"] = "1"
-os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
-os.environ["COBAYA_NOMPI"] = "1"
+if "__main__" == __name__:
+    os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+    os.environ["COBAYA_NOMPI"] = "1"
 
 import sys
 
@@ -46,6 +48,7 @@ sys.path.insert(0, TESTS_DIR)
 sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "interface"))
 import cocoa_test_utils as u
 
+from shared_test_units.baseline_yamls import yaml_path
 from shared_test_units.nonlimber_checks import JointRefinement, main
 from shared_test_units.survey_points_and_blocks import OPTICAL_BLOCKS
 
@@ -73,5 +76,20 @@ study = JointRefinement(
 )
 
 
+def joint_settings():
+    """Read the optical test priors and the numerical settings selected in Stage 2."""
+    # The frozen N-models test still needs its original example and all five
+    # point masses. Copy only the entries this study changes, so importing
+    # this driver cannot change another test's inputs.
+    settings = SimpleNamespace(**vars(u))
+    settings.EXAMPLES = dict(u.EXAMPLES)
+    example = u.NMODELS_EXAMPLES[0][0]
+    optical = dict(u.EXAMPLES[example])
+    path = yaml_path(tests_dir=TESTS_DIR, relative=optical["provenance"])
+    optical["provenance"] = os.path.relpath(path, os.path.dirname(TESTS_DIR))
+    settings.EXAMPLES[example] = optical
+    return settings
+
+
 if "__main__" == __name__:
-    sys.exit(main(u=u, study=study, script=__file__))
+    sys.exit(main(u=joint_settings(), study=study, script=__file__))

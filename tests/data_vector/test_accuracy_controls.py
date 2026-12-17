@@ -62,6 +62,44 @@ def test_tatt_fisher_centers():
             assert center[name] + 2 * steps[name] < upper[index]
 
 
+def test_optical_point_masses():
+    """Keep the five redMaGiC point masses fixed only in the optical study."""
+    from accuracy_run import CASES, PROJECT
+    from nonlimber_joint_refinement import joint_settings
+    from shared_test_units.nonlimber_checks import load_inputs
+    from shared_test_units.survey_driver import configuration, free_bias_model
+    from shared_test_units.survey_points_and_blocks import sampled_center
+
+    masses = {f"DES_PM{index}" for index in range(1, 6)}
+    biases = {f"DES_B2_{index}" for index in range(1, 6)}
+    for label in ("2x2pt", "3x2pt", "2x2pt_tatt", "3x2pt_tatt"):
+        info = configuration(project=PROJECT, case=CASES[label])
+        for name in masses:
+            spec = info["params"][name]
+            assert 0 == spec.get("value") and "prior" not in spec, (label, name)
+            assert name not in info["sampler"]["evaluate"]["override"], (label, name)
+
+        # This call frees the quadratic biases in the same model. They must
+        # all enter the joint Fisher while the point masses stay fixed.
+        varied = free_bias_model(info)
+        sampled = set(sampled_center(info))
+        assert biases == set(varied) and biases <= sampled, label
+        assert masses.isdisjoint(sampled), label
+
+    # The joint non-Limber test draws from its own copy of example 4.
+    original = settings.EXAMPLES["example4"]["provenance"]
+    joint = load_inputs(joint_settings())
+    assert original == settings.EXAMPLES["example4"]["provenance"]
+    assert all(masses.isdisjoint(row) for row in joint["points"])
+    for name in masses:
+        assert 0 == joint["info"]["params"][name]["value"]
+
+    # The two MagLim samples have a sixth bin and retain their own priors.
+    for label in ("6x2pt_N", "w0wa_6x2pt_N"):
+        info = configuration(project=PROJECT, case=CASES[label])
+        assert masses | {"DES_PM6"} <= set(sampled_center(info)), label
+
+
 def test_high_accuracy_uses_supported_ladder():
     """Check that the level of the high-accuracy checks is accepted.
 

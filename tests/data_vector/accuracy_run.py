@@ -20,9 +20,12 @@ from shared_test_units.survey_driver import Case, main
 
 
 CASES = {
+    # Broad TATT points can need the ×16 versus ×32 shear comparison.
+    # The shared selector uses it only if ×4 versus ×8 fails for the bank.
     "shear": Case(
         example=3,
         probe="cosmic_shear",
+        extend_shear_quadrature=True,
         reference="w0wa",
         recenter=True,
     ),
@@ -35,6 +38,7 @@ CASES = {
     "3x2pt": Case(
         example=4,
         probe="combo_3x2pt",
+        extend_shear_quadrature=True,
         reference="w0wa",
         recenter=True,
     ),

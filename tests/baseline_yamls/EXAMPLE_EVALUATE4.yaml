@@ -67,6 +67,18 @@ prior:
   emulator_omegabh2_cap: 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf'
   amplitude_cut: 'lambda As_1e9, DES_B1_1, DES_B1_2, DES_B1_3, DES_B1_4, DES_B1_5: 0.0 if (As_1e9/2.1)*max((DES_B1_1/1.7)**2, (DES_B1_2/1.7)**2, (DES_B1_3/1.7)**2, (DES_B1_4/2.0)**2, (DES_B1_5/2.0)**2) <= 8 else -np.inf'
 params:
+  # This optical accuracy test holds the point-mass term at zero, as in
+  # the DES Y3 examples. The MagLim count combinations use other inputs.
+  DES_PM1:
+    value: 0.0
+  DES_PM2:
+    value: 0.0
+  DES_PM3:
+    value: 0.0
+  DES_PM4:
+    value: 0.0
+  DES_PM5:
+    value: 0.0
   As_1e9:
     prior:
       min: 1.0000000000000002
@@ -257,9 +269,4 @@ sampler:
       DES_B1_3: 1.7
       DES_B1_4: 2.0
       DES_B1_5: 2.0
-      DES_PM1: 0.0
-      DES_PM2: 0.0
-      DES_PM3: 0.0
-      DES_PM4: 0.0
-      DES_PM5: 0.0
 output: ./projects/des_cluster/chains/EXAMPLE_EVALUATE4
