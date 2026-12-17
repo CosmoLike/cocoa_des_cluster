@@ -186,7 +186,7 @@ with mocked numerical tables; it does not replace the actual reference run.
 `tests/validation/time_lighthouse.py` times the original CosmoLike cluster code in the same way; it needs the prebuilt library of that code, which is not part of Cocoa.
 
 Published timings are maintained in
-[Cocoa's main README](https://github.com/CosmoLike/cocoa#overview).
+Cocoa's main README, section "Overview".
 [PORT_PLAN.md](../PORT_PLAN.md) retains the historical port measurements.
 
 ## Matter-emulator support <a name="matter_emulator_support"></a>

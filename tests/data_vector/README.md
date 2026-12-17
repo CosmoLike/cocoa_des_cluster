@@ -1,5 +1,11 @@
 # Data-vector and likelihood tests
 
+> [!Warning]
+> Some tests may not fit a laptop's memory, even with one MPI process:
+> their finest accuracy settings hold tables of tens of GB in every
+> process. Check the memory a layout needs before running it, as
+> [Before you submit: check the memory](#memory_estimate) explains.
+
 [View all saved plots](FIGURES.md).
 
 The tests compare against a saved snapshot of the project, the folder
@@ -42,7 +48,7 @@ without using them to reject an MCMC setting. Other tests assert the
 conditions in their sections below.
 
 The CosmoLike core describes how each shared check works in
-[the shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_checks).
+its README, section "The shared data-vector checks".
 This guide records what des_cluster runs, what it measured, and the
 additional checks for cluster probes.
 
@@ -322,14 +328,14 @@ intrinsic-alignment model. The TATT variants set
 
 The two checks and their pass limits are the shared frozen-reference
 and race contract
-([mechanism and pass limits](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)).
+(mechanism and pass limits: the CosmoLike core README, section "Frozen references and the race check").
 Everything the tests compare against, except in `test_neutrino_cb.py`,
 lives under `frozen/`: one snapshot of configurations, data, and
 reference values, pinned together by the manifest. The
 [Appendix](#appendix) lists what this project's snapshot holds.
 
 This project follows the cluster-survey layout of the shared
-[test-file naming convention](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_naming):
+test-file naming convention (the CosmoLike core README, section "Finding a project check"):
 the examples lead with the cluster flagships, so `test_example1` and
 `test_example2` cover the 4x2pt + N and 6x2pt + N probes and cosmic
 shear is `test_example3`. The test files and the configurations they
@@ -362,7 +368,7 @@ cover:
 | - | `test_nonlimber_gg.py` | 3x2pt; IA modeling: NLA | Limber vs non-Limber galaxy clustering (`adopt_limber_gg`): the flag reaches the code and moves w(θ) alone |
 | - | `test_photoz_conventions.py` | cosmic shear; IA modeling: NLA | the n(z) interpolation and z-column conventions: each flag reaches the code and the n(z) caches rebuild |
 | - | `test_nz_cache_roundtrip.py` | no cosmology; synthetic histograms read by the compiled interface | the n(z) reading and reconstruction switches (left edges or sample points, midpoint curve or histogram plus Akima) take effect at the next query, and restoring the original choice restores every value bit for bit; shared core checks |
-| - | `test_setting_sequences.py` | the examples' configurations | settings changed in one process against a fresh process at the final settings, bit for bit; a change the loaded data layout cannot follow stops with a named error ([mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_sequences)) |
+| - | `test_setting_sequences.py` | the examples' configurations | settings changed in one process against a fresh process at the final settings, bit for bit; a change the loaded data layout cannot follow stops with a named error (mechanism: the CosmoLike core README, section "Setting sequences") |
 | - | `test_nonlimber_endpoint.py` | 6x2pt + N (`example2`) with both cluster projections non-Limber; IA modeling: NLA | the end of the non-Limber radial grid (`nonlimber_zmax`; core default and this project's value 4.0, values below 4 refused): presets, resets, and moves to 5, 4.5 and back to 4 against fresh processes, bit for bit |
 | - | `test_nonlimber.py` | galaxy 3x2pt (`example4`); IA modeling: NLA | the FKEM and low-rank SVD engines of non-Limber galaxy clustering (`nonlimber_lowrank_gg`): only clustering entries move, the return to FKEM is bitwise, and Δχ² between the engines matches the measured value to 10% |
 | - | `test_cluster_area.py` | 4x2pt + N on the Python reference's CAMB run (no cobaya) | the optional survey area as a function of redshift (`cluster_area_file`): an empty table is the default, a constant table gives the default counts and leaves every two-point entry exact, a taper matches an independent integral, removing it restores the default, and a table that misses a cluster bin stops the process |
@@ -392,7 +398,7 @@ run it, with the same CAMB settings.
 
 ### CFASTPT vs FAST-PT (`test_fastpt.py`, tests 17–19) <a name="cfastpt_fastpt"></a>
 
-[**Mechanism**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_fastpt).
+**Mechanism** (the CosmoLike core README, section "The CFASTPT vs FAST-PT sweep").
 At a fixed cosmology, vary the five TATT intrinsic-alignment parameters
 over the 30 shared comparison points. The C implementation supplies the
 reference prediction at each point. The test measures $`\Delta\chi^2`$
@@ -439,9 +445,9 @@ python projects/des_cluster/tests/data_vector/generate_fastpt_grid_record.py
 
 ### Native integration accuracy (`test_native_integration_accuracy.py`) <a name="native_integration_accuracy"></a>
 
-[**Mechanism.**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy)
+**Mechanism** (the CosmoLike core README, section "Accuracy checks").
 The native integration check follows the decision order of
-[LSST Y1](../../../lsst_y1/tests/data_vector/README.md#native_integration_accuracy):
+LSST Y1 (`tests/data_vector/README.md` in the lsst_y1 project, section "Native integration accuracy in ΛCDM"):
 focused points drawn for the model of the MCMC example decide its setting,
 fiducial checks isolate individual controls, and broad-prior points guide
 postprocessing. The currently saved cluster focused bank is a CPL stress
@@ -495,7 +501,7 @@ unstable reference.
 | 6×2pt+N, global level 2 | 0.0936 | 0.0936 | 5.10×10⁻⁹ | 0.0799 |
 
 The following figures use the same panel layout and point symbols as the
-[LSST Y1 N-random-models figure](../../../lsst_y1/tests/data_vector/README.md#nmodels_figure).
+LSST Y1 N-random-models figure (`tests/data_vector/README.md` in the lsst_y1 project, section "Limited N-random-models check in ΛCDM").
 They show **native integration only**, with CAMB held fixed. The optical
 3×2pt combined CAMB+CosmoLike check below is a different measurement.
 
@@ -584,6 +590,21 @@ among the 25 eligible points is 0.00101. [Selection table](figures/native_integr
 [6×2pt+N pointwise scores](figures/native_integration_cluster_6x2pt_N.txt) ·
 [Reference-grid stability by point](figures/native_reference_stability.txt)
 
+> [!Warning]
+> The reference and finer-reference integration settings need far more
+> memory than the MCMC settings. At integration level 7 each radial panel
+> holds 8,192 Gauss–Legendre nodes, times the observable's multiplier,
+> and a lens bin can use two panels. Each MPI rank then holds a
+> galaxy–galaxy lensing table of 10 × (lens bins) × (multipoles) ×
+> (nodes) double-precision numbers (`C_gs_tomo_limber_work` in
+> `cosmolike/cosmo2D.c`). With multiplier 4 that is 5.2 MB per lens bin
+> and multipole: five lens bins and a thousand multipoles need 26 GB per
+> rank for this table alone. On a cluster node, run the steps that
+> compute these references with fewer MPI ranks and more OpenMP threads
+> per rank, and request the node's whole memory. A job that Slurm stops
+> with `OUT_OF_MEMORY` needs fewer ranks per node and a longer time
+> limit. On a laptop, run these steps with one or two ranks.
+
 #### Running the native integration check <a name="native_integration_running"></a>
 
 Use Bash in an activated `Cocoa/` directory after `source start_cocoa.sh`.
@@ -625,7 +646,7 @@ setting pushed far beyond the defaults at once, and report the
 $\Delta\chi^2$ between the high-accuracy evaluation and the stored
 default-settings reference: the numerical error of the defaults.
 There is no pass/fail. The
-[shared accuracy checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy)
+shared accuracy checks (the CosmoLike core README, section "Accuracy checks")
 document the setting meanings and the cost order for settling them;
 this project's pushed values:
 
@@ -786,7 +807,7 @@ thread. [Scores and timings](figures/accuracy_diagnostic/diagnostic.json) ·
 
 ### N-random-models accuracy check <a name="nmodels_check"></a>
 
-[**Mechanism**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nmodels).
+**Mechanism** (the CosmoLike core README, section "The N-random-models check").
 
 #### How the points are drawn <a name="nmodels_draw"></a>
 
@@ -882,7 +903,7 @@ python projects/des_cluster/tests/generate_frozen_reference.py --nmodels
 
 ### The photo-z convention checks (`test_photoz_conventions.py`) <a name="photoz_conventions"></a>
 
-[Mechanism](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_photoz):
+Mechanism (the CosmoLike core README, section "Photo-z convention checks"):
 the frozen cosmic-shear fiducial under the default, each alternative
 convention, and the default again. Every likelihood of this project
 reads the two photo-z keys, and this check is the only test that
@@ -915,7 +936,7 @@ the accuracy threshold used for MCMC settings.
 
 ### The non-Limber galaxy-galaxy lensing check (`test_nonlimber_ggl.py`) <a name="nonlimber_ggl"></a>
 
-[Mechanism and assertions](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
+Mechanism and assertions (the CosmoLike core README, section "Non-Limber checks"):
 in this project galaxy-galaxy lensing defaults to Limber
 (`adopt_limber_gs: 1`; the exact projection is cosmolike's
 `C_gs_tomo`), because its lensing kernel is broad; galaxy
@@ -948,7 +969,7 @@ amplitudes while the covariance stays fiducial.
 
 ### The non-Limber galaxy clustering check (`test_nonlimber_gg.py`) <a name="nonlimber_gg"></a>
 
-[Mechanism and assertions](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_nonlimber):
+Mechanism and assertions (the CosmoLike core README, section "Non-Limber checks"):
 galaxy clustering defaults to non-Limber (`adopt_limber_gg: 0`; the
 exact projection is cosmolike's `C_cl_tomo`) in this project, in the
 cluster combinations too. The test runs on the
@@ -979,7 +1000,7 @@ its non-halo growth factor follows the external DES convention.
 
 The shared ladder mechanism - why only MIXED update sequences expose
 a partial-invalidation bug, and the bitwise contract - is described in
-[the shared checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_cache_ladder).
+the shared checks (the CosmoLike core README, section "The sector-ladder cache check").
 Here the cluster tables (the richness-weighted mass integrals, the
 one-halo lensing table, the cluster kernels, the Limber spectra of
 every cluster pair) are keyed on combinations of the sector keys: the
@@ -1155,7 +1176,7 @@ OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 python projects/des_cluster/tests/data_
 
 ## Live radial projection accuracy <a name="radial_projection_accuracy"></a>
 
-[**Mechanism**](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_accuracy).
+**Mechanism** (the CosmoLike core README, section "Accuracy checks").
 At each of three points, compare the ordinary CosmoLike integration and
 CAMB settings of the live joint examples with higher ones. Score the
 prediction difference on the same retained data rows with
@@ -1632,6 +1653,26 @@ for 24 hours. Each socket runs 3 MPI ranks with 15 OpenMP threads each.
 Its `#SBATCH` lines pin the maintainers' partition, qos and account; pass
 other values as `sbatch` options when the cluster needs them.
 
+<a name="memory_estimate"></a>**Before you submit: check the memory.** The finest settings of the
+tests allocate large tables in every MPI rank (the warning in
+[Running the native integration check](#native_integration_running)).
+`estimate_memory.py` (in CosmoLike's `shared_test_units/`) reads the project's test settings, without building a model or starting
+MPI, and prints the largest table estimate per rank and the total for
+each rank count you give, against the memory of the machine:
+
+```bash
+python external_modules/code/cosmolike_core/shared_test_units/estimate_memory.py projects/des_cluster --ranks 1 4 10 18 --memory-gib 450
+```
+
+`--memory-gib 450` is the memory of one node of the UofA example. Inside
+a Slurm job the script reads the job's memory itself; on a laptop, omit
+the option and it reads the memory available at start. A rank count
+marked `OVER BUDGET` does not fit: use fewer MPI ranks, more OpenMP
+threads per rank and a longer time limit. The estimate covers the
+largest projection tables only, so leave room for CAMB, Python and the
+other stages. On a laptop, even one rank may not fit the finest
+settings: run those steps on a cluster.
+
 **With a batch job:**
 
 **Step :one:**: Check the scripts and saved inputs. From the main
@@ -1760,7 +1801,7 @@ inputs, and the table of observed redMaPPer counts; `DATA_IGNORE` in
 The frozen regression checks verify the snapshot against
 `manifest_sha256.json` before evaluating a model. If a file differs,
 the manifest check reports its path.
-[Shared manifest checks](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/README.md#dv_frozen)
+Shared manifest checks (the CosmoLike core README, section "Frozen references and the race check")
 
 ## :interrobang: FAQ: How can maintainers refresh the snapshot? <a name="refreeze"></a>
 
