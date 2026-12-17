@@ -44,7 +44,9 @@ import cocoa_test_utils as u
 
 # fastpt_sweep_suite (shared_test_units/suites.py) builds a unittest class
 # with one method per row: (method name, printed test number, key of
-# u.EXAMPLES, opening of the report label). pytest collects the class
+# u.EXAMPLES, opening of the report label). The label stops before the
+# IA model: the factory appends ", TATT, camb/cosmolike <settings>,
+# mask <mask>)", which closes the parenthesis. pytest collects the class
 # through this module-level name.
 TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
     u,

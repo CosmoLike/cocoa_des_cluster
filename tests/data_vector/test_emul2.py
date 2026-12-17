@@ -35,7 +35,7 @@ import unittest
 os.environ.setdefault("OMP_NUM_THREADS", os.environ.get("COCOA_TEST_OMP_THREADS", "4"))
 
 class TestHybridEmulator(unittest.TestCase):
-    """E5: current hybrid matter emulator, with an optional saved Fisher overlay.
+    """E5: the installed hybrid matter emulator, with an optional saved Fisher overlay.
 
     This uses the saved benchmark point tables, not the frozen/ snapshot
     of the regression tests. It runs when the candidate code and networks
@@ -85,6 +85,8 @@ class TestHybridEmulator(unittest.TestCase):
             nonlinear / "emulator_mead2020.keras",
             nonlinear / "metadata.joblib",
         ]
+        # the required files that do not exist, as text (a comprehension
+        # with a condition: one entry per path that fails is_file)
         missing = [str(path) for path in required if not path.is_file()]
         if missing:
             self.skipTest(

@@ -64,8 +64,8 @@ the default-settings model at the frozen point. The galaxy-only checks
 use the NLA or TATT vector generated at freeze time
 (cocoa_test_utils.SYNTHETIC_VECTORS). The cluster checks use the
 frozen copy of the synthetic data vector that
-scripts/make_synthetic_data.py wrote as an earlier default-settings model;
-the frozen cluster reference scores are near zero at the current CAMB
+scripts/make_synthetic_data.py wrote from a default-settings model;
+the frozen cluster reference scores are near zero at the frozen CAMB
 settings. At
 the minimum (t = d), a small theory change dt moves the chi2 by the
 quadratic term dt^T C^-1 dt alone. Away from it, the linear term
@@ -95,11 +95,24 @@ this file (from the Cocoa/ folder, cocoa environment active,
 start_cocoa.sh sourced):
 
     python -m pytest ./projects/des_cluster/tests/data_vector/test_accuracy.py
+
+Started as a script with the first argument diagnose, the file runs the
+cost diagnostic of shared_test_units/accuracy_diagnostic.py instead (its
+docstring lists the options):
+
+    python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose ...
 """
 
 import os
 import sys
 
+# The diagnose mode may run on MPI ranks. COBAYA_NOMPI=1 makes Cobaya
+# behave as if it ran in one process: each rank builds and evaluates its
+# own model, and Cobaya's own MPI handling (meant for its samplers) never
+# runs. Cobaya reads the variable when it is imported, so it is set here,
+# before any import that loads Cobaya. sys.argv[1:2] is a list holding
+# the first argument, or an empty list when there is none (a slice never
+# raises IndexError).
 if sys.argv[1:2] == ["diagnose"]:
     os.environ["COBAYA_NOMPI"] = "1"
 
@@ -119,8 +132,8 @@ import cocoa_test_utils as u
 # the advisory class; assigning its return value to the usual
 # module-level name is what makes pytest collect it here, with
 # unchanged test ids. Each roster row is (method name, advisory
-# label, example, TATT flag, report label); knob_scan binds the
-# example the one-knob-at-a-time scan evaluates.
+# label, example, TATT flag, report label). No knob_scan is given, so
+# the class has no one-knob-at-a-time scan.
 TestAccuracyAdvisory = u.accuracy_suite(
     u,
     name="TestAccuracyAdvisory",

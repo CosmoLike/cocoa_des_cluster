@@ -113,6 +113,10 @@ another in one process (cosmolike aborts a process that initializes
 two data sets of different dimensions). The fresh evaluation of
 assertion 7 is the only subprocess.
 
+A failure stops at the first failed check and names the ladder order,
+the step or excursion, and the block whose entries changed or did not
+change, so the message points at the sector cache to inspect.
+
 To run (from the Cocoa/ folder, cocoa environment active,
 start_cocoa.sh sourced):
 

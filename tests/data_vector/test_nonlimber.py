@@ -1,4 +1,24 @@
-"""Angular projection, non-Limber clustering and lensing checks."""
+"""Check the non-Limber clustering engines and their early-exit tolerance.
+
+Below a multipole cap (lmax_nonlimber, 150 here), the galaxy clustering
+spectra C_l^gg are computed without the Limber approximation, which
+fails at low l for kernels that overlap in redshift. The tests, each
+documented next to its class, run on the frozen galaxy 3x2pt
+configuration (example4):
+
+  - TestNonLimberLowrankGG: the FKEM and low-rank SVD clustering engines
+    agree at the frozen fiducial;
+  - TestNonLimberTolerance: the early-exit tolerance, the FKEM hand-off
+    and the noise they put into finite-difference derivatives.
+
+A failure means that a non-Limber setting does not reach the C code,
+changes the wrong block, leaves state behind, or moves the frozen chi2;
+each message names the setting.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/des_cluster/tests/data_vector/test_nonlimber.py
+"""
 
 import os
 
@@ -66,10 +86,9 @@ import cocoa_test_utils as u
 #
 #     python -m pytest ./projects/des_cluster/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG
 
-# The engine delta chi2 of the current frozen fiducial (CAMB mead2020,
+# The engine delta chi2 of the frozen fiducial (CAMB mead2020,
 # AccuracyBoost 1.05 and k_per_logint 10), measured at OMP 4 with rank 5
-# and the path's l cap of 150. The earlier pin used the old CAMB 1.0/0
-# snapshot and no longer describes this frozen configuration.
+# and the path's l cap of 150.
 DCHI2_MEASURED = 1.04455993e-04
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds
@@ -108,7 +127,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # (cosmolike_notebook_utils.fisher.get_stencil_noise, step h = 0.025) of
 # the w0, wa and DES_B1_5 columns.
 #
-# Measured on the refreshed 2026-12-06 snapshot (OMP 4), then bounded:
+# Measured on the frozen snapshot (OMP 4), then bounded:
 #   - test 3: delta^T C^-1 delta = 1.3939e-4 (w(theta) only); bound 5e-4;
 #   - test 4: sigma (w0, wa, bias) = 2.967e-3, 9.428e-4, 9.871e-13 at
 #     default tolerances and 9.548e-4, 1.791e-4, 9.870e-13 at 0;
@@ -118,7 +137,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 #   - test 6: SVD/FKEM w0 ratio at most 1.0088 across caps 150/200;
 #     margin 1.4.
 # The cluster rows of the cluster examples (w_cc, w_cg) follow the gg
-# tolerance in the current core. This suite runs example4, the optical
+# tolerance in the core. This suite runs example4, the optical
 # 3x2pt configuration, so it does not measure the cluster rows.
 #
 # To run (from the Cocoa/ folder, cocoa environment active,
@@ -127,7 +146,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 #     python -m pytest ./projects/des_cluster/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -s
 
 # The bounds below come from this project's measurement (the values
-# are in the comment of the module docstring above).
+# are in the comment block above).
 TestNonLimberTolerance = u.nonlimber_tolerance_suite(
     u,
     name="TestNonLimberTolerance",
@@ -142,5 +161,8 @@ TestNonLimberTolerance = u.nonlimber_tolerance_suite(
 )
 
 
+# __name__ is "__main__" only when this file runs directly as a
+# script; pytest imports the module instead, so this block stays
+# idle under pytest
 if "__main__" == __name__:
     unittest.main(verbosity=2)

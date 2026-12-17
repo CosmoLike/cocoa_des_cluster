@@ -52,7 +52,7 @@
 #     step has a name, and run_step starts it.
 #   - stage: a group of steps that belong together (the list above).
 #     They run part by part: numerical accuracy (stages 1, 2, 4, 6, 5, 9),
-#     frozen regression (3, 9), hybrid emulator (7), FoM (8).
+#     frozen regression (3), hybrid emulator (7), FoM (8).
 #     LAST_STAGE=N skips every stage numbered above N, wherever it sits.
 #   - setup step and test: a setup step prepares something the later
 #     steps need (for example a step that writes a choice into the
@@ -209,7 +209,21 @@ read_options () {
   done
 }
 
-# Keep the real file name for I/O. Only the terminal uses the short prefix.
+# display_run_path PATH prints PATH for the terminal, with the Cocoa
+# folder written as ${ROOTDIR}. Keep the real file name for I/O. Only
+# the terminal uses the short prefix.
+#   - ${ROOTDIR%/}: ROOTDIR without its trailing /, when it has one.
+#   - ${1#"PREFIX"/}: PATH without PREFIX/ at its start. The quotes make
+#     PREFIX match as plain text, not as a glob pattern.
+#   - printf '${ROOTDIR}/%s': the single quotes print ${ROOTDIR} as
+#     text; %s takes the rest of the path.
+# The paths of this script are relative to Cocoa/, so the second case
+# adds the prefix too. Example, with ROOTDIR=/home/u/cocoa/Cocoa:
+#   /home/u/cocoa/Cocoa/projects/des_cluster/chains/data_vector_tests/1211-2310
+#      -> ${ROOTDIR}/projects/des_cluster/chains/data_vector_tests/1211-2310
+#   projects/des_cluster/chains/data_vector_tests/1211-2310 (or ./projects/...)
+#      -> ${ROOTDIR}/projects/des_cluster/chains/data_vector_tests/1211-2310
+#   /tmp/1211-2310 -> /tmp/1211-2310 (outside Cocoa: unchanged)
 display_run_path () {
   case "${1:?}" in
     "${ROOTDIR%/}"/projects/*)
@@ -222,6 +236,17 @@ display_run_path () {
 }
 
 # revision FOLDER: the git commit of FOLDER for summary.txt
+# The caller runs it inside $(...), PROJECT_COMMIT="$(revision DIR)",
+# and $(...) keeps all that the function prints on the output (stdout).
+# error() prints on the output too, so the >&2 after the { error ...; }
+# group sends that message to the error stream (stderr), which $(...)
+# does not keep and the terminal shows:
+#   git finds the commit -> 7337c5e... (all 40 characters) on stdout,
+#                           which becomes PROJECT_COMMIT
+#   git fails            -> the message on the screen, nothing on stdout,
+#                           status 1; the caller's || runs unset_all
+# $(...) runs the function in a subshell, so the cleanup of error()
+# stays in that subshell; that is why the caller runs unset_all itself.
 revision () {
   local COMMIT
 
@@ -286,6 +311,20 @@ set_launcher () {
 
   # The one-node six-rank allocation places three teams per socket.
   # Other layouts keep the requested threads within each NUMA domain.
+  #   - --bind-to core:overload-allowed: pin each rank to its cores. With
+  #     more ranks than cores, mpirun still pins them (cores are shared)
+  #     instead of stopping with an error.
+  #   - --report-bindings: print the cores of each rank into the step log.
+  #   - --rank-by slot: number the ranks 0, 1, 2, ... slot by slot.
+  #   - --map-by ppr:3:package:pe=15: 3 processes per package (a package
+  #     is one socket), each with 15 processing elements (pe), here 15
+  #     cores: the 6 x 15 layout of run_uofa.sbatch, 90 cores of the
+  #     96-core node.
+  #   - --map-by numa:pe=N: place the ranks on the NUMA domains of the
+  #     node (a NUMA domain is a group of cores with its own nearby
+  #     memory; a socket has one or more) and give each rank N cores,
+  #     all in one domain.
+  # The BIND_NONE case above and macOS add none of these options.
   MPIRUN="${MPIRUN} --bind-to core:overload-allowed"
   MPIRUN="${MPIRUN} --report-bindings"
   MPIRUN="${MPIRUN} --rank-by slot"
@@ -396,6 +435,15 @@ run_step () {
   shift 2
 
   # Capture the rank's CPUs before a script or pytest plug-in loads OpenMP.
+  # set -- WORDS replaces the arguments "$@" by WORDS. Here WORDS ends
+  # with the old "$@", so rank_entry.py goes in front of them; each rank
+  # starts rank_entry.py, which then runs the original script or module:
+  #   before: accuracy_run.py baseline
+  #   after:  rank_entry.py accuracy_run.py baseline
+  #   before: -m pytest -o addopts= ...
+  #   after:  rank_entry.py -m pytest -o addopts= ...
+  # (rank_entry.py is ${CORE_DIR}/shared_test_units/rank_entry.py, and
+  # the script names carry their folders too.)
   set -- "${CORE_DIR:?}/shared_test_units/rank_entry.py" "$@"
 
   # 2. %q quotes each argument, including a nested MPI launcher.
@@ -432,6 +480,15 @@ run_step () {
         "${STAGE_NUMBER}" "${NAME}" "${PROCESSES}"
 
   # Save all three statuses before another command replaces PIPESTATUS.
+  # PIPESTATUS holds one exit status per command of the last pipeline,
+  # in order: [0] the subshell (mpirun and the script), [1] tee, [2]
+  # run_output.py; $? alone would hold only [2]. When tee or
+  # run_output.py fails, the log or the screen copy is incomplete, so
+  # the step fails even when the script passed:
+  #   (0 0 0) -> STATUS 0
+  #   (1 0 0) -> STATUS 1: the script failed
+  #   (0 1 0) -> STATUS 1 and the warning "STEP OUTPUT": tee failed, for
+  #              example on a full disk
   RESULTS=("${PIPESTATUS[@]}")
   STATUS="${RESULTS[0]}"
   if [ "${RESULTS[1]}" != 0 ] || [ "${RESULTS[2]}" != 0 ]; then
@@ -468,6 +525,11 @@ run_step () {
         fail_script_msg "$(basename "${BASH_SOURCE[0]}")" "WRITE ${PROGRESS}"
         return 1
       }
+    # [ -t 1 ] is true when file descriptor 1 (the output) is a terminal.
+    # The colored banner goes only to a terminal that can show it:
+    #   source run_end_to_end.sh in a terminal       -> pbottom banner
+    #   the Slurm job (output in des_clusterAcc-<id>.out),
+    #   NO_COLOR set, or TERM=dumb                    -> "    DONE"
     if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
       pbottom ""
     else
@@ -492,6 +554,7 @@ begin_stage () {
     return 1
   fi
 
+  # [ -t 1 ]: a terminal, as in run_step: the banner there, text otherwise
   if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
     ptop2 "STAGE ${1}: ${2}"
   else
@@ -530,6 +593,16 @@ PYTHON="${ROOTDIR:?}/.local/bin/python"
 
 # An interactive Slurm allocation supplies the same count as run_uofa.sbatch.
 # Keep an explicit choice, for example COCOA_RANKS=4 on part of a node.
+# ${A-B}, without a colon, gives B only when A is unset; a set but empty
+# A stays empty, and the case below rejects it (${A:-B} would silently
+# replace it by B):
+#   COCOA_RANKS unset, SLURM_NTASKS=6  -> 6
+#   COCOA_RANKS unset, outside Slurm   -> 2
+#   COCOA_RANKS=4, SLURM_NTASKS=6      -> 4
+#   COCOA_RANKS=""                     -> "", stopped by the case below
+# The case patterns: '' is the empty word, 0* a word that starts with 0,
+# *[!0-9]* a word with a character that is not a digit. So 6 passes;
+# "", 0, 08, -1 and 2.5 stop the run.
 RANKS="${COCOA_RANKS-${SLURM_NTASKS-2}}"
 case "${RANKS}" in
   ''|0*|*[!0-9]*)

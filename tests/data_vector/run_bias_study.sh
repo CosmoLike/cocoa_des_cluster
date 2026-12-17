@@ -9,6 +9,15 @@ fi
 
 for LABEL in 2x2pt 3x2pt 2x2pt_tatt 3x2pt_tatt \
     4x2pt_N 6x2pt_N w0wa_6x2pt_N; do
+  # On resume, a finished step of this label is checked first against
+  # this run's settings, in a subshell ( ) with the step settings and
+  # its output saved in logs/bias_verify_<label>.log. When the check
+  # fails, printf appends the three lines "bias_check_<label> 0",
+  # "bias_fisher_<label> 0" and "bias_compare_<label> 0" to progress.txt
+  # (each %s takes the next word), so the three steps run again:
+  #   bias_compare finished -> --verify-results (the comparison too)
+  #   an earlier step only  -> --verify
+  #   no step finished      -> no check
   if step_done "bias_check_${LABEL}" || step_done "bias_fisher_${LABEL}" || \
       step_done "bias_compare_${LABEL}"; then
     BIAS_VERIFY_OPTION=--verify

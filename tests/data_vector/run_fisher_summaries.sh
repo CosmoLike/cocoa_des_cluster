@@ -1,7 +1,16 @@
 #!/bin/bash
 # Run-local LCDM Fisher references for optical and cluster vectors.
+# Sourced in stage 1 by run_numerical_accuracy.sh, with --with-fisher.
+# For each probe label, fisher_prepare_<label> (survey_fisher.py of
+# shared_test_units/) writes the label's case of accuracy_run.py as a
+# benchmark yaml, RUN/survey_fisher/<label>_benchmark.yaml; then
+# fisher_summary_lcdm_<label> computes its Fisher matrix into
+# RUN/survey_fisher/<label>/.
 
 if [ "${WITH_FISHER:?}" = 1 ]; then
+  # the run folder as an absolute path, with symbolic links resolved
+  # (pwd -P); $(...) runs the cd in a subshell, so this shell stays in
+  # Cocoa/
   RUN_ABS="$(cd "${RUN_DIR:?}" && pwd -P)" || return 1
   for LABEL in shear shear_tatt 3x2pt 3x2pt_tatt 4x2pt_N 6x2pt_N; do
     CONFIG="${RUN_ABS:?}/survey_fisher/${LABEL}_benchmark.yaml"
@@ -12,6 +21,11 @@ if [ "${WITH_FISHER:?}" = 1 ]; then
       --case "${LABEL}" \
       --output "${CONFIG}" \
       || { error "STEP FAILED: fisher_prepare_${LABEL}"; return 1; }
+    # ${LABEL%%_*}: LABEL without its longest ending that starts with _,
+    # that is, the text before the first _:
+    #   shear_tatt -> shear     3x2pt -> 3x2pt     4x2pt_N -> 4x2pt
+    # The optical probes use survey_fisher_optical.py; the cluster probes
+    # (4x2pt_N, 6x2pt_N) use check_fom_convergence.py.
     if [ "${LABEL%%_*}" = shear ] || [ "${LABEL%%_*}" = 3x2pt ]; then
       DRIVER="${DATA_VECTOR_DIR:?}/survey_fisher_optical.py"
     else

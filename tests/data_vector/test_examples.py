@@ -1,4 +1,25 @@
-"""Likelihood predictions for the frozen example configurations."""
+"""Check the frozen cluster and galaxy likelihood examples.
+
+Each class evaluates one frozen example (tests/frozen/): 4×2pt + N and
+6×2pt + N with NLA only (the cluster lensing code carries no TATT), and
+cosmic shear, 3×2pt and 2×2pt with NLA and with TATT. It runs two checks
+per model:
+
+  - chi2 test: the chi2 at the frozen fiducial must lie within
+    CHI2_TOLERANCE (0.2) of the stored reference chi2;
+  - race test: the fiducial evaluated fresh and as the 10th of 10
+    cosmologies in one process must agree within RACE_TOLERANCE (1e-4).
+
+Why: the chi2 test catches a change of the code or of the inputs that
+moves the likelihood; the race test catches state that one evaluation
+leaves for the next, such as a cache that is not rebuilt or a race
+between OpenMP threads. A failure prints both chi2 values and the
+tolerance.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest ./projects/des_cluster/tests/data_vector/test_examples.py
+"""
 
 import os
 
@@ -84,7 +105,9 @@ import cocoa_test_utils as u
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
-# methods and the printed reports; the label opens every report line.
+# methods and the printed reports; the label opens every report line, up
+# to the IA model: the factory appends ", NLA)" or ", TATT)", which closes
+# the parenthesis.
 TestExample1Combo4x2ptN = u.example_suite(
     u,
     name="TestExample1Combo4x2ptN",
@@ -168,7 +191,9 @@ TestExample1Combo4x2ptN = u.example_suite(
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
-# methods and the printed reports; the label opens every report line.
+# methods and the printed reports; the label opens every report line, up
+# to the IA model: the factory appends ", NLA)" or ", TATT)", which closes
+# the parenthesis.
 TestExample2Combo6x2ptN = u.example_suite(
     u,
     name="TestExample2Combo6x2ptN",
@@ -260,7 +285,9 @@ TestExample2Combo6x2ptN = u.example_suite(
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
-# methods and the printed reports; the label opens every report line.
+# methods and the printed reports; the label opens every report line, up
+# to the IA model: the factory appends ", NLA)" or ", TATT)", which closes
+# the parenthesis.
 TestExample3CosmicShear = u.example_suite(
     u,
     name="TestExample3CosmicShear",
@@ -352,7 +379,9 @@ TestExample3CosmicShear = u.example_suite(
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
-# methods and the printed reports; the label opens every report line.
+# methods and the printed reports; the label opens every report line, up
+# to the IA model: the factory appends ", NLA)" or ", TATT)", which closes
+# the parenthesis.
 TestExample4ThreeXTwo = u.example_suite(
     u,
     name="TestExample4ThreeXTwo",
@@ -446,7 +475,9 @@ TestExample4ThreeXTwo = u.example_suite(
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
-# methods and the printed reports; the label opens every report line.
+# methods and the printed reports; the label opens every report line, up
+# to the IA model: the factory appends ", NLA)" or ", TATT)", which closes
+# the parenthesis.
 TestExample4TwoXTwo = u.example_suite(
     u,
     name="TestExample4TwoXTwo",
