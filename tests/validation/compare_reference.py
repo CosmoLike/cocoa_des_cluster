@@ -380,17 +380,22 @@ def likelihood_grids(accuracyboost):
     Returns:
       (z1, z2, log10k): numpy arrays of the three grids.
     """
+    # Distance and growth need a uniform grid through the galaxy kernels.
+    # Scale the interval count with redshift to preserve the low-z spacing.
+    # The other two blocks cover the high-z tail and recombination.
     tmp = int(1000 + 250 * accuracyboost)
+    intervals_per_three = max(100, int(0.80 * tmp))
+    dense_intervals = int(np.ceil(5.0 * intervals_per_three / 3.0))
     z1 = np.concatenate(
         (
             np.linspace(
                 0.0,
-                3.0,
-                max(100, int(0.80 * tmp)),
+                5.0,
+                dense_intervals,
                 endpoint=False,
             ),
             np.linspace(
-                3.0,
+                5.0,
                 50.1,
                 max(100, int(0.40 * tmp)),
                 endpoint=False,
