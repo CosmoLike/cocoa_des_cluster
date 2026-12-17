@@ -8,44 +8,44 @@ their presence here does not change the numerical conclusions in the guide.
 
 ## Figures shown in the guide
 
-### CFASTPT versus Python FAST-PT prediction distances at 30 DES cluster TATT points for MCMC and raised controls
+### Figure 1. CFASTPT versus Python FAST-PT prediction distances at 30 DES cluster TATT points for MCMC and raised controls
 
 <img src="figures/fastpt_grid_comparison.png" width="700" alt="CFASTPT versus Python FAST-PT prediction distances at 30 DES cluster TATT points for MCMC and raised controls">
 
 
-### DES cluster 6×2pt+N and 4×2pt+N native integration accuracy in matching LSST Y1 panel layouts
+### Figure 2. DES cluster 6×2pt+N and 4×2pt+N native integration distances at broad and CPL Fisher-focused points in matching LSST Y1 panel layouts
 
-<img src="figures/cluster_native_lsst_layout.png" width="700" alt="DES cluster 6×2pt+N and 4×2pt+N native integration accuracy at broad and CPL Fisher-focused points">
+<img src="figures/cluster_native_lsst_layout.png" width="700" alt="DES cluster 6×2pt+N and 4×2pt+N native integration distances at broad and CPL Fisher-focused points in matching LSST Y1 panel layouts">
 
 
-### DES Cluster 4×2pt+N and 6×2pt+N native integration accuracy and evaluation time across 23 candidate settings
+### Figure 3. DES Cluster 4×2pt+N and 6×2pt+N native integration accuracy and evaluation time across 23 candidate settings
 
 <img src="figures/native_integration_candidates.png" width="700" alt="DES Cluster 4×2pt+N and 6×2pt+N native integration accuracy and evaluation time across 23 candidate settings">
 
 [PDF version](figures/native_integration_candidates.pdf)
 
 
-### DES Cluster 6×2pt+N broad point 44: prediction distance against the validated level-10 local-×4 reference and complete-model and CosmoLike timing for each numerical setting
+### Figure 4. DES Cluster 6×2pt+N broad point with the highest clustering-amplitude ratio: prediction distance against the validated level-10 local-×4 reference and total and CosmoLike timing for each numerical setting
 
-<img src="figures/accuracy_diagnostic/accuracy_cost.png" width="700" alt="DES Cluster 6×2pt+N broad point 44: prediction distance against the validated level-10 local-×4 reference and complete-model and CosmoLike timing for each numerical setting">
+<img src="figures/accuracy_diagnostic/accuracy_cost.png" width="700" alt="DES Cluster 6×2pt+N broad point with the highest clustering-amplitude ratio: prediction distance against the validated level-10 local-×4 reference and total and CosmoLike timing for each numerical setting">
 
 
-### DES Cluster optical NLA 3×2pt prediction distance at 50 prior draws
+### Figure 5. DES Cluster optical NLA 3×2pt prediction distance at 50 prior draws
 
 <img src="figures/accuracy_nmodels_example4_seed137.png" width="700" alt="DES Cluster optical NLA 3×2pt prediction distance at 50 prior draws">
 
 
-### DES Cluster optical cosmic-shear response to reading redshifts at sample points instead of bin edges
+### Figure 6. DES Cluster optical cosmic-shear response to reading redshifts at sample points instead of bin edges
 
 <img src="figures/photoz_zmid_dxi.png" width="700" alt="DES Cluster optical cosmic-shear response to reading redshifts at sample points instead of bin edges">
 
 
-### DES Cluster optical cosmic-shear response to linear and Steffen interpolation instead of cubic splines
+### Figure 7. DES Cluster optical cosmic-shear response to linear and Steffen interpolation instead of cubic splines
 
 <img src="figures/photoz_interp_dxi.png" width="700" alt="DES Cluster optical cosmic-shear response to linear and Steffen interpolation instead of cubic splines">
 
 
-### DES cluster EMUL2 versus CAMB distances on broad and Fisher-focused 4×2pt+N points
+### Figure 8. DES cluster EMUL2 versus CAMB distances on broad and Fisher-focused 4×2pt+N points
 
 <img src="figures/emulator_precision_w0wa.png" width="700" alt="DES cluster EMUL2 versus CAMB distances on broad and Fisher-focused 4×2pt+N points">
 
