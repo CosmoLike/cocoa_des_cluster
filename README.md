@@ -948,7 +948,7 @@ and
     python ./projects/des_cluster/scripts/make_synthetic_data.py --threads 3
 
 > [!NOTE]
-> A change to the data vector, the n(z), the covariance, the examples, or the likelihood defaults also requires refreshing the snapshot of the unit tests (see [tests/data_vector/README.md](tests/data_vector/README.md#refreeze)).
+> The frozen regression checks of the unit tests read their own copy of the data vector, the n(z), the covariance, the examples and the likelihood defaults, the snapshot in `tests/frozen/`, so a change to these files does not reach them. The data-vector guide's [FAQ: What does this project's snapshot hold?](tests/data_vector/README.md#frozen_copy) lists what the snapshot holds.
 
 # Unit tests and validation tools <a name="des_cluster_unit_tests"></a>
 

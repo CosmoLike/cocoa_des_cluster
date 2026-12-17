@@ -106,9 +106,10 @@ asserted regressions from advisory accuracy reports.
 
 Frozen configurations and inputs are protected by `manifest_sha256.json`.
 Do not regenerate references to silence an unexplained failure. The
-[data-vector guide](data_vector/README.md#refreeze) documents the deliberate
-reference-update procedure and its limits; the covariance sector stores no
-reference values.
+`frozen/` snapshot holds the configurations, data and reference values
+of the data-vector tests; the data-vector guide's
+[FAQ: What does this project's snapshot hold?](data_vector/README.md#frozen_copy)
+lists its files. The covariance tests store no reference values.
 
 ## Checking the hybrid examples <a name="hybrid_example_checks"></a>
 
