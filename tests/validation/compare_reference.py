@@ -49,7 +49,7 @@ What it does
                  |sigma - 1| <= 1e-3, so ln P_NL has ~1e-3 node-to-node
                  noise in z that any two z samplings resolve differently).
      production  The C side gets the tables on the likelihood grids
-                 (z_interp_2D, log10k_interp_2D, 140 x 1500 nodes at
+                 (z_interp_2D, log10k_interp_2D, 210 x 1500 nodes at
                  accuracyboost 1), the reference a cubic spline in z: the
                  whole-pipeline number (inputs included).
      diagnostic  = matched, but deliberately truncating the reference's
@@ -190,7 +190,7 @@ NUISANCE_POINT = dict(
         -0.006,
     ],
 )
-REFERENCE_EXPORT_VERSION = 2          # bump when build_reference changes (cache key)
+REFERENCE_EXPORT_VERSION = 3          # bump when build_reference changes (cache key)
 
 
 # ============================================================================
@@ -413,12 +413,12 @@ def likelihood_grids(accuracyboost):
         (
             np.linspace(
                 0,
-                3.0,
-                105 * m,
+                5.0,
+                175 * m,
                 endpoint=False,
             ),
             np.linspace(
-                3.0,
+                5.0,
                 49.99,
                 34 * m + 1,
             ),
