@@ -1257,8 +1257,20 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       py::arg("SEL").none(false)
     );
 
+  static const auto joint_layout = []() {
+    using namespace cosmolike_interface;
+    DataVectorLayout layout(Space::real, "init_data_cluster");
+    append_3x2pt_blocks(layout, Space::real);
+    append_cluster_blocks(layout);
+    return layout;
+  };
+
   m.def("init_data_cluster",
-      &cosmolike_interface::init_data_cluster,
+      [](std::string cov, std::string mask, std::string data) {
+        using namespace cosmolike_interface;
+        check_cluster_state("init_data_cluster");
+        IP::get_instance().set(joint_layout(), mask, data, cov);
+      },
       "Load covariance matrix, mask (vec of 0/1s) and data vector of the "
       "joint vector ss, gs, gg, cg, N, cc, cs (cs in Y space when "
       "ytransform = 1)",
@@ -1271,21 +1283,13 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   // CLUSTERS: JOINT DATA VECTOR
   // --------------------------------------------------------------------
   m.def("compute_data_vector_cluster_sizes",
-      []()->std::vector<int> {
-        using namespace cosmolike_interface;
-        return arma::conv_to<std::vector<int>>::from(
-          compute_data_vector_cluster_sizes());
-      },
+      []() { return joint_layout().sizes(); },
       "Block sizes of the joint vector (ss, gs, gg, cg, N, cc, cs)",
       py::return_value_policy::move
     );
 
   m.def("compute_data_vector_cluster_starts",
-      []()->std::vector<int> {
-        using namespace cosmolike_interface;
-        return arma::conv_to<std::vector<int>>::from(
-          compute_data_vector_cluster_starts());
-      },
+      []() { return joint_layout().starts(); },
       "Block starts of the joint vector (ss, gs, gg, cg, N, cc, cs)",
       py::return_value_policy::move
     );
@@ -1293,8 +1297,13 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("compute_data_vector_cluster_masked",
       []()->std::vector<double> {
         using namespace cosmolike_interface;
-        return arma::conv_to<std::vector<double>>::from(
-          compute_data_vector_cluster_masked());
+        const auto layout = joint_layout();
+        auto dv = IP::get_instance().prediction(layout);
+        fill_3x2pt_blocks(dv, layout, Space::real);
+        fill_cluster_blocks(dv, layout);
+        calibrate_3x2pt_blocks(dv, layout);
+        calibrate_cluster_blocks(dv, layout);
+        return arma::conv_to<std::vector<double>>::from(dv);
       },
       "Compute the joint theoretical data vector. Masked dimensions are "
       "filled w/ zeros",
@@ -1307,8 +1316,8 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       // non-contiguous view, which carma cannot borrow)
       [](std::vector<double> datavector) {
         using namespace cosmolike_interface;
-        return IPCluster::get_instance().get_chi2(
-          arma::conv_to<arma::Col<double>>::from(datavector));
+        return IP::get_instance().get_chi2(
+          arma::conv_to<arma::Col<double>>::from(datavector), joint_layout());
       },
       "Compute $\\chi^2$ of the joint vector given a theory data vector input",
       py::arg("datavector").none(false)
@@ -1331,7 +1340,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("get_mask_cluster",
       []()->std::vector<int> {
         using namespace cosmolike_interface;
-        arma::Col<int> res = IPCluster::get_instance().get_mask();
+        arma::Col<int> res = IP::get_instance().get_mask();
         return arma::conv_to<std::vector<int>>::from(res);
       },
       "Get the mask of the joint vector",
@@ -1341,7 +1350,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("get_dv_masked_cluster",
       []()->std::vector<double> {
         using namespace cosmolike_interface;
-        arma::Col<double> res = IPCluster::get_instance().get_dv_masked();
+        arma::Col<double> res = IP::get_instance().get_dv_masked();
         return arma::conv_to<std::vector<double>>::from(res);
       },
       "Get the masked data vector of the joint vector",
@@ -1351,7 +1360,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("get_cov_masked_cluster",
       []()->arma::Mat<double> {
         using namespace cosmolike_interface;
-        return IPCluster::get_instance().get_cov_masked();
+        return IP::get_instance().get_cov_masked();
       },
       "Get the masked covariance of the joint vector",
       py::return_value_policy::move
@@ -1360,7 +1369,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("get_inv_cov_masked_cluster",
       []()->arma::Mat<double> {
         using namespace cosmolike_interface;
-        return IPCluster::get_instance().get_inv_cov_masked();
+        return IP::get_instance().get_inv_cov_masked();
       },
       "Get the inverse masked covariance of the joint vector (inverted on "
       "the unmasked entries)",
