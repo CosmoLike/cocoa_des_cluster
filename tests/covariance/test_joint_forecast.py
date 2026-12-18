@@ -288,7 +288,7 @@ def test_joint_forecast_threads_localization_and_archive(tmp_path):
 #      an independent sum: spherical Bessel functions from scipy on the
 #      Gauss-Legendre nodes of the Limber snapshot, Simpson in ln k, the
 #      cluster window built from the catalog readers (phi_cluster,
-#      ncl_richness, bcl_richness) as survey_cluster.selected_windows does.
+#      ncl_richness, bcl_richness) as forecast_cluster.selected_windows does.
 #   2. The galaxy and source rows without RSD equal the correction of the
 #      galaxy forecast path (covariance_limber_spectra with nonlimber_lmax,
 #      apply_nonlimber_cov) to round-off: inserting the clusters leaves the

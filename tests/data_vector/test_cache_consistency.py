@@ -577,8 +577,8 @@ class TestCacheConsistency(unittest.TestCase):
         """Rebuild the block slices and the per-entry rescale factors.
 
         The row orders are those of the block fillers in
-        cosmolike_core/cosmolike/generic_interface_cluster.cpp: ss [xi+
-        pairs, xi- pairs], gs [lens-source pair], gg [lens bin], cg
+        cosmolike_core/cosmolike/cluster_data_vector/generic_interface_cluster.cpp:
+        ss [xi+ pairs, xi- pairs], gs [lens-source pair], gg [lens bin], cg
         [cluster-lens pair][richness], N [cluster bin][richness], cc
         [cluster bin][richness pair], cs [cluster-source pair]
         [richness], each row ntheta long except the counts. Every block

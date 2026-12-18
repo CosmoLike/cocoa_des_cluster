@@ -416,7 +416,7 @@ The [data-vector test guide](../tests/data_vector/README.md) explains them.
 | [EXAMPLE_EVALUATE_COVARIANCE.yaml](../EXAMPLE_EVALUATE_COVARIANCE.yaml) | The CLI's evaluate YAML: cosmology, CAMB settings, `covariance` block and output path. |
 | [default.yaml](default.yaml) | Accuracy baseline that the evaluate YAML and `survey.configuration` override. |
 | [des_cluster_covariance.py](des_cluster_covariance.py) | Specify survey inputs, initialize this project's interface and call the shared calculation. |
-| [des_cluster_joint_covariance.py](des_cluster_joint_covariance.py) | Add the cluster bins, richness relation, cluster–galaxy lens pairing and Y convention; the shared `survey_cluster.py` fixes the joint row order. |
+| [des_cluster_joint_covariance.py](des_cluster_joint_covariance.py) | Add the cluster bins, richness relation, cluster–galaxy lens pairing and Y convention; the shared `forecast_cluster.py` fixes the joint row order. |
 | Shared covariance package (`cosmolike_notebook_utils/covariance/README.md` in the CosmoLike core) | Reuse integration preparation, Gaussian assembly, halo inputs, accuracy settings and diagnostics. |
 | Shared plotting script (`cosmolike_notebook_utils/plot_covariances.py` in the CosmoLike core) | Plot covariance arrays from any project. |
 | Covariance C files (`cosmolike/covariances/README.md` in the CosmoLike core) | Read the physics and each compiled component's role. |

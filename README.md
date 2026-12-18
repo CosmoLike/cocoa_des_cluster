@@ -1031,7 +1031,7 @@ The port is complete for the model described above: the two likelihoods run, the
 - **The Y1 switches are not validated end to end.** The options that reproduce the DES Y1 choices (`cluster_selection_model: 1`, `cluster_ytransform: 0`, and the magnification and intrinsic-alignment switches) exist, but only the defaults have been validated.
 - **No parameter-recovery chain.** No MCMC recovers the input parameters from the synthetic data, and no independent review checks the model against the paper.
 - **Thread scaling.** Going from 4 to 8 threads gains only a factor of 1.4 on 6x2pt + N; the cause has not been measured. Two optimizations of the cluster tables are left (the one-halo table, and the $w_{cc}$ and $w_{cg}$ spectra tables).
-- **No response functions for the cluster blocks.** The data-vector plotting functions of `cosmolike_notebook_utils` have a cluster version (`plot_datavectors_cluster.py`); the response helpers (`plot_response.py`) do not.
+- **No response functions for the cluster blocks.** The data-vector plotting functions of `cosmolike_notebook_utils` have a cluster version (`plot_datavectors_cluster.py`); the response helper (`plot_response_function` in `plot_diagnostics.py`) does not.
 
 # Computing covariances <a name="computing_covariances"></a>
 

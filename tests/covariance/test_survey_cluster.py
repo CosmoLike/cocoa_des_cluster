@@ -1,6 +1,6 @@
 """Test joint row ordering, count normalization and streamed cross spectra.
 
-The helpers under test (cosmolike_notebook_utils/covariance/survey_cluster.py)
+The helpers under test (cosmolike_notebook_utils/covariance/forecast_cluster.py)
 prepare the joint 6x2pt + N forecast: observable_layout numbers every
 measured row of the joint vector (ss, gs, gg, cg, N, cc, cs) and finds
 where the counts sit; selected_windows turns the cluster selection and

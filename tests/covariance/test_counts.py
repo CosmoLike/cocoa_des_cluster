@@ -1,7 +1,7 @@
 """Check covariance of cluster counts with counts, matter and two-point observables.
 
 The function under test, count_statistics of
-cosmolike_notebook_utils/covariance/counts_cluster.py, integrates supplied
+cosmolike_notebook_utils/covariance/forecast_cluster.py, integrates supplied
 radial "shells" of a cluster sample. For count bin i at transverse
 comoving distance f_K, with survey solid angle Omega:
 
@@ -385,7 +385,7 @@ def test_zero_response_and_validation():
 # Non-SSC count-matter projection: area cancellation, units and pair factors.
 #
 # The function under test, count_matter_cross of
-# cosmolike_notebook_utils/covariance/counts_cluster.py, computes the part of
+# cosmolike_notebook_utils/covariance/forecast_cluster.py, computes the part of
 # the covariance between a cluster count N_i and a projected matter spectrum
 # C_AB that does not come from super-survey modes (Schaan, Takada & Spergel
 # 2014, arXiv:1406.3330, Eq. 35):
