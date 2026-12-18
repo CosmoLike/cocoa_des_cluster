@@ -187,7 +187,7 @@ class TestNativeLikelihood(unittest.TestCase):
 
 
 # Both cluster surveys use the same native array and measurement checks.
-TestClusterInput = build_cluster_input_tests(ci=ci)
+TestClusterInput = build_cluster_input_tests(ci=ci, test_file=__file__)
 
 
 if "__main__" == __name__:
