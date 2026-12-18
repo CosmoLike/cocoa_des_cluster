@@ -114,15 +114,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       py::arg("field") = 0
     );
 
-  // accuracy_boost multiplies the sizes of the interpolation tables.
-  // integration_accuracy is the global integration level, an integer in
-  // [-126, 126] whose magnitude selects the fixed-order quadrature rules.
-  // Each integration_accuracy_<xy> multiplies the radial integration
-  // nodes of one angular spectrum C_xy only (ss cosmic shear, gs
-  // galaxy-galaxy lensing, gg galaxy clustering, gk/ks/kk the CMB-lensing
-  // crosses, cg/cc/cs the cluster spectra); integration_accuracy_n does
-  // the same for the cluster counts. Every multiplier defaults to 1 and
-  // must be finite and positive; the core stops the process otherwise.
+  // accuracy_boost scales the interpolation tables. The magnitude of
+  // integration_accuracy selects the quadrature level. Each factor
+  // multiplies the node count for one probe and defaults to one.
+  // ss measures shear, gs galaxy-galaxy lensing and gg clustering.
+  // cg, cc and cs control cluster correlations and n controls counts.
   m.def("init_accuracy_boost",
       [](double accuracy_boost, int integration_accuracy,
          double integration_accuracy_ss, double integration_accuracy_gs,
