@@ -29,6 +29,8 @@ sys.path.insert(0, str(PROJECT / "tests"))
 sys.path.insert(0, str(Path(os.environ.get(
     "COCOA_TEST_INTERFACE_DIR", PROJECT / "interface"))))
 import cocoa_test_utils as u
+import cosmolike_des_cluster_interface as ci
+from shared_test_units.small_suites import build_cluster_input_tests
 
 
 def _case(
@@ -182,6 +184,10 @@ class TestNativeLikelihood(unittest.TestCase):
           None. The child process checks all three input representations.
         """
         _case(example=2)
+
+
+# Both cluster surveys use the same native array and measurement checks.
+TestClusterInput = build_cluster_input_tests(ci=ci)
 
 
 if "__main__" == __name__:
