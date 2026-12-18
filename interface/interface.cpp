@@ -334,14 +334,8 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("initial_setup",
-      []() {
-        // the cluster state lives outside the core structs: a second
-        // model in one process must not inherit the first one's
-        cosmolike_interface::initial_setup();
-        cosmolike_interface::reset_cluster();
-      },
-      "Initialize Cosmolike Variables (galaxy and cluster) to their "
-      "Default Values"
+      &cosmolike_interface::initial_setup,
+      "Initialize the galaxy and cluster state to its defaults"
     );
 
   m.def("init_redshift_distributions_from_files",
@@ -1139,7 +1133,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   // --------------------------------------------------------------------
   // --------------------------------------------------------------------
   // Order of the init chain (see _cosmolike_prototype_base.py):
-  //   initial_setup -> reset_cluster -> init_probes_cluster -> binning
+  //   initial_setup -> init_probes_cluster -> binning
   //   -> accuracy -> n(z) + init_ntomo_powerspectra -> init_survey_parameters
   //   -> init_cluster_model -> init_cluster_hmf_alpha_mode
   //   -> init_cluster_adopt_limber -> init_cluster_richness_bins
@@ -1147,8 +1141,8 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("reset_cluster",
       &cosmolike_interface::reset_cluster,
       "Reset the cluster struct to its defaults (Y6 model), draw fresh cluster "
-      "cache keys and clear the cluster mask/data/covariance; call after "
-      "initial_setup"
+      "cache keys and clear the cluster mask/data/covariance. "
+      "Called automatically by initial_setup."
     );
 
   m.def("init_probes_cluster",
@@ -1172,7 +1166,8 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       "Cluster model choices: mor_model (0 = lognormal), kernel_mode "
       "(0 = volume, 1 = abundance weighted), selection_model (0 = none, "
       "1 = Y1 mass dependent, 2 = Y6 scale dependent), ytransform (0/1), "
-      "include_ia (0/1), magnification C_c (-2 in the paper, 0 = off)",
+      "include_ia (0 = off, 1 = matching NLA, 2 = A1 only with optical TATT), "
+      "magnification C_c (-2 in the paper, 0 = off)",
       py::arg("mor_model").none(false).noconvert(),
       py::arg("kernel_mode").none(false).noconvert(),
       py::arg("selection_model").none(false).noconvert(),
@@ -1320,8 +1315,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
           arma::conv_to<arma::Col<double>>::from(datavector));
       },
       "Compute $\\chi^2$ of the joint vector given a theory data vector input",
-      py::arg("datavector").none(false),
-      py::return_value_policy::move
+      py::arg("datavector").none(false)
     );
 
   m.def("get_cluster_ytransform_matrix",
@@ -1678,7 +1672,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       ),
       "Compute cluster lensing (fourier - limber) at a single richness and"
       " tomographic bin and ell value (exact quadrature, no table)",
-      py::arg("l").none(false).noconvert(),
+      py::arg("l").none(false),
       py::arg("nl").none(false).noconvert(),
       py::arg("ni").none(false).noconvert(),
       py::arg("ns").none(false).noconvert()
@@ -1701,7 +1695,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       ),
       "Compute cluster clustering (fourier - limber) at a single richness"
       " pair, cluster z bin and ell value (exact quadrature, no table)",
-      py::arg("l").none(false).noconvert(),
+      py::arg("l").none(false),
       py::arg("nl1").none(false).noconvert(),
       py::arg("nl2").none(false).noconvert(),
       py::arg("ni").none(false).noconvert()
@@ -1725,7 +1719,7 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       "Compute cluster x galaxy clustering (fourier - limber) at a single"
       " richness and tomographic bin and ell value (exact quadrature, no"
       " table)",
-      py::arg("l").none(false).noconvert(),
+      py::arg("l").none(false),
       py::arg("nl").none(false).noconvert(),
       py::arg("ni").none(false).noconvert(),
       py::arg("ng").none(false).noconvert()
