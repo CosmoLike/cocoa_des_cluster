@@ -43,7 +43,7 @@ sys.path.insert(0, str(project.parents[1]/'external_modules/code/cosmolike_core'
 import cosmolike_des_cluster_interface as ci
 import des_cluster_covariance as galaxy
 import des_cluster_joint_covariance as joint
-from cosmolike_notebook_utils.covariance.geometry import (
+from cosmolike_notebook_utils.covariance.kernels import (
     cap_mask, correlation_pair_area, footprint_area, footprint_mask,
     load_mask_cl, mask_area,
 )

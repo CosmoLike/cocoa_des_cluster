@@ -29,7 +29,7 @@ import cosmolike_des_cluster_interface as ci
 import des_cluster_joint_covariance as survey
 from shared_test_units import assert_aborts
 from cosmolike_notebook_utils.covariance.forecast_cluster import save_forecast
-from cosmolike_notebook_utils.covariance.transform_cluster import localize_covariance
+from cosmolike_notebook_utils.covariance.forecast_cluster import localize_covariance
 from scipy.integrate import simpson
 from scipy.special import spherical_jn
 
@@ -127,11 +127,15 @@ def test_joint_forecast_threads_localization_and_archive(tmp_path):
             'nwindow': 1025,
         },
     )
+    # Notebook users can provide angular edges as lists as well as arrays.
+    settings['theta_edges_arcmin'] = settings['theta_edges_arcmin'].tolist()
     survey.initialize(interface=ci, settings=settings)
     baseline = None
     for threads in (1, 8):
         ci.set_omp_threads(n=threads)
         result = survey.compute(interface=ci, settings=settings)
+        edges = np.asarray(settings["theta_edges_arcmin"])
+        np.testing.assert_array_equal(result["coordinate"], np.sqrt(edges[:-1]*edges[1:]))
         production = survey.compute(
             interface=ci,
             settings=settings,

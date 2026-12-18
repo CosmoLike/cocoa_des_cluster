@@ -45,9 +45,9 @@ sys.path.insert(0, str(project.parents[1]/"external_modules/code/cosmolike_core"
 sys.path.insert(0, str(project/"interface"))
 
 import cosmolike_des_cluster_interface as ci
-from cosmolike_notebook_utils.covariance.counts_cluster import count_statistics
+from cosmolike_notebook_utils.covariance.forecast_cluster import count_statistics
 from scipy.stats import poisson
-from cosmolike_notebook_utils.covariance.counts_cluster import count_matter_cross
+from cosmolike_notebook_utils.covariance.forecast_cluster import count_matter_cross
 
 
 def shell_inputs(nnode=9):

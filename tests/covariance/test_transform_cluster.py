@@ -35,7 +35,7 @@ project = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(project/'interface'))
 sys.path.insert(0, str(project.parents[1]/'external_modules/code/cosmolike_core'))
 import cosmolike_des_cluster_interface as ci
-from cosmolike_notebook_utils.covariance.transform_cluster import localize_covariance
+from cosmolike_notebook_utils.covariance.forecast_cluster import localize_covariance
 
 
 def angular_operator(ntheta):

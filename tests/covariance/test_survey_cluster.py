@@ -32,7 +32,7 @@ import cosmolike_des_cluster_interface as ci
 if not ci.has_covariance:
     pytest.skip("Covariance generation is disabled", allow_module_level=True)
 
-from cosmolike_notebook_utils.covariance.survey_cluster import (
+from cosmolike_notebook_utils.covariance.forecast_cluster import (
     all_pairs_spectra,
     observable_layout,
     selected_windows,

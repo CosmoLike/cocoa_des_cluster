@@ -14,7 +14,7 @@ import sys
 from getdist import IniFile
 import numpy as np
 
-from cosmolike_notebook_utils.covariance.survey_cluster import observable_layout
+from cosmolike_notebook_utils.covariance.forecast_cluster import observable_layout
 
 # This file is under tests/covariance: parents[2] is the project.
 # PROJECT.parents[1] is Cocoa, which contains the shared core.

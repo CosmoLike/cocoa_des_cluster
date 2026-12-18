@@ -18,7 +18,7 @@ PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT.parents[1] / "external_modules/code/cosmolike_core"))
 sys.path.insert(0, str(PROJECT / "covariance"))
 
-from cosmolike_notebook_utils.covariance.accuracy import covariance_accuracy
+from cosmolike_notebook_utils.covariance.kernels import covariance_accuracy
 from shared_test_units.covariance_fom_and_checks import _resolve
 
 
