@@ -813,6 +813,7 @@ if begin_stage 0 "checks"; then
     "${CORE_DIR:?}/shared_test_units/tests/test_workers_and_distribution.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_emulator_and_native.py" \
     "${CORE_DIR:?}/shared_test_units/tests/test_survey_pipeline.py" \
+    "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_cluster_shear_reference_ladder" \
     "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_tatt_fisher_centers" \
     "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_optical_point_masses" \
     "${CORE_DIR:?}/shared_test_units/tests/test_reference_and_output.py" \

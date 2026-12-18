@@ -186,6 +186,7 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   -q \
   "${CORE_DIR:?}/shared_test_units/tests/test_fisher_and_nonlimber.py" \
   "${CORE_DIR:?}"/shared_test_units/tests/test_survey_*.py \
+  "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_cluster_shear_reference_ladder" \
   "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_tatt_fisher_centers" \
   "${DATA_VECTOR_DIR:?}/test_accuracy_controls.py::test_optical_point_masses"
 

@@ -20,7 +20,8 @@ from shared_test_units.survey_driver import Case, main
 
 
 CASES = {
-    # Broad TATT points can need the ×16 versus ×32 shear comparison.
+    # A steep alignment tilt can require the ×16 versus ×32 shear comparison
+    # in both optical and joint cluster predictions.
     # The shared selector uses it only if ×4 versus ×8 fails for the bank.
     "shear": Case(
         example=3,
@@ -51,12 +52,14 @@ CASES = {
     "6x2pt_N": Case(
         example=2,
         probe="combo_6x2pt_N",
+        extend_shear_quadrature=True,
         reference="w0wa",
         sampler=2,
     ),
     "w0wa_6x2pt_N": Case(
         example=5,
         probe="combo_6x2pt_N",
+        extend_shear_quadrature=True,
         reference="w0wa",
         sampler=5,
         lcdm="6x2pt_N",

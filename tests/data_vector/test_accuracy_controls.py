@@ -20,6 +20,19 @@ import cocoa_test_utils as settings
 from shared_test_units.worker_process import run_worker
 
 
+def test_cluster_shear_reference_ladder():
+    """Keep the extended shear convergence pair in both joint cluster cases."""
+    from accuracy_run import CASES
+    from shared_test_units.survey_points_and_blocks import SHEAR_GRID, grid_levels
+
+    assert SHEAR_GRID == (2, 4, 8, 16, 32)
+    for label in ("6x2pt_N", "w0wa_6x2pt_N"):
+        case = CASES[label]
+        assert "ss" in case.active
+        assert case.extend_shear_quadrature, label
+        assert grid_levels("integration_accuracy_ss", len(SHEAR_GRID)) == SHEAR_GRID
+
+
 def test_tatt_fisher_centers():
     """Keep sampled TATT coordinates inside their priors for both stencil ends."""
     from accuracy_run import CASES, PROJECT
