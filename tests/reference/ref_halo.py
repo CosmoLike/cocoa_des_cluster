@@ -1,7 +1,7 @@
 """Halo-model ingredients of the DES cluster reference: the halo mass
 function, the linear halo bias, the variance sigma(M, z), the NFW
 concentration and the NFW profile, with the conventions of cosmolike's
-halo.c (cosmolike_core/cosmolike/halo.c) but an independent
+halo.c (cosmolike_core/cosmolike/halo_model/halo.c) but an independent
 implementation (no C code structure is copied).
 
 ref_cluster weights these per-halo quantities with the probability that
