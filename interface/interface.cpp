@@ -359,7 +359,10 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("initial_setup",
-      &cosmolike_interface::initial_setup,
+      []() {
+        cosmolike_interface::initial_setup();
+        cosmolike_interface::reset_cluster();
+      },
       "Initialize the galaxy and cluster state to its defaults"
     );
 
