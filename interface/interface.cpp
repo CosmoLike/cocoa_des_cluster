@@ -1359,8 +1359,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 
   m.def("get_mask_cluster",
       []()->std::vector<int> {
-        using namespace cosmolike_interface;
-        arma::Col<int> res = IP::get_instance().get_mask();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_cluster" != measurement.layout().init_name) {
+          return {};
+        }
+        arma::Col<int> res = measurement.get_mask();
         return arma::conv_to<std::vector<int>>::from(res);
       },
       "Get the mask of the joint vector",
@@ -1369,8 +1372,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 
   m.def("get_dv_masked_cluster",
       []()->std::vector<double> {
-        using namespace cosmolike_interface;
-        arma::Col<double> res = IP::get_instance().get_dv_masked();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_cluster" != measurement.layout().init_name) {
+          return {};
+        }
+        arma::Col<double> res = measurement.get_dv_masked();
         return arma::conv_to<std::vector<double>>::from(res);
       },
       "Get the masked data vector of the joint vector",
@@ -1379,8 +1385,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 
   m.def("get_cov_masked_cluster",
       []()->arma::Mat<double> {
-        using namespace cosmolike_interface;
-        return IP::get_instance().get_cov_masked();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_cluster" != measurement.layout().init_name) {
+          return {};
+        }
+        return measurement.get_cov_masked();
       },
       "Get the masked covariance of the joint vector",
       py::return_value_policy::move
@@ -1388,8 +1397,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 
   m.def("get_inv_cov_masked_cluster",
       []()->arma::Mat<double> {
-        using namespace cosmolike_interface;
-        return IP::get_instance().get_inv_cov_masked();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_cluster" != measurement.layout().init_name) {
+          return {};
+        }
+        return measurement.get_inv_cov_masked();
       },
       "Get the inverse masked covariance of the joint vector (inverted on "
       "the unmasked entries)",
@@ -1769,8 +1781,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       // The conversion between STL vector and python np array is cleaner
       // arma:Col is cast to 2D np array with 1 column (not as nice!)
       []()->std::vector<int>{
-        using namespace cosmolike_interface;
-        arma::Col<int> res = IP::get_instance().get_mask();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_real" != measurement.layout().init_name) {
+          return {};
+        }
+        arma::Col<int> res = measurement.get_mask();
         return arma::conv_to<std::vector<int>>::from(res);
       },
       "Get Mask Vector",
@@ -1782,8 +1797,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       // The conversion between STL vector and python np array is cleaner
       // arma:Col is cast to 2D np array with 1 column (not as nice!)
       []()->std::vector<double> {
-        using namespace cosmolike_interface;
-        arma::Col<double> res = IP::get_instance().get_dv_masked();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_real" != measurement.layout().init_name) {
+          return {};
+        }
+        arma::Col<double> res = measurement.get_dv_masked();
         return arma::conv_to<std::vector<double>>::from(res);
       },
       "Get Mask Data Vector",
@@ -1792,7 +1810,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 
   m.def("get_cov_masked",
       []()->arma::Mat<double> {
-        return cosmolike_interface::IP::get_instance().get_cov_masked();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_real" != measurement.layout().init_name) {
+          return {};
+        }
+        return measurement.get_cov_masked();
       },
       "Get Mask Covariance Matrix",
       py::return_value_policy::move
@@ -1800,7 +1822,11 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 
   m.def("get_inv_cov_masked",
       []()->arma::Mat<double> {
-        return cosmolike_interface::IP::get_instance().get_inv_cov_masked();
+        const auto& measurement = cosmolike_interface::IP::get_instance();
+        if ("init_data_real" != measurement.layout().init_name) {
+          return {};
+        }
+        return measurement.get_inv_cov_masked();
       },
       "Get Mask Covariance Matrix",
       py::return_value_policy::move
