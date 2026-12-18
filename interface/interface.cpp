@@ -1197,15 +1197,26 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       py::arg("adopt_limber_cg").none(false).noconvert()
     );
 
+  using cosmolike_interface::cluster_column;
+  using cosmolike_interface::cluster_matrix;
+
   m.def("init_cluster_richness_bins",
-      &cosmolike_interface::init_cluster_richness_bins,
+      [](const py::object& lower, const py::object& upper) {
+        cosmolike_interface::init_cluster_richness_bins(
+          cluster_column(lower), cluster_column(upper));
+      },
       "Set the observed-richness bins [lambda_min, lambda_max)",
       py::arg("lambda_min").none(false),
       py::arg("lambda_max").none(false)
     );
 
   m.def("set_cluster_zdist",
-      &cosmolike_interface::set_cluster_zdist,
+      [](const py::object& table, const py::object& lower,
+         const py::object& upper, int convention) {
+        cosmolike_interface::set_cluster_zdist(
+          cluster_matrix(table), cluster_column(lower), cluster_column(upper),
+          convention);
+      },
       "Set the cluster selection kernels <phi_i|z> (column 0 = z, column "
       "i+1 = bin i) and the nominal z_lambda edges of each bin; "
       "zmid_convention: 1 = the z are sample points (default), 0 = left "
@@ -1217,7 +1228,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("set_cluster_area",
-      &cosmolike_interface::set_cluster_area,
+      [](const py::object& area) {
+        cosmolike_interface::set_cluster_area(cluster_matrix(area));
+      },
       "Set the survey area of the cluster sample as a function of redshift "
       "(column 0 = z, column 1 = deg^2) for the counts; an array with zero "
       "rows restores the constant survey area",
@@ -1235,14 +1248,19 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("set_nuisance_cluster_mor",
-      &cosmolike_interface::set_nuisance_cluster_mor,
+      [](const py::object& mor) {
+        cosmolike_interface::set_nuisance_cluster_mor(cluster_column(mor));
+      },
       "Set the mass-observable relation {ln lambda_0, A_lambda, sigma_int, "
       "B_lambda}",
       py::arg("MOR").none(false)
     );
 
   m.def("set_nuisance_cluster_selection",
-      &cosmolike_interface::set_nuisance_cluster_selection,
+      [](const py::object& selection) {
+        cosmolike_interface::set_nuisance_cluster_selection(
+          cluster_column(selection));
+      },
       "Set the selection bias: Y6 {b_s1, b_s2, r_0 [Mpc/h], s3}; Y1 {b_s0, "
       "b_s1, b_s2, unused}",
       py::arg("SEL").none(false)
@@ -1392,9 +1410,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("phi_cluster",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::phi_cluster_cpp
-      ),
+      [](const py::object& z) {
+        return cosmolike_interface::phi_cluster_cpp(cluster_column(z));
+      },
       "Selection kernel <phi_ni|z> of every cluster bin at many true "
       "redshifts (vectorized): array (z, cluster z bin)",
       py::arg("z").none(false),
@@ -1419,9 +1437,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("nz_cluster",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::nz_cluster_cpp
-      ),
+      [](const py::object& z) {
+        return cosmolike_interface::nz_cluster_cpp(cluster_column(z));
+      },
       "Normalized true-redshift distribution of clusters at many "
       "redshifts (vectorized): array (z, cluster z bin, richness bin), "
       "per unit z",
@@ -1440,9 +1458,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("g_cluster",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::g_cluster_cpp
-      ),
+      [](const py::object& a) {
+        return cosmolike_interface::g_cluster_cpp(cluster_column(a));
+      },
       "Lensing efficiency of the cluster distribution at many scale "
       "factors, 0 < a <= 1 (vectorized): array (a, cluster z bin, "
       "richness bin)",
@@ -1461,9 +1479,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("W_cluster",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::W_cluster_cpp
-      ),
+      [](const py::object& a) {
+        return cosmolike_interface::W_cluster_cpp(cluster_column(a));
+      },
       "Cluster density kernel W_cluster = nz_cluster H/H0 at many scale "
       "factors, 0 < a < 1 (vectorized): array (a, cluster z bin, "
       "richness bin), per unit comoving distance in c/H0",
@@ -1483,9 +1501,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("W_mag_cluster",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::W_mag_cluster_cpp
-      ),
+      [](const py::object& a) {
+        return cosmolike_interface::W_mag_cluster_cpp(cluster_column(a));
+      },
       "Cluster magnification kernel 1.5 Omega_m f_K/a g_cluster at many "
       "scale factors, 0 < a < 1 (vectorized, without the coefficient "
       "C_c): array (a, cluster z bin, richness bin)",
@@ -1505,9 +1523,10 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("prob_richness_bin_given_m",
-      py::overload_cast<const arma::Col<double>, const arma::Col<double>>(
-        &cosmolike_interface::prob_richness_bin_given_m_cpp
-      ),
+      [](const py::object& lnM, const py::object& z) {
+        return cosmolike_interface::prob_richness_bin_given_m_cpp(
+          cluster_column(lnM), cluster_column(z));
+      },
       "Probability that a halo has observed richness in each richness bin "
       "on a grid of ln masses (M in Msun/h) and redshifts (vectorized): "
       "array (lnM, z, richness bin)",
@@ -1526,9 +1545,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("ncl_richness",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::ncl_richness_cpp
-      ),
+      [](const py::object& a) {
+        return cosmolike_interface::ncl_richness_cpp(cluster_column(a));
+      },
       "Comoving number density of clusters at many scale factors "
       "(vectorized): array (a, richness bin) in (c/H0)^-3; 0 outside the "
       "a range of the cluster bins",
@@ -1546,9 +1565,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("bcl_richness",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::bcl_richness_cpp
-      ),
+      [](const py::object& a) {
+        return cosmolike_interface::bcl_richness_cpp(cluster_column(a));
+      },
       "Richness-weighted linear bias (eq 21) at many scale factors "
       "(vectorized): array (a, richness bin); 0 outside the a range of "
       "the cluster bins",
@@ -1568,9 +1587,10 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("pcm_1h_richness",
-      py::overload_cast<const arma::Col<double>, const arma::Col<double>>(
-        &cosmolike_interface::pcm_1h_richness_cpp
-      ),
+      [](const py::object& k, const py::object& a) {
+        return cosmolike_interface::pcm_1h_richness_cpp(
+          cluster_column(k), cluster_column(a));
+      },
       "One-halo cluster-matter power spectrum (eq 22) on a grid of "
       "wavenumbers and scale factors (vectorized): array (k, a, richness "
       "bin); k in (c/H0)^-1, P in (c/H0)^3",
@@ -1665,9 +1685,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("C_cs_tomo_limber",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::C_cs_tomo_limber_cpp
-      ),
+      [](const py::object& ell) {
+        return cosmolike_interface::C_cs_tomo_limber_cpp(cluster_column(ell));
+      },
       "Compute cluster lensing (fourier - limber) at all richness and"
       " tomographic bins and many ell (vectorized): array (ell, richness"
       " bin, cluster z bin, source bin)",
@@ -1688,9 +1708,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("C_cc_tomo_limber",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::C_cc_tomo_limber_cpp
-      ),
+      [](const py::object& ell) {
+        return cosmolike_interface::C_cc_tomo_limber_cpp(cluster_column(ell));
+      },
       "Compute cluster clustering (fourier - limber) at all richness pairs"
       " and cluster z bins and many ell (vectorized): array (ell, richness"
       " bin 1, richness bin 2, cluster z bin)",
@@ -1712,9 +1732,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
     );
 
   m.def("C_cg_tomo_limber",
-      py::overload_cast<const arma::Col<double>>(
-        &cosmolike_interface::C_cg_tomo_limber_cpp
-      ),
+      [](const py::object& ell) {
+        return cosmolike_interface::C_cg_tomo_limber_cpp(cluster_column(ell));
+      },
       "Compute cluster x galaxy clustering (fourier - limber) at all"
       " richness and tomographic bins and many ell (vectorized): array (ell,"
       " richness bin, cluster z bin, lens bin)",
