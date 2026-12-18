@@ -182,11 +182,7 @@ CSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/spectra_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/gaussian_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/nongaussian_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/counts_cluster_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/halo_cluster_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/moments_cluster_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/spectra_cluster_cov.c \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/nonlimber_cluster_cov.c \
+		${ROOTDIR}/external_modules/code/cosmolike/covariances/cluster_cov.c \
 		${ROOTDIR}/external_modules/code/cosmolike/pt_cfastpt.c \
 		${ROOTDIR}/external_modules/code/cosmolike/structs_cluster.c \
 		${ROOTDIR}/external_modules/code/cosmolike/redshift_spline_cluster.c \
@@ -213,11 +209,7 @@ OBJECTC += \
 		./spectra_cov.o \
 		./gaussian_cov.o \
 		./nongaussian_cov.o \
-		./counts_cluster_cov.o \
-		./halo_cluster_cov.o \
-		./moments_cluster_cov.o \
-		./spectra_cluster_cov.o \
-		./nonlimber_cluster_cov.o \
+		./cluster_cov.o \
 		./pt_cfastpt.o \
 		./structs_cluster.o \
 		./redshift_spline_cluster.o \
@@ -232,7 +224,6 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/gaussian_wrapper_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/nongaussian_interface_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/nongaussian_wrapper_cov.cpp \
-		${ROOTDIR}/external_modules/code/cosmolike/covariances/generic_interface_cluster_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/cluster_interface_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/cluster_wrapper_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/generic_interface.cpp \
@@ -250,7 +241,6 @@ OBJECTCPP += \
 		./gaussian_wrapper_cov.o \
 		./nongaussian_interface_cov.o \
 		./nongaussian_wrapper_cov.o \
-		./generic_interface_cluster_cov.o \
 		./cluster_interface_cov.o \
 		./cluster_wrapper_cov.o \
 		./generic_interface.o \
