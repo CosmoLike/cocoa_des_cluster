@@ -27,6 +27,7 @@ sys.path.insert(0, str(project.parents[1]/'external_modules/code/cosmolike_core'
 
 import cosmolike_des_cluster_interface as ci
 import des_cluster_joint_covariance as survey
+from shared_test_units import assert_aborts
 from cosmolike_notebook_utils.covariance.forecast_cluster import save_forecast
 from cosmolike_notebook_utils.covariance.transform_cluster import localize_covariance
 from scipy.integrate import simpson
@@ -371,6 +372,58 @@ def correction(
         nonlimber_lmax=lmax,
         nonlimber_nchi=settings['nonlimber_nchi'],
     )
+
+
+@pytest.mark.parametrize('rsd', [False, True])
+def test_production_cluster_nonlimber_matches_notebook(settings, rsd):
+    """The borrowed production binding matches the notebook C route."""
+    kwargs = dict(
+        a_edges=np.asarray(settings['a_edges'], dtype=float),
+        nquad=settings['radial_nquad'],
+        nwindow=settings['nwindow'],
+        include_rsd=rsd,
+        nonlimber_lmax=4,
+        nonlimber_nchi=65,
+    )
+    notebook = ci.covariance_cluster_nonlimber(**kwargs)
+    production = ci.covariance.covariance_cluster_nonlimber(**kwargs)
+    np.testing.assert_array_equal(production['ell'], notebook['ell'])
+    np.testing.assert_array_equal(production['correction'], notebook['correction'])
+    for key in ("ell", "correction"):
+        assert production[key].flags.owndata
+        assert production[key].flags.c_contiguous
+
+
+@pytest.mark.parametrize('backend', ['notebook', 'production'])
+def test_cluster_nonlimber_refuses_invalid_before_radial(settings, backend):
+    """Both entry points reject malformed edges and magnification early."""
+    binding = ci if 'notebook' == backend else ci.covariance
+    kwargs = dict(
+        a_edges=np.asarray(settings['a_edges'], dtype=float),
+        nquad=settings['radial_nquad'],
+        nwindow=settings['nwindow'],
+        include_rsd=True,
+        nonlimber_lmax=4,
+        nonlimber_nchi=65,
+    )
+
+    def bad_edges():
+        bad = dict(kwargs)
+        bad["a_edges"] = np.array([0.4, 0.3])
+        binding.covariance_cluster_nonlimber(**bad)
+    assert_aborts(bad_edges)
+
+    def magnification():
+        ci.init_cluster_model(
+            mor_model=0,
+            kernel_mode=1,
+            selection_model=0,
+            ytransform=int(settings['cluster_ytransform']),
+            include_ia=0,
+            magnification=1.0,
+        )
+        binding.covariance_cluster_nonlimber(**kwargs)
+    assert_aborts(magnification)
 
 
 def direct_cluster_correction(
