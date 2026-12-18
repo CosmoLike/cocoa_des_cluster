@@ -278,7 +278,7 @@ def test_joint_forecast_threads_localization_and_archive(tmp_path):
 #
 # with the second (Kaiser, redshift-space) term only when rsd is on; the
 # compiled code computes it with FFTLog (covariance_cluster_nonlimber,
-# cosmolike_core covariances/nonlimber_cluster_cov.c). The checks:
+# cosmolike_core covariances/cluster_cov.c). The checks:
 #
 #   1. A cluster auto-spectrum correction, with and without RSD, against
 #      an independent sum: spherical Bessel functions from scipy on the
