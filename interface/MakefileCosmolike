@@ -227,6 +227,7 @@ CPPSOURCES += \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/cluster_interface_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/covariances/cluster_wrapper_cov.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/basics_interface.cpp \
+		${ROOTDIR}/external_modules/code/cosmolike/cosmo3D_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/generic_interface.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_wrapper.cpp \
 		${ROOTDIR}/external_modules/code/cosmolike/cosmo2D_scuts_wrapper.cpp \
@@ -245,6 +246,7 @@ OBJECTCPP += \
 		./cluster_interface_cov.o \
 		./cluster_wrapper_cov.o \
 		./basics_interface.o \
+		./cosmo3D_interface.o \
 		./generic_interface.o \
 		./cosmo2D_wrapper.o \
 		./cosmo2D_scuts_wrapper.o \
