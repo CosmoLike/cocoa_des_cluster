@@ -231,7 +231,7 @@ def fkem_corrections(
     """Non-Limber corrections of every clustering spectrum (FKEM, with RSD).
 
     The non-Limber spectrum of the likelihood (cosmolike_core
-    cosmo2D_cluster.c, section NON-LIMBER; cosmo2D.c C_cl_tomo for w_gg)
+    cosmo2D_cluster.c, section NON-LIMBER; cosmo2D_nonlimber_fkem.c C_cl_tomo for w_gg)
     is, below its multipole limit,
       C_l = C_l^Limber[P_NL] + Delta C_l,
       Delta C_l = C_l^exact[P_lin] - C_l^Limber[P_lin],
