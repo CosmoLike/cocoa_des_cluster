@@ -126,15 +126,12 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
   m.def("init_accuracy_boost",
       [](double accuracy_boost, int integration_accuracy,
          double integration_accuracy_ss, double integration_accuracy_gs,
-         double integration_accuracy_gg, double integration_accuracy_gk,
-         double integration_accuracy_ks, double integration_accuracy_kk,
+         double integration_accuracy_gg,
          double integration_accuracy_cg, double integration_accuracy_cc,
          double integration_accuracy_cs, double integration_accuracy_n) {
         cosmolike_interface::init_accuracy_boost(
           accuracy_boost, integration_accuracy, integration_accuracy_ss,
-          integration_accuracy_gs, integration_accuracy_gg,
-          integration_accuracy_gk, integration_accuracy_ks,
-          integration_accuracy_kk);
+          integration_accuracy_gs, integration_accuracy_gg);
         cosmolike_interface::init_accuracy_boost_cluster(
           integration_accuracy_cg, integration_accuracy_cc,
           integration_accuracy_cs, integration_accuracy_n);
@@ -145,9 +142,6 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       (py::arg("integration_accuracy_ss") = 1.0).none(false),
       (py::arg("integration_accuracy_gs") = 1.0).none(false),
       (py::arg("integration_accuracy_gg") = 1.0).none(false),
-      (py::arg("integration_accuracy_gk") = 1.0).none(false),
-      (py::arg("integration_accuracy_ks") = 1.0).none(false),
-      (py::arg("integration_accuracy_kk") = 1.0).none(false),
       (py::arg("integration_accuracy_cg") = 1.0).none(false),
       (py::arg("integration_accuracy_cc") = 1.0).none(false),
       (py::arg("integration_accuracy_cs") = 1.0).none(false),
