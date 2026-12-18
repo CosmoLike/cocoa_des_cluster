@@ -47,9 +47,9 @@ namespace py = pybind11;
 #include "cosmolike/cosmo2D_wrapper.hpp"
 #include "cosmolike/cosmo2D_scuts_wrapper.hpp"
 #include "cosmolike/halo_wrapper.hpp"
-#include "cosmolike/generic_interface_cluster.hpp"
-#include "cosmolike/cosmo2D_wrapper_cluster.hpp"
-#include "cosmolike/halo_wrapper_cluster.hpp"
+#include "cosmolike/cluster_data_vector/generic_interface_cluster.hpp"
+#include "cosmolike/cluster_data_vector/cosmo2D_wrapper_cluster.hpp"
+#include "cosmolike/cluster_data_vector/halo_wrapper_cluster.hpp"
 
 PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
 {
