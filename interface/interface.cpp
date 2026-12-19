@@ -159,6 +159,9 @@ PYBIND11_MODULE(cosmolike_des_cluster_interface, m)
       (py::arg("integration_accuracy_n") = 1.0).none(false)
     );
 
+  m.def("get_shear_quadrature_nodes", &get_shear_quadrature_nodes,
+      "Last resolved shear order in this model, or zero if unavailable.");
+
   m.def("init_accuracy_boost_cluster",
       &cosmolike_interface::init_accuracy_boost_cluster,
       "Set cluster quadrature factors and refresh cluster caches",
