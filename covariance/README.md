@@ -9,7 +9,7 @@
 6. [Running the tests](#tests)
 7. [Files](#files)
 8. [Cluster 6x2pt + counts](#joint)
-9. [Appendix](#appendix)
+9. [Appendices about covariance calculations](#appendix)
    1. [FAQ: Which accuracy settings are available?](#accuracy-settings)
    2. [FAQ: Which survey does the example use?](#survey)
    3. [FAQ: What does the calculation include?](#gaussian)
@@ -477,7 +477,7 @@ are saved separately. These files remain separate from the likelihood's
 supplied covariance. Fisher convergence and the effect of omitted terms
 must be assessed before inference.
 
-# Appendix <a name="appendix"></a>
+# Appendices about covariance calculations <a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy-settings"></a>
 

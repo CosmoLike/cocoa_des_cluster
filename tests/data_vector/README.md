@@ -757,14 +757,16 @@ seven local integrations multiplied by four. This reference is checked
 at the same thread count as the finer one.
 
 ```bash
-COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --reference-only-local 4 --output projects/des_cluster/chains/accuracy_diagnostic/local4
+export COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2
+python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --reference-only-local 4 --output projects/des_cluster/chains/accuracy_diagnostic/local4
 ```
 
 **Step :six:**: Repeat with local multiplier five for the independent
 reference-stability check.
 
 ```bash
-COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2 python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --reference-only-local 5 --output projects/des_cluster/chains/accuracy_diagnostic/local5
+export COCOA_TEST_OMP_THREADS=2 OMP_NUM_THREADS=2
+python projects/des_cluster/tests/data_vector/test_accuracy.py diagnose --config projects/des_cluster/EXAMPLE_EVALUATE5.yaml --point projects/des_cluster/chains/accuracy_diagnostic/points/point.yaml --timing-points projects/des_cluster/chains/accuracy_diagnostic/points/timing_points.txt --reference-only-local 5 --output projects/des_cluster/chains/accuracy_diagnostic/local5
 ```
 
 **Step :seven:**: Rescore the saved candidate vectors against both local
@@ -960,7 +962,7 @@ drawn one: 7 of 25 drawn models are at or above 0.2, with a maximum of
 $\Delta\chi^2 = 1.01$.
 
 The drawn models above 0.2 carry $A_s$ up to $5.0\times10^{-9}$ or NLA
-amplitudes (`DES_A1_1`, flat in $[-5, 5]$) up to 4.8, and are accepted.
+amplitudes (`DES_A1_1`, flat in $`[-5, 5]`$) up to 4.8, and are accepted.
 The galaxy-shear intrinsic-alignment (GI) term carries a Limber error 2
 to 3 times the clustering one, because the intrinsic shear follows the
 tidal field, and it grows with the IA amplitudes while the covariance
@@ -1150,7 +1152,7 @@ the MCMC early exit and with the exit off (tolerance 0), in √χ² units.
 [Measured non-Limber check output](figures/nonlimber_tolerance_measurements.txt)
 
 These checks run the optical 3x2pt configuration. The cluster rows
-($w_{cc}$, $w_{cg}$) follow the gg tolerance in the core, but this
+($w_{cc}$, $`w_{cg}`$) follow the gg tolerance in the core, but this
 optical check does not measure their response. $\gamma_t$ is Limber
 here (`adopt_limber_gs: 1`), so only the clustering tolerance acts.
 Turning the exit off moves the fiducial vector by
@@ -1187,7 +1189,8 @@ vector.
 scan with a fresh output directory.
 
 ```bash
-OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 python projects/des_cluster/tests/data_vector/nonlimber_settings_scan.py --output projects/des_cluster/chains/nonlimber_scan/optical_run
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+python projects/des_cluster/tests/data_vector/nonlimber_settings_scan.py --output projects/des_cluster/chains/nonlimber_scan/optical_run
 ```
 
 
@@ -1755,7 +1758,7 @@ the shipped data vector, `data/des_cluster_y6.datavector`, is the model
 at the fiducial point of the examples (Table I of arXiv 2503.13631), and
 the frozen copy of that file serves `example1` and `example2`. The vector
 was computed with the same physical model (the halo model's cb variance
-at each redshift, non-Limber $w_{cc}$ and $w_{cg}$).
+at each redshift, non-Limber $w_{cc}$ and $`w_{cg}`$).
 
 Its earlier numerical
 settings differ slightly from the current CAMB baseline and the

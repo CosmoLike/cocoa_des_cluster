@@ -74,24 +74,24 @@ The examples use three cluster redshift bins with $z_\lambda$ edges [0.2, 0.4, 0
 From `Cocoa/Readme` instructions:
 
 > [!Note]
-> Cocoa provides several cosmolike projects that can be loaded and compiled using `setup_cocoa.sh` and `compile_cocoa.sh` scripts. Cocoa skips the project des_cluster by default. To activate it, comment the line `export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1` on `set_installation_options.sh`
+> Cocoa provides several cosmolike projects that can be loaded and compiled using `setup_cocoa.sh` and `compile_cocoa.sh` scripts. Cocoa enables des_cluster by default. To skip it, uncomment `export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1` in `set_installation_options.sh`.
 >
 >     [Adapted from Cocoa/set_installation_options.sh shell script]
 >     #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
 >     #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
->     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_Y3_CODE=1
 >     #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 >     #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
 >     # WARNING: des_y6 is not production ready.
 >     #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
 >     (...)
 >     # Private CosmoLike projects
 >     #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
 >     # Generic project for testing CosmoLike cluster code.
 >     # DES cluster data are maintained in the DES Y6 project.
->     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 >     (...)
 >     # WARNING: des_cluster is not production ready.
 >     export DES_CLUSTER_URL="https://github.com/SBU-COSMOLIKE/cocoa_des_cluster.git"
@@ -764,7 +764,7 @@ The notebook `EXAMPLE_EVALUATE1.ipynb` computes the cluster observables at the f
 
 The notebook `EXAMPLE_EVALUATE2.ipynb` runs 6x2pt + N with the options of `EXAMPLE_EVALUATE2.yaml`, in the form of parameter sweeps. It computes a reference model at the fiducial point, then varies one parameter at a time (five values each) and shows every block as a ratio to the reference, with the curves colored by the parameter value.
 
-The sweeps cover $\Omega_m$ and $A_s$; two parameters of the mass-observable relation ($\ln\lambda_0$ and $\sigma_{\rm int}$); and two parameters of the selection bias ($b_{s2}$ and $r_0$). The $\Omega_m$ sweep also shows the 3x2pt blocks ($\xi_\pm$, galaxy-galaxy lensing, and $w(\theta)$).
+The sweeps cover $\Omega_m$ and $A_s$; two parameters of the mass-observable relation ($\ln\lambda_0$ and $`\sigma_{\rm int}`$); and two parameters of the selection bias ($b_{s2}$ and $`r_0`$). The $\Omega_m$ sweep also shows the 3x2pt blocks ($\xi_\pm$, galaxy-galaxy lensing, and $`w(\theta)`$).
 
 The section *Baryonic feedback from the `bfmt` theory block* follows. For six methods (the three SP(k) relations, BCEmu, Flamingo and BCemu2025) it computes the suppression $S(k,z)$ with `get_baryon_suppression` and the joint data vector with `compute_probes`, and prints two tables over the 1,429 entries the 6x2pt + N mask keeps.
 
@@ -804,7 +804,7 @@ The functions follow the conventions of the galaxy functions:
 - `rescale = 1` joins the panels on one y axis, with one power of ten per panel;
 - `show = None` returns the figure.
 
-The cluster blocks have one more index than the galaxy blocks, the richness bin. The richness bins are curves inside each panel: the color follows the model and the line style follows the richness bin. The argument `richness` (`pairs` for $w_{cc}$) selects the bins to draw, counted from 0. The argument `data` overlays the data vector with its errors and leaves out the points the scale cuts remove.
+The cluster blocks have one more index than the galaxy blocks, the richness bin. The richness bins are curves inside each panel: the color follows the model and the line style follows the richness bin. The argument `richness` (`pairs` for $`w_{cc}`$) selects the bins to draw, counted from 0. The argument `data` overlays the data vector with its errors and leaves out the points the scale cuts remove.
 
 The 3x2pt blocks use the galaxy functions `cnu.plot_xi`, `cnu.plot_gammat_tomo_limber`, and `cnu.plot_wtheta_tomo`. The docstrings of the module document every argument.
 
@@ -833,13 +833,13 @@ The wrappers module drives the compiled interface through the same steps as the 
 | `w_cg(selection_bias)` | `(theta, wcg)`: array ($\theta$, richness bin, cluster z bin, lens bin) |
 | `C_cs_tomo_limber(ell)`, `C_cc_tomo_limber(ell)`, `C_cg_tomo_limber(ell)` | the Limber spectra at the multipoles `ell`, with the layouts above and $\ell$ on the first axis |
 | `xi()`, `gamma_t()`, `w_theta()` | the 3x2pt blocks in real space: `(theta, xi_plus, xi_minus)`, `(theta, gammat)`, and `(theta, wtheta)`, in the array layouts of the galaxy plotting functions |
-| `prob_richness_bin_given_m(M, z)` | probability of each richness bin given the halo mass (M200m, in $M_\odot/h$) and the redshift |
+| `prob_richness_bin_given_m(M, z)` | probability of each richness bin given the halo mass (M200m, in $`M_\odot/h`$) and the redshift |
 | `ncl_richness(z)`, `bcl_richness(z)` | comoving number density, in $(h/{\rm Mpc})^3$, and richness-weighted linear bias of each richness bin |
 | `pcm_1h_richness(k, z)` | one-halo cluster-matter power spectrum of each richness bin, in $({\rm Mpc}/h)^3$, with `k` in $h/{\rm Mpc}$ |
 | `phi_cluster(z)` | the selection kernels $\langle\phi_i\vert z\rangle$ of the cluster redshift bins |
 | `nz_cluster(z)`, `W_cluster(z)` | the normalized true-redshift distribution and the radial kernels of the cluster bins |
 | `get_datavector()`, `get_chi2()` | the masked joint theory vector and its $\chi^2$ against the loaded data |
-| `cluster_blocks(vector)`, `data_cluster_blocks()` | the cluster blocks (counts, cluster lensing, $w_{cc}$, $w_{cg}$) of a joint vector, or of the data and their errors, as arrays in the layouts above. Entries that the mask removes or that the data vector does not hold are NaN |
+| `cluster_blocks(vector)`, `data_cluster_blocks()` | the cluster blocks (counts, cluster lensing, $w_{cc}$, $`w_{cg}`$) of a joint vector, or of the data and their errors, as arrays in the layouts above. Entries that the mask removes or that the data vector does not hold are NaN |
 | `get_baryon_suppression(theory_options, point, z_grid, log10k_grid)` | the suppression $S(k,z)$ of the `bfmt` theory block as `{z: S}`, one array over $k$ per redshift, with $k$ in 1/Mpc; it builds a minimal Cobaya model (CAMB, `bfmt`, and the `one` likelihood) at the fiducial cosmology |
 | `compute_probes(sup=None)` | every block at the fiducial point in the layouts above (`N`, `sigma`, `gammat_cluster`, `wcc` and `wcg` with the selection bias, `xi`, `gammat`, `wtheta`), the masked joint vector `dv`, its `chi2`, and the grids `z_grid` and `log10k_grid` ($k$ in 1/Mpc) of the CAMB tables; with `sup`, $\ln S$ is added to a copy of the nonlinear $\ln P$ table, as the likelihood does. Requires `init_cosmolike(with_data=True)` |
 
@@ -851,7 +851,7 @@ Each wrapper sets the complete state of the interface on every call, so no call 
 
 The defaults of the two likelihoods are in `likelihood/combo_4x2pt_N.yaml` and `likelihood/combo_6x2pt_N.yaml`, which list every option with a comment; the examples list only the options whose value differs from them. The model follows arXiv:2503.13631 (the equation numbers below are those of that paper):
 
-- The counts (eq. 16) use the Tinker mass function and halo bias (M200m) and a lognormal mass-observable relation (eqs. 18-19, pivot mass $5\times10^{14}\,M_\odot/h$).
+- The counts (eq. 16) use the Tinker mass function and halo bias (M200m) and a lognormal mass-observable relation (eqs. 18-19, pivot mass $`5\times10^{14}\,M_\odot/h`$).
 - The cluster-lensing spectrum is the sum of a two-halo term (richness-weighted cluster bias times the nonlinear matter power spectrum) and a one-halo NFW term (eq. 22). The data vector holds $\Sigma = Y\gamma_t$, the Y transform of eq. 15, which involves no critical surface density. The last angular bin of every cluster-lensing row vanishes by construction and is always masked.
 - $w_{cc}$ and $w_{cg}$ use a linear cluster bias times the nonlinear matter power spectrum. Below $\ell = 150$ they are computed without the Limber approximation and with redshift-space distortions, as the original CosmoLike code (`lighthouse`) and the DES analyses compute them (`cluster_adopt_limber_cc: 0`, `cluster_adopt_limber_cg: 0`).
 - The selection bias (eq. 23) multiplies the data vector: $\Sigma$ and $w_{cg}$ by $b_{s1} + b_{s2}\exp(-\theta\chi(\bar z)/r_0)$, and $w_{cc}$ by its square.
@@ -974,7 +974,7 @@ The cross-covariance between the counts and the two-point blocks is zero, and th
 
 Two dataset keys are optional:
 
-- `cluster_area_file`: a table of the survey area of the cluster sample (columns z and deg$^2$). A volume-limited cluster sample loses the parts of the footprint that are too shallow to detect clusters at redshift z, so its area falls at high z; with the key, the counts integrate that area. Without it, the counts use `survey_area_deg2` at every redshift, the setting of the synthetic data and of forecasts. The DES Y6 project's saved redMaPPer area table falls to about 69% of its low-redshift value at z = 0.65 and 8% at z = 0.75. This project does not apply that table to its synthetic data.
+- `cluster_area_file`: a table of the survey area of the cluster sample (columns z and deg$`^2`$). A volume-limited cluster sample loses the parts of the footprint that are too shallow to detect clusters at redshift z, so its area falls at high z; with the key, the counts integrate that area. Without it, the counts use `survey_area_deg2` at every redshift, the setting of the synthetic data and of forecasts. The DES Y6 project's saved redMaPPer area table falls to about 69% of its low-redshift value at z = 0.65 and 8% at z = 0.75. This project does not apply that table to its synthetic data.
 - `cluster_zmid_convention`: what the z column of `nz_cluster_file` means (default 1, sample points; 0, left cell edges), with the encoding of the galaxy `photoz_zmid_convention`.
 
 The remaining files (`des_y3_real.dataset`, `des_y3_unblinded_final.txt`, `des_y3_cov_unblinded_final.txt`, `des_y3_lens.nz`, `des_y3_source.nz`, `3x2pt_baseline.mask`, `ones.mask`, `pca.txt`, `baryons_logPkR.h5`) are a copy of the DES Y3 3x2pt data set of the project des_y3. The galaxy-only likelihoods of this project (`cosmic_shear`, `combo_3x2pt`, `combo_2x2pt`) point at it, as do their examples `EXAMPLE_EVALUATE3.yaml` (cosmic shear) and `EXAMPLE_EVALUATE4.yaml` (3x2pt) and their unit tests; the cluster likelihoods do not use it.
@@ -1148,7 +1148,7 @@ which is much narrower than the
 > [!Warning]
 > Outside this box, EuclidEmulator2 raises an error. With Cobaya's default
 > `stop_at_error: False`, the point gets zero likelihood and no message
-> appears at the default log level. The box then acts as a hidden prior that
+> appears at the default log level. The box then is a hidden prior that
 > cuts the posterior at its edges. Keep the fiducial model well inside the
 > box, so that Fisher derivatives and test draws around it stay inside too.
 

@@ -186,7 +186,7 @@ with mocked numerical tables; it does not replace the actual reference run.
 
   The port follows the paper, apart from the choices documented in the [project README](../README.md) (the volume-only cluster kernel by default and the cluster-lensing pairs kept and masked). The current cluster likelihood computes non-Limber $w_{cc}$ and $w_{cg}$ up to its cap.
 
-  The lighthouse comparison is a sanity check at the percent level: `compare_reference.py` measures counts that agree to 2.4% and a cluster bias that agrees to 0.8% ([PORT_PLAN.md](../PORT_PLAN.md), section 7; the original code integrates with a relative tolerance of $10^{-2}$).
+  The lighthouse comparison is a sanity check at the percent level: `compare_reference.py` measures counts that agree to 2.4% and a cluster bias that agrees to 0.8% ([PORT_PLAN.md](../PORT_PLAN.md), section 7; the original code integrates with a relative tolerance of $`10^{-2}`$).
 
 ## Timing <a name="des_cluster_timing"></a>
 
