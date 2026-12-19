@@ -10,7 +10,11 @@ Run from Cocoa/:
 import unittest
 
 from survey_inputs import ci
-from shared_test_units.covariance_suites.kernels import build_primitives
+from shared_test_units.covariance_suites.kernels import (
+    build_primitives,
+    build_masked_array_rejection,
+    build_covariance_count_boundaries,
+)
 
 # Pytest discovers the returned tests at module scope.
 (
@@ -18,6 +22,8 @@ from shared_test_units.covariance_suites.kernels import build_primitives
     test_connected_blocks_and_threads,
     test_connected_rejects_invalid_inputs,
 ) = build_primitives(ci=ci)
+test_masked_array_storage_cov = build_masked_array_rejection(ci=ci)
+test_covariance_count_boundaries = build_covariance_count_boundaries(ci=ci)
 
 
 if "__main__" == __name__:
