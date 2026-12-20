@@ -43,6 +43,21 @@ GENERATE="${TESTS_DIR:?}/generate_frozen_reference.py"
 ACCURACY="${DATA_VECTOR_DIR:?}/test_accuracy.py"
 STEP_THREADS="${THREADS:?}"
 
+# Check both groups before running any of the expensive numerical stages.
+# CASES lists below are shared with the corresponding per-probe steps.
+ORDINARY_CASES="shear 3x2pt 2x2pt 4x2pt_N 6x2pt_N"
+ORDINARY_CASES="${ORDINARY_CASES:?} shear_tatt 3x2pt_tatt 2x2pt_tatt"
+W0WA_CASES="w0wa_6x2pt_N"
+
+if [ "${STOP_STAGE:?}" -ge 2 ]; then
+  source "${CORE_DIR:?}/shared_test_units/verify_survey_threads.sh" \
+    ordinary "${THREADS:?}" ${ORDINARY_CASES:?} || return 1
+fi
+if [ "${STOP_STAGE:?}" -ge 6 ]; then
+  source "${CORE_DIR:?}/shared_test_units/verify_survey_threads.sh" \
+    w0wa "${THREADS:?}" ${W0WA_CASES:?} || return 1
+fi
+
 if begin_stage 1 "samples"; then
   # On resume, verify_survey_draws.sh (shared_test_units/) checks that
   # the saved points still match the current joint Fisher matrix; when
@@ -59,8 +74,7 @@ fi
 if begin_stage 2 "integration and projection accuracy"; then
   source "${DATA_VECTOR_DIR:?}/run_bias_study.sh" || return 1
   GROUP="ordinary"
-  CASES="shear 3x2pt 2x2pt 4x2pt_N 6x2pt_N"
-  CASES="${CASES:?} shear_tatt 3x2pt_tatt 2x2pt_tatt"
+  CASES="${ORDINARY_CASES:?}"
 
   # ${CASES:?} is unquoted on purpose: bash splits it at the spaces, so
   # the loop runs once per probe, PROBE = shear, then 3x2pt, and so on
@@ -130,7 +144,7 @@ fi
 
 if begin_stage 6 "ΛCDM and w0wa"; then
   GROUP="w0wa"
-  CASES="w0wa_6x2pt_N"
+  CASES="${W0WA_CASES:?}"
 
   # one step per probe of CASES, as in stage 2
   for PROBE in ${CASES:?}; do
@@ -209,4 +223,4 @@ if begin_stage 9 "accuracy figures"; then
     || warning "TEST FAILED: survey_figures"
 fi
 
-unset -v SURVEY GENERATE ACCURACY GROUP CASES PROBE
+unset -v ORDINARY_CASES W0WA_CASES SURVEY GENERATE ACCURACY GROUP CASES PROBE

@@ -1608,6 +1608,19 @@ using 90 of the node's 96 cores in total.
 Its `#SBATCH` lines pin the example UofA partition, qos and account; pass
 other values as `sbatch` options when the cluster needs them.
 
+To use a 6-rank, 15-thread fallback on one node, override all four Slurm
+flags together. From `Cocoa/`:
+
+```bash
+sbatch --ntasks=6 --ntasks-per-node=6 --ntasks-per-socket=3 --cpus-per-task=15 \
+  projects/des_cluster/tests/data_vector/run_uofa.sbatch --with-fisher
+```
+
+On resume, the saved survey cache and thread checks must match the active
+survey thread count. Before applying the selected settings, a changed
+count repeats the checks, paired timings and scores. Once applying the
+settings has started, resume with the original layout or start a new run.
+
 For a batch job, follow the shared test units README of Cosmolike Core,
 FAQ "How do I run the data-vector tests on a cluster?", with
 `COCOA_PROJECT=des_cluster`: it covers the memory estimate, the results
@@ -1629,7 +1642,8 @@ BLAS thread.
 ```bash
 export COCOA_RANKS=10 OMP_NUM_THREADS=9 OMP_DYNAMIC=FALSE \
   OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
-  OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+  OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
+  NUMEXPR_NUM_THREADS=1
 ```
 
 **Step :three:**: Start the run from `Cocoa/`.
