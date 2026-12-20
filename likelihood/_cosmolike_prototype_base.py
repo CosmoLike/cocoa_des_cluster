@@ -608,11 +608,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           "its cold-power approximation must be explicitly enabled.",
       )
 
-    if self.has_clusters and (1 == self.use_emulator):
+    if 1 == self.use_emulator:
       raise LoggedError(
           self.log,
-          "probe %s: clusters have no emulator path",
-          self.probe,
+          "use_emulator = 1 is not implemented in this project",
       )
     if self.has_clusters and (self.use_baryon_pca or self.create_baryon_pca):
       raise LoggedError(
@@ -1139,6 +1138,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["IA_PS"] = None
         _requirements_["bias_PS"] = None
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -1185,6 +1185,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["IA_PS"] = None
         _requirements_["bias_PS"] = None
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -1634,7 +1635,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                 params.get(p,0)
                 for p in [survey+"_DZ_L"+str(i+1) for i in range(ntomo)]
             ],
-            stretch=[params.get(p,0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
+            stretch=[params.get(p,1.0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
                 ntomo,
             )]],
         )
@@ -1644,7 +1645,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                 params.get(p,0)
                 for p in [survey+"_DZ_L"+str(i+1) for i in range(ntomo)]
             ],
-            stretch=[params.get(p,0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
+            stretch=[params.get(p,1.0) for p in [survey+"_DZ2_L"+str(i+1) for i in range(
                 ntomo,
             )]],
         )
@@ -1732,7 +1733,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       a float, -chi2/2 (see compute_logp).
     """
-    datavector = self.internal_get_datavector(**params)
+    datavector = self.get_datavector(**params)
     return self.compute_logp(datavector)
 
   # ------------------------------------------------------------------------
