@@ -149,8 +149,7 @@ slower numerical checks:
   compares accuracy and wall time for numerical settings at one saved
   broad-prior cluster point.
 - [Hybrid-emulator accuracy](data_vector/README.md#hybrid-emulator-accuracy-test)
-  compares EMUL2 and CAMB at 50 broad and 25 focused points, and explains
-  how to [regenerate the Fisher reference](data_vector/README.md#fisher_reference_regeneration).
+  compares EMUL2 and CAMB at 50 broad and 25 focused points.
 - [FoM convergence](data_vector/README.md#fom-convergence)
   measures the stability of three Fisher targets with the non-Limber
   early exit disabled for every derivative.
@@ -197,8 +196,6 @@ with mocked numerical tables; it does not replace the actual reference run.
 
 `tests/validation/time_lighthouse.py` times the original CosmoLike cluster code in the same way; it needs the prebuilt library of that code, which is not part of Cocoa.
 
-Published timings are maintained in
-Cocoa's main README, section "Overview".
 [PORT_PLAN.md](../PORT_PLAN.md) retains the historical port measurements.
 
 ## Matter-emulator support <a name="matter_emulator_support"></a>

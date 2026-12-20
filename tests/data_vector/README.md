@@ -86,7 +86,6 @@ defines the des_cluster bins, probes and likelihoods.
     2. [Saved comparison figures](#emulator_figures)
     3. [Benchmarks and the physics guard](#emulator_benchmarks)
     4. [Running the comparison](#emulator_running)
-    5. [Regenerating the saved reference](#fisher_reference_regeneration)
 5. [FoM convergence](#fom-convergence)
     1. [Measured FoM changes along the ladder](#fom_ladder_results)
     2. [What the FoM measures](#fom_definition)
@@ -1393,73 +1392,6 @@ Use `--plot-only /path/to/run` to redraw a completed result. The
 [archived ΛCDM figure](figures/emulator_precision.png) belongs to the
 ΛCDM version of this benchmark. It has no saved Fisher calibration
 record here, so it is not a source of new focused draws.
-
-### Regenerating the saved reference <a name="fisher_reference_regeneration"></a>
-
-`check_fom_convergence.py --validate-fisher-steps --save-fisher-contours`
-rebuilds the saved reference of the CPL benchmark. It compares full Fisher
-matrices at h and h/2 on the first joint setting and its higher confirmation
-setting, then draws both point tables anew (Table 17).
-
-**Table 17.** The two point tables of a saved reference and how the
-run draws each.
-
-| Table | How the run draws it |
-| --- | --- |
-| `prior_50.txt` | 50 uniform draws, seed 137, inside the test box (support caps included), with $`\Omega_b h^2 < 0.035`$, inside the EMUL2 support cuts and with CAMB $`\sigma_8`$ in $`[0.6, 1.0]`$ |
-| `focused_25.txt` | 25 draws from the bounded samples of the new Fisher matrix, seed 10137 |
-
-`reference.json` records the physics of the run and how both tables were
-drawn. The run refuses `--ladder` and does not use a `--points` or
-`--local-points` table. E5 comparisons read the saved tables.
-
-Use Bash in the main `cocoa/Cocoa/` directory with Cocoa activated
-(`source start_cocoa.sh`).
-
-**Step :one:**: Set four OpenMP threads and one BLAS thread. The
-calibration measures no times; set the count per MPI rank.
-
-- Linux
-
-      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
-        OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
-        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-
-- macOS (arm)
-
-      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
-        OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
-        OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
-
-**Step :two:**: Compute a candidate reference.
-
-- Linux
-
-      "${CONDA_PREFIX}"/bin/mpirun -n 2 --oversubscribe \
-        --mca pml ob1 --mca btl vader,tcp,self \
-        --bind-to none python -m mpi4py \
-        projects/des_cluster/tests/check_fom_convergence.py --mpi \
-        --validate-fisher-steps --save-fisher-contours \
-        --configuration tests/fisher_reference/w0wa/benchmark.yaml \
-        --output projects/des_cluster/chains/fisher_reference_candidate/w0wa
-
-- macOS (arm)
-
-      mpirun -n 2 --bind-to none python -m mpi4py \
-        projects/des_cluster/tests/check_fom_convergence.py --mpi \
-        --validate-fisher-steps --save-fisher-contours \
-        --configuration tests/fisher_reference/w0wa/benchmark.yaml \
-        --output projects/des_cluster/chains/fisher_reference_candidate/w0wa
-
-`--configuration` (a path inside the project folder) names the 4x2pt + N
-benchmark; without it the FoM check reads `EXAMPLE_EVALUATE5.yaml`
-(6x2pt + N).
-
-The run writes the candidate to `reference/` inside the output folder
-and leaves `tests/fisher_reference/` unchanged. A usable candidate has
-`quality: converged` in its `reference.json` and `passed=True` in
-`fom_convergence_status.txt`; the focused-bank generator refuses an
-approximate reference.
 
 ## FoM convergence <a name="fom-convergence"></a>
 
