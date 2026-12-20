@@ -338,7 +338,11 @@ def init_cosmolike(
     probes, binning, photo-z and Limber conventions, accuracy, the
     lens and source n(z), then the cluster part (survey area, model
     switches, richness bins, selection kernels <phi_i|z>, pairs), the
-    IA model and the galaxy-bias model. The chi2 machinery (mask, data
+    IA model and the galaxy-bias model. The cluster file's z column uses
+    cluster_zmid_convention (1 for sample positions, 0 for left edges);
+    an optional cluster_area_file supplies the count area against z.
+    Without it, an empty area table clears any previous sample's table.
+    The chi2 machinery (mask, data
     vector, covariance of the joint vector) only loads when asked: the
     covariance file is large, and the plotting-only notebooks never
     need it.
@@ -365,8 +369,7 @@ def init_cosmolike(
         lmax = _CONFIG["lmax"]
     ini = IniFile(os.path.normpath(os.path.join(_CONFIG["path"], _CONFIG["data_file"])))
 
-    _DATASET.clear()
-    _DATASET.update(
+    dataset_values = dict(
         ntheta=int(ini.int("n_theta")),
         theta_min_arcmin=ini.float("theta_min_arcmin"),
         theta_max_arcmin=ini.float("theta_max_arcmin"),
@@ -394,7 +397,26 @@ def init_cosmolike(
             int,
         ),
     )
+    cluster_zmid_convention = ini.int("cluster_zmid_convention", 1)
+    if cluster_zmid_convention not in (0, 1):
+        raise ValueError(
+            f"cluster_zmid_convention={cluster_zmid_convention}; expected 0 or 1 "
+            "in the dataset file"
+        )
+    cluster_area_file = (
+        ini.relativeFileName("cluster_area_file")
+        if ini.hasKey("cluster_area_file") else None
+    )
+    area = np.zeros((0, 2))
+    if cluster_area_file is not None:
+        area = np.loadtxt(cluster_area_file)
+        if 2 != area.ndim or 2 != area.shape[1]:
+            raise ValueError(
+                f"{cluster_area_file}: expected two columns (z, area in deg^2)"
+            )
 
+    _DATASET.clear()
+    _DATASET.update(dataset_values)
     ci.initial_setup()
     ci.init_nonlimber_zmax(zmax=float(_CONFIG["nonlimber_zmax"]))
     ci.init_nonlimber_tolerance(
@@ -478,7 +500,9 @@ def init_cosmolike(
         nofz=nz_cluster,
         zbin_min=_DATASET["cluster_zbin_edges"][:-1].copy(),
         zbin_max=_DATASET["cluster_zbin_edges"][1:].copy(),
+        zmid_convention=cluster_zmid_convention,
     )
+    ci.set_cluster_area(area=area)
     ci.init_cluster_pairs(cg_lens_bin=_DATASET["cg_lens_bins"])
 
     if with_data:
