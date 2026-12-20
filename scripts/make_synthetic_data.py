@@ -1699,6 +1699,8 @@ def print_report(r):
     ):
         if k in r:
             log(f"{k}: {r[k]}")
+        elif k in lay:
+            log(f"{k}: {lay[k]}")
     if "derived" in r:
         log(f"derived at the fiducial: {r['derived']}")
     for label, m in r["masks"].items():
