@@ -309,17 +309,20 @@ set_launcher () {
     return 0
   fi
 
-  # The one-node six-rank allocation places three teams per socket.
+  # The one-node ten-rank allocation places five teams per socket.
+  # A six-rank, 15-thread allocation places three teams per socket.
   # Other layouts keep the requested threads within each NUMA domain.
   #   - --bind-to core:overload-allowed: pin each rank to its cores. With
   #     more ranks than cores, mpirun still pins them (cores are shared)
   #     instead of stopping with an error.
   #   - --report-bindings: print the cores of each rank into the step log.
   #   - --rank-by slot: number the ranks 0, 1, 2, ... slot by slot.
-  #   - --map-by ppr:3:package:pe=15: 3 processes per package (a package
-  #     is one socket), each with 15 processing elements (pe), here 15
-  #     cores: the 6 x 15 layout of run_uofa.sbatch, 90 cores of the
+  #   - --map-by ppr:5:package:pe=9: 5 processes per package (a package
+  #     is one socket), each with 9 processing elements (pe), here 9
+  #     cores: the 10 x 9 layout of run_uofa.sbatch, 90 cores of the
   #     96-core node.
+  #   - --map-by ppr:3:package:pe=15: 3 processes per socket, each with
+  #     15 cores, for a custom 6 x 15 allocation.
   #   - --map-by numa:pe=N: place the ranks on the NUMA domains of the
   #     node (a NUMA domain is a group of cores with its own nearby
   #     memory; a socket has one or more) and give each rank N cores,
@@ -329,7 +332,10 @@ set_launcher () {
   MPIRUN="${MPIRUN} --report-bindings"
   MPIRUN="${MPIRUN} --rank-by slot"
   if [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] &&
-     [ "${1}" = 6 ] && [ "${STEP_THREADS:?}" = 15 ]; then
+     [ "${1}" = 10 ] && [ "${STEP_THREADS:?}" = 9 ]; then
+    MPIRUN="${MPIRUN} --map-by ppr:5:package:pe=9"
+  elif [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_JOB_NUM_NODES:-1}" = 1 ] &&
+       [ "${1}" = 6 ] && [ "${STEP_THREADS:?}" = 15 ]; then
     MPIRUN="${MPIRUN} --map-by ppr:3:package:pe=15"
   else
     MPIRUN="${MPIRUN} --map-by numa:pe=${STEP_THREADS:?}"
@@ -596,12 +602,12 @@ PYTHON="${ROOTDIR:?}/.local/bin/python"
 # ${A-B}, without a colon, gives B only when A is unset; a set but empty
 # A stays empty, and the case below rejects it (${A:-B} would silently
 # replace it by B):
-#   COCOA_RANKS unset, SLURM_NTASKS=6  -> 6
+#   COCOA_RANKS unset, SLURM_NTASKS=10 -> 10
 #   COCOA_RANKS unset, outside Slurm   -> 2
-#   COCOA_RANKS=4, SLURM_NTASKS=6      -> 4
+#   COCOA_RANKS=4, SLURM_NTASKS=10     -> 4
 #   COCOA_RANKS=""                     -> "", stopped by the case below
 # The case patterns: '' is the empty word, 0* a word that starts with 0,
-# *[!0-9]* a word with a character that is not a digit. So 6 passes;
+# *[!0-9]* a word with a character that is not a digit. So 10 passes;
 # "", 0, 08, -1 and 2.5 stop the run.
 RANKS="${COCOA_RANKS-${SLURM_NTASKS-2}}"
 case "${RANKS}" in

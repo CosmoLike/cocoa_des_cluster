@@ -1603,30 +1603,31 @@ An unqualified pytest run collects only `data_vector/` (`testpaths` in
 
 [run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
 University of Arizona (UofA) cluster: one exclusive node with all available memory
-for 18 hours. Each socket runs 3 MPI ranks with 15 OpenMP threads each.
+for 18 hours. Each socket runs 5 MPI ranks with 9 OpenMP threads each,
+using 90 of the node's 96 cores in total.
 Its `#SBATCH` lines pin the example UofA partition, qos and account; pass
 other values as `sbatch` options when the cluster needs them.
 
 For a batch job, follow the shared test units README of Cosmolike Core,
 FAQ "How do I run the data-vector tests on a cluster?", with
 `COCOA_PROJECT=des_cluster`: it covers the memory estimate, the results
-and resuming a run. Its interactive node uses another layout; for this
-project's layout, use the steps below.
+and resuming a run. To use this project's layout on an interactive node,
+follow the steps below.
 
 **On an interactive node:**
 
 **Step :one:**: Allocate one node with the same layout.
 
 ```bash
-salloc --nodes=1 --ntasks=6 --ntasks-per-node=6 --ntasks-per-socket=3 \
-  --cpus-per-task=15 --exclusive --mem=0 --time=18:00:00
+salloc --nodes=1 --ntasks=10 --ntasks-per-node=10 --ntasks-per-socket=5 \
+  --cpus-per-task=9 --exclusive --mem=0 --time=18:00:00
 ```
 
-**Step :two:**: Set six MPI ranks, 15 OpenMP threads per rank and one
+**Step :two:**: Set ten MPI ranks, 9 OpenMP threads per rank and one
 BLAS thread.
 
 ```bash
-export COCOA_RANKS=6 OMP_NUM_THREADS=15 OMP_DYNAMIC=FALSE \
+export COCOA_RANKS=10 OMP_NUM_THREADS=9 OMP_DYNAMIC=FALSE \
   OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
   OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
