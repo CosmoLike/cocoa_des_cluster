@@ -92,8 +92,9 @@ if begin_stage 3 "fiducial checks"; then
   fi
 
   # --mpi-fastpt: the ranks split the FAST-PT probes and points among
-  # them; rank 0 reports the sweep and writes its record. Only one of
-  # --mpi-classes and --mpi-fastpt may be given.
+  # them; rank 0 reports the sweep, writes its record and runs the
+  # independent kernel comparison. Only one of --mpi-classes and
+  # --mpi-fastpt may be given.
   run_step fastpt_default "${RANKS:?}" -m pytest \
     --mpi-fastpt \
     -o addopts= \

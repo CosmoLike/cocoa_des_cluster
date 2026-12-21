@@ -58,6 +58,10 @@ def pytest_collection_modifyitems(config, items):
     """Keep each selected class and its shared fixture on one MPI rank."""
     # Collecting tests/ discovers this hook after pytest parses the options.
     # Without an explicit MPI request the full suite belongs to this process.
+    if config.getoption("--mpi-fastpt", default=False):
+        from shared_test_units.worker_process import distribute_fastpt
+
+        distribute_fastpt(config, items, u.FASTPT_COMM)
     if config.getoption("--mpi-classes", default=False):
         from mpi4py import MPI
         from shared_test_units.worker_process import distribute_classes
