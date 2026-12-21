@@ -1,6 +1,6 @@
 """Non-Limber cluster clustering: w_cc and w_cg with redshift-space distortions.
 
-Below limits.LMAX_NOLIMBER = 150 the Limber approximation misses two
+Below the default Ntable.LMAX_NOLIMBER = 150 the Limber approximation misses two
 effects that matter for the thin cluster redshift bins on large angular
 scales: the exact projection (a spherical Bessel function in each leg
 instead of Limber's single wavenumber) and the redshift-space

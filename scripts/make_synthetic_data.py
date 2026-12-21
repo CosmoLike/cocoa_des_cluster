@@ -164,8 +164,8 @@ BLOCKS = (
 CHI2_TOL = 1e-6
 # Below this multipole the likelihood computes the clustering spectra
 # non-Limber with redshift-space distortions when its switches ask for it
-# (cosmolike_core limits.LMAX_NOLIMBER, structs.c; a fixed number, not
-# scaled by the accuracy boost). The covariance spectra follow the
+# (cosmolike_core Ntable.LMAX_NOLIMBER, default 150). This script
+# uses a fixed cap of 150. The covariance spectra follow the
 # likelihood's choice (reference_settings).
 NONLIMBER_LMAX = 150
 # the likelihood switches of the three clustering spectra (0 = non-Limber)

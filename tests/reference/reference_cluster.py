@@ -186,7 +186,7 @@ DEFAULT_SETTINGS = dict(
     nonlimber_lmax=0,            # > 0: below this l, C_cc, C_cg and C_gg get the
                                  # non-Limber correction with RSD (FKEM,
                                  # ref_nonlimber.fkem_corrections), the
-                                 # likelihood's limits.LMAX_NOLIMBER = 150;
+                                 # likelihood's default Ntable.LMAX_NOLIMBER = 150;
                                  # 0 = Limber at every l
     z_panel=0.01,
     z_panel_far=0.02,
