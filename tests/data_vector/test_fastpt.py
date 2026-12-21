@@ -40,6 +40,7 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cocoa_test_utils as u
+from shared_test_units.fastpt_kernels import fastpt_kernel_parity_suite
 
 
 # fastpt_sweep_suite (shared_test_units/suites.py) builds a unittest class
@@ -72,3 +73,6 @@ TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
         ),
     ),
 )
+
+# Compare the unprojected spectra on identical linear-power inputs.
+TestFastptKernelParity = fastpt_kernel_parity_suite(Path(__file__).resolve().parents[2].name)
