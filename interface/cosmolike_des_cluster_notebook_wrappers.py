@@ -750,16 +750,11 @@ def _set_state(
     CLAccuracyBoost = CLAccuracyBoost * AccuracyBoost
     CLIntegrationAccuracy = max(0, CLIntegrationAccuracy + abs(3*(CLAccuracyBoost - 1.0)))
     ci.init_ntable_lmax(lmax=int(_CONFIG["lmax"] + 20000*(CLAccuracyBoost - 1)))
-    # init_accuracy_boost sets the C-FAST-PT internal grid to the accuracy
-    # boost times the internal boost it saw at its first call in the
-    # process (init_cosmolike sets that one first). Called after it,
-    # init_fpt_internal_boost would overwrite the product with the bare
-    # internal boost, so the order is the likelihood's: internal boost,
-    # then accuracy boost.
-    ci.init_fpt_internal_boost(internal_boost=float(_CONFIG["internal_accuracyboost"]))
-    ci.init_accuracy_boost(
+    cnu.set_notebook_accuracy(
+        ci,
         accuracy_boost=CLAccuracyBoost,
         integration_accuracy=int(CLIntegrationAccuracy),
+        internal_accuracyboost=_CONFIG["internal_accuracyboost"],
     )
     ci.init_photoz_histogram_akima(
         enabled=int(_CONFIG["photoz_histogram_akima"]),
