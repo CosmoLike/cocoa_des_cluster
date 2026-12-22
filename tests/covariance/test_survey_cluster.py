@@ -301,6 +301,21 @@ def test_smaller_layout_and_measured_exclusion():
     assert layout['cluster_lensing_positions'].shape == (4, 3)
 
 
+def test_single_redshift_bin_preserves_contiguous_bias_rows():
+    """The production integrator reads one contiguous row per richness."""
+    class SingleBin(AnalyticCatalog):
+        @staticmethod
+        def phi_cluster(z):
+            return AnalyticCatalog.phi_cluster(z)[:, :1]
+
+    radial = geometry()
+    catalog = selected_windows(interface=SingleBin(), geometry=radial)
+    assert catalog["bias"].flags.c_contiguous
+    np.testing.assert_array_equal(
+        catalog["bias"], AnalyticCatalog.bcl_richness(radial[0]).T,
+    )
+
+
 def test_selected_catalog_normalization_and_threads():
     """Counts integrate n chi^2 while each normalized q integrates to one.
 
