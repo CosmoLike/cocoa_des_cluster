@@ -210,6 +210,9 @@ def _ini_list(
   """
   return [tp(x) for x in ini.string(key).replace(",", " ").split()]
 
+ACTIVE_LIKELIHOOD_ID = None
+
+
 class _cosmolike_prototype_base(DataSetLikelihood):
   """Base class of every des_cluster likelihood: one probe, one .dataset file.
 
@@ -441,6 +444,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     self.len_log10k_interp_2D = len(self.log10k_interp_2D)
     # ------------------------------------------------------------------------
 
+    global ACTIVE_LIKELIHOOD_ID
+    ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
     ci.reset_cluster() # cluster defaults + fresh cluster cache keys
     if self.has_clusters:
@@ -1718,6 +1723,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       a float, -chi2/2.
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     if self.has_clusters:
       return -0.5 * ci.compute_chi2_cluster(datavector)
 
@@ -1766,6 +1776,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       LoggedError under use_emulator = 1: this project ships no
       data-vector emulator.
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     if 1 == self.use_emulator:
       # No data-vector emulator exists for this project: a placeholder
       # would feed a zero data vector to the likelihood, so refuse.
