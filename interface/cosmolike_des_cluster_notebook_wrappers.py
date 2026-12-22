@@ -655,7 +655,7 @@ def _set_state(
     BK=None,                   # k^2 (derivative) bias per lens bin; None = zeros
     PM=None,                   # point-mass amplitudes per lens bin; None = PM_FID
     MOR=None,                  # mass-observable relation [ln lambda_0, A, sigma, B]
-    SEL=None,                  # selection bias [b_s1, b_s2, r_0 (Mpc/h), s3]
+    SEL=None,                  # selection bias in active model slot order
     sup=None,                  # baryon suppression {z: S over k}, or None
 ):
     """Runs CAMB and pushes one complete state into the interface.
@@ -685,7 +685,8 @@ def _set_state(
                  PM = lens nuisance vectors.
       MOR      = mass-observable relation {ln lambda_0, A_lambda,
                  sigma_int, B_lambda}.
-      SEL      = selection bias {b_s1, b_s2, r_0 [Mpc/h], s3}.
+      SEL      = selection bias: Y6 {b_s1, b_s2, r_0 [Mpc/h], s3};
+                 Y1 {b_s0, b_s1, redshift power, unused}.
       sup      = None, or the baryonic suppression {z: S array over k}
                  of get_baryon_suppression, computed on the z grid of
                  this CAMB run (compute_probes returns it as z_grid):
@@ -821,7 +822,12 @@ def _set_state(
         B_TA=BTA_FID if BTA is None else BTA,
     )
     ci.set_nuisance_cluster_mor(MOR=MOR_FID if MOR is None else MOR)
-    ci.set_nuisance_cluster_selection(SEL=SELECTION_FID if SEL is None else SEL)
+    if SEL is None:
+        SEL = SELECTION_FID
+        if 1 == int(_CONFIG["cluster_selection_model"]):
+            # Y1 reads the redshift exponent in slot 2 and ignores slot 3.
+            SEL = [DES_CL_BS1, DES_CL_BS2, DES_CL_BSZ, 0.0]
+    ci.set_nuisance_cluster_selection(SEL=SEL)
     ci.reset_bary_struct()
     # the grids of the tables just installed: compute_probes hands them
     # on to get_baryon_suppression

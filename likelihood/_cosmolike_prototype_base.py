@@ -154,7 +154,8 @@ CLUSTER_MOR_PARAMS = [
 # Selection bias in the order of cluster.selection. Selection model 2 (Y6,
 # eq 23): b_s1, b_s2, r_0 [comoving Mpc/h], s3 (power of (1+zbar)/1.45).
 # Selection model 1 (Y1): the same slots hold b_s0, b_s1 (mass slope),
-# b_s2 (power of (1+z)/1.45) and an unused entry. The defaults of a missing
+# b_s2 (power of (1+z)/1.45) and an unused entry. DES_CL_BSZ supplies
+# Y1 slot 2; DES_CL_R0 supplies Y6 slot 2. The defaults of a missing
 # name switch the selection bias off (factor 1) in either model; under Y6,
 # r_0 only divides b_s2's term, so its default is irrelevant at b_s2 = 0
 # (it must still be positive).
@@ -1690,9 +1691,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       MOR=[params[p] for p in CLUSTER_MOR_PARAMS]
     )
     defaults = CLUSTER_SELECTION_DEFAULTS[self.cluster_selection_model]
-    ci.set_nuisance_cluster_selection(
-        SEL=[params.get(p, d) for p, d in zip(CLUSTER_SELECTION_PARAMS, defaults)],
-    )
+    selection = [params.get(p, d) for p, d in zip(CLUSTER_SELECTION_PARAMS, defaults)]
+    if 1 == self.cluster_selection_model:
+      # Y1 reads slot 2 as the redshift exponent and leaves slot 3 unused.
+      selection[2] = params.get(survey+"_CL_BSZ", 0.0)
+      selection[3] = 0.0
+    ci.set_nuisance_cluster_selection(SEL=selection)
 
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
