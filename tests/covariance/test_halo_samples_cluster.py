@@ -404,8 +404,7 @@ def test_sample_domain_guards(initialized):
     with 2 instead of 4 redshift rows, masses beyond the sigma table
     (ln M + 100), zero quadrature weights, and 4 weights for 3 masses.
     Each must be refused: assert_aborts runs the call in a
-    forked child and requires a nonzero exit status
-    (abort_check.py explains both refusal paths).
+    forked child and checks exit status 1 and the expected error message.
 
     Arguments:
       initialized = the module fixture (forecast and cluster model set).
@@ -414,17 +413,17 @@ def test_sample_domain_guards(initialized):
       nothing; a failed assertion fails the test.
     """
     values = sample_inputs(nmass=3)
-    for key, replacement in (
-        ('a', np.array([1.0]*4)),
-        ('a', np.array([np.nan]*4)),
-        ('k', -values['k']-1.0),
-        ('k', values['k'][:2]),
-        ('lnm', values['lnm']+100.0),
-        ('dlnm', np.zeros(shape=3)),
-        ('dlnm', np.ones(shape=4)),
+    for key, replacement, message in (
+        ('a', np.array([1.0]*4), "a must lie in"),
+        ('a', np.array([np.nan]*4), "covariance inputs must be finite"),
+        ('k', -values['k']-1.0, "k must be nonnegative"),
+        ('k', values['k'][:2], "need nonempty a[state]"),
+        ('lnm', values['lnm']+100.0, "lnm must lie"),
+        ('dlnm', np.zeros(shape=3), "dlnm must be > 0"),
+        ('dlnm', np.ones(shape=4), "need nonempty a[state]"),
     ):
         bad = dict(values)
         bad[key] = replacement
         def attempt():
             ci.covariance_cluster_halo_samples(**bad)
-        assert_aborts(attempt)
+        assert_aborts(attempt, message)

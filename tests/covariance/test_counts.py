@@ -348,9 +348,9 @@ def test_zero_response_and_validation():
     the valid inputs: zero or more than full-sky area (4 pi sr), a zero
     distance, a negative density, a density with one node missing, a NaN
     response, a zero quadrature weight, a negative background variance,
-    and a two-point response with 8 nodes instead of 9. Each must be refused: assert_aborts runs the call in a
-    forked child and requires a nonzero exit status
-    (abort_check.py explains both refusal paths).
+    and a two-point response with 8 nodes instead of 9. Each must be refused:
+    assert_aborts runs the call in a forked child and checks exit status 1
+    and the expected error message.
 
     Arguments:
       none.
@@ -364,22 +364,24 @@ def test_zero_response_and_validation():
     np.testing.assert_array_equal(result["total"], result["poisson"])
     np.testing.assert_array_equal(result["ssc"], np.zeros((3, 3)))
 
-    for key, bad in (
-        ("area_sr", 0.0),
-        ("area_sr", 4*np.pi+0.1),
-        ("distance", np.zeros(9)),
-        ("density", -inputs["density"]),
-        ("density", inputs["density"][:, :-1]),
-        ("derivative", np.full((3, 9), np.nan)),
-        ("dchi", np.zeros(9)),
-        ("background_variance", np.full(9, -1.0)),
-        ("two_point_response", np.zeros((2, 8))),
+    for key, bad, message in (
+        ("area_sr", 0.0, "area_sr must be finite and in (0,4*pi]"),
+        ("area_sr", 4*np.pi+0.1, "area_sr must be finite and in (0,4*pi]"),
+        ("distance", np.zeros(9), "distance must be finite and positive"),
+        ("density", -inputs["density"], "density must be finite and nonnegative"),
+        ("density", inputs["density"][:, :-1], "must both have shape"),
+        ("derivative", np.full((3, 9), np.nan), "derivative must be finite"),
+        ("dchi", np.zeros(9), "dchi must be positive"),
+        ("background_variance", np.full(9, -1.0),
+         "dchi must be positive and background_variance nonnegative"),
+        ("two_point_response", np.zeros((2, 8)),
+         "two_point_response must be finite"),
     ):
         malformed = dict(inputs)
         malformed[key] = bad
         def attempt():
             count_statistics(interface=ci, **malformed)
-        assert_aborts(attempt)
+        assert_aborts(attempt, message)
 
 
 # Non-SSC count-matter projection: area cancellation, units and pair factors.
@@ -674,9 +676,8 @@ def test_bad_projection_inputs():
     distance, a quadrature weight array one node short, I11 with 2 instead
     of 3 wavenumbers, a negative linear power, a transfer with 2 instead of
     3 wavenumbers, a NaN window, and moments whose J02 triangle holds 5
-    instead of 6 entries. Each must be refused: assert_aborts runs the call in a
-    forked child and requires a nonzero exit status
-    (abort_check.py explains both refusal paths).
+    instead of 6 entries. Each must be refused: assert_aborts runs the call
+    in a forked child and checks exit status 1 and the expected error message.
 
     Arguments:
       none.
@@ -685,13 +686,19 @@ def test_bad_projection_inputs():
       nothing; a failed assertion fails the test.
     """
     values = inputs()
-    for key, bad in (
-        ('distance', np.zeros(shape=8)),
-        ('dchi', np.ones(shape=7)),
-        ('i11', np.ones(shape=(8, 2))),
-        ('linear_power', -np.ones(shape=(8, 3))),
-        ('transfer', np.ones(shape=(2, 2))),
-        ('pair_window', np.full(shape=(2, 8), fill_value=np.nan)),
+    for key, bad, message in (
+        ('distance', np.zeros(shape=8),
+         "distance and dchi must be positive matching vectors"),
+        ('dchi', np.ones(shape=7),
+         "distance and dchi must be positive matching vectors"),
+        ('i11', np.ones(shape=(8, 2)),
+         "i11 must match nonnegative linear_power[state,k]"),
+        ('linear_power', -np.ones(shape=(8, 3)),
+         "i11 must match nonnegative linear_power[state,k]"),
+        ('transfer', np.ones(shape=(2, 2)),
+         "need pair_window[observable,state], transfer[observable,k]"),
+        ('pair_window', np.full(shape=(2, 8), fill_value=np.nan),
+         "count-spectrum inputs and selected moments must be finite"),
         ('moments', {'J11': np.ones(shape=(
             8,
             2,
@@ -701,10 +708,10 @@ def test_bad_projection_inputs():
                          8,
                          2,
                          5,
-                     ))}),
+                     ))}, "moments['J02'] must match [state,count,k*(k+1)/2]"),
     ):
         malformed = dict(values)
         malformed[key] = bad
         def attempt():
             count_matter_cross(**malformed)
-        assert_aborts(attempt)
+        assert_aborts(attempt, message)

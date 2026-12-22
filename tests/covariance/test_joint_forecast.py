@@ -415,7 +415,7 @@ def test_cluster_nonlimber_refuses_invalid_before_radial(settings, backend):
         bad = dict(kwargs)
         bad["a_edges"] = np.array([0.4, 0.3])
         binding.covariance_cluster_nonlimber(**bad)
-    assert_aborts(bad_edges)
+    assert_aborts(bad_edges, "a_edges must increase strictly")
 
     def magnification():
         ci.init_cluster_model(
@@ -427,7 +427,7 @@ def test_cluster_nonlimber_refuses_invalid_before_radial(settings, backend):
             magnification=1.0,
         )
         binding.covariance_cluster_nonlimber(**kwargs)
-    assert_aborts(magnification)
+    assert_aborts(magnification, "zero cluster magnification")
 
 
 def direct_cluster_correction(

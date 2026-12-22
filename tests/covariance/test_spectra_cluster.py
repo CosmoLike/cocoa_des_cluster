@@ -339,8 +339,7 @@ def test_invalid_inputs_raise_before_c():
     instead of 3 multipoles, a profile with 8 instead of 9 nodes, a NaN
     bias, a richness index past the two profiles, and nlens = 4 for 3 base
     fields. Each must be refused: assert_aborts runs the call in a
-    forked child and requires a nonzero exit status
-    (abort_check.py explains both refusal paths).
+    forked child and checks exit status 1 and the expected error message.
 
     Arguments:
       none.
@@ -349,29 +348,29 @@ def test_invalid_inputs_raise_before_c():
       nothing; a failed assertion fails the test.
     """
     values = inputs()
-    for key, bad in (
+    for key, bad, message in (
         ('ell', np.array([
             1.0,
             2.0,
             3.0,
-        ])),
-        ('distance', np.zeros(9)),
-        ('dchi', -values['dchi']),
-        ('power', np.zeros((2, 9))),
+        ]), "ell must be >= 2"),
+        ('distance', np.zeros(9), "distance and dchi must be positive"),
+        ('dchi', -values['dchi'], "distance and dchi must be positive"),
+        ('power', np.zeros((2, 9)), "need base[nbase,nnode]"),
         ('profile', np.zeros((
             2,
             3,
             8,
-        ))),
-        ('bias', np.full((2, 9), np.nan)),
-        ('richness', np.array([0, 2], dtype=np.int32)),
-        ('nlens', 4),
+        )), "need base[nbase,nnode]"),
+        ('bias', np.full((2, 9), np.nan), "covariance inputs must be finite"),
+        ('richness', np.array([0, 2], dtype=np.int32), "richness indices"),
+        ('nlens', 4, "need base[nbase,nnode]"),
     ):
         malformed = dict(values)
         malformed[key] = bad
         def attempt():
             ci.covariance_cluster_spectra(**malformed)
-        assert_aborts(attempt)
+        assert_aborts(attempt, message)
 
 
 # Selected halo integrals, independent of a chosen mass-function fit.
@@ -688,8 +687,7 @@ def test_empty_selection_and_input_guards():
     a negative weight, no selection category, a weight without the state
     axis, a bias with the wrong number of masses, a NaN bias, a profile
     with the wrong number of states or masses, an infinite profile. Each must be refused: assert_aborts runs the call in a
-    forked child and requires a nonzero exit status
-    (abort_check.py explains both refusal paths).
+    forked child and checks exit status 1 and the expected error message.
 
     Arguments:
       none.
@@ -712,41 +710,42 @@ def test_empty_selection_and_input_guards():
     }
     for value in ci.covariance_cluster_moments(**values).values():
         np.testing.assert_array_equal(value, np.zeros_like(value))
-    for key, bad in (
+    for key, bad, message in (
         ('weight', -np.ones(shape=(
             1,
             2,
             3,
-        ))),
+        )), "selected mass weights must be nonnegative"),
         ('weight', np.zeros(shape=(
             1,
             0,
             3,
-        ))),
-        ('weight', np.zeros(shape=(2, 3))),
-        ('bias', np.ones(shape=(1, 2))),
-        ('bias', np.full(shape=(1, 3), fill_value=np.nan)),
+        )), "all counts must be positive"),
+        ('weight', np.zeros(shape=(2, 3)), "wrong array rank"),
+        ('bias', np.ones(shape=(1, 2)), "must share their state and mass dimensions"),
+        ('bias', np.full(shape=(1, 3), fill_value=np.nan),
+         "covariance inputs must be finite"),
         ('profile', np.ones(shape=(
             2,
             2,
             3,
-        ))),
+        )), "must share their state and mass dimensions"),
         ('profile', np.ones(shape=(
             1,
             2,
             4,
-        ))),
+        )), "must share their state and mass dimensions"),
         ('profile', np.full(shape=(
             1,
             2,
             3,
-        ), fill_value=np.inf)),
+        ), fill_value=np.inf), "covariance inputs must be finite"),
     ):
         malformed = dict(values)
         malformed[key] = bad
         def attempt():
             ci.covariance_cluster_moments(**malformed)
-        assert_aborts(attempt)
+        assert_aborts(attempt, message)
 
 
 @pytest.mark.parametrize('layout', [

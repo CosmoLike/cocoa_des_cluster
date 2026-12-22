@@ -307,7 +307,7 @@ class TestClusterArea(unittest.TestCase):
         def uncovered():
             ci.set_cluster_area(area=short)
             ci.N_cluster_tomo()
-        assert_aborts(uncovered)
+        assert_aborts(uncovered, "outside the cluster area table")
 
 
 if "__main__" == __name__:
