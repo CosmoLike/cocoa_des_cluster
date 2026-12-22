@@ -297,8 +297,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
               "3x2pt", "4x2pt_N" or "6x2pt_N"
 
     Raises:
-      LoggedError when pk_z_refinement is not a positive integer, when a
-      cluster probe asks for use_emulator 1 or for a baryon PCA, and (from
+      LoggedError when pk_z_refinement is not a positive integer, when
+      use_emulator is 1 (this project ships no data-vector emulator), when
+      a cluster probe asks for a baryon PCA, and (from
       init_cluster_related) when the cluster entries of the .dataset file
       are inconsistent.
 
@@ -621,6 +622,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           self.probe,
       )
 
+    # Set-up of the data-vector emulator route (use_emulator = 1), in
+    # which neural networks predict whole data-vector blocks, as in
+    # lsst_y1. This project ships no such emulator, so the raise above
+    # makes this block unreachable. It is kept as a template: it becomes
+    # live when the project ships data-vector emulators and the raises
+    # here in initialize and in get_datavector are removed.
     if 1 == self.use_emulator:
       ci.init_redshift_distributions_from_files(
           lens_multihisto_file=self.lens_file,
